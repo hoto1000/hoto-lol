@@ -734,7 +734,7 @@ NAV = [("/start-here/", "Start here"), ("/blog/archive/", "Archive"), ("/podcast
 # The phone menu has room for more: the main pages, minus the subject pages
 # (the archive lists those at the top).
 MENU = [("/start-here/", "Start here, 7 steps"), ("/where-do-you-stand/", "Where do you stand?"),
-        ("/blog/archive/", "Archive"), ("/series/therapy-school/", "Therapy school series"),
+        ("/blog/archive/", "Archive"),
         ("/social-location/", "Map your social location"), ("/philly/", "Get organized in Philly"),
         ("/reading-circle/", "Start a reading circle"), ("/reading-list/", "Reading list"), ("/podcasts/", "Podcast"), ("/civic/", "Civic guide"),
         ("/how-i-argue/", "About")]
@@ -1075,7 +1075,7 @@ def archive_page():
     years = "".join(f'<section class="section" aria-labelledby="y{y}"><h2 id="y{y}">{y}</h2>'
                     f'<ul class="alist">{"".join(archive_row(p) for p in ps)}</ul></section>'
                     for y, ps in by_year.items())
-    chips = [(subject_path(t), t) for t in THEMES] + [(SERIES_PATH, "Therapy school series")]
+    chips = [(subject_path(t), t) for t in THEMES]
     chips += [(f"#y{y}", y) for y in by_year] if len(by_year) > 1 else []
     jump = ('<nav class="btn-grid archive-jump" aria-label="Jump to a subject">'
             + "".join(f'<a class="btn" href="{h}">{esc(t)}</a>' for h, t in chips) + '</nav>')
@@ -1135,7 +1135,6 @@ def series_bits(slug):
 def subject_links(current=None):
     links = "".join(f'<li><a href="{subject_path(t)}">{esc(t)}</a></li>' for t in THEMES if t != current)
     head = "Other subjects" if current else "Browse by subject"
-    links += f'<li><a href="{SERIES_PATH}">Series: Things therapy school taught me</a></li>'
     return (f'<nav class="subjects" aria-labelledby="subj-h"><h2 id="subj-h">{head}</h2><ul>{links}</ul>'
             f'<p><a href="/blog/archive/">See every post in the archive</a></p></nav>')
 
@@ -1731,15 +1730,15 @@ def build():
         + '<p class="actions"><a class="cta" href="/blog/">Back to the blog</a></p>')))
 
 
-SITEMAP_PAGES = ["/blog/", "/blog/archive/", "/start-here/", "/where-do-you-stand/", SERIES_PATH, "/social-location/", "/podcasts/", "/how-i-argue/", "/philly/", "/reading-circle/", "/reading-list/", "/privacy/"]
+SITEMAP_PAGES = ["/blog/", "/blog/archive/", "/start-here/", "/where-do-you-stand/", "/social-location/", "/podcasts/", "/how-i-argue/", "/philly/", "/reading-circle/", "/reading-list/", "/privacy/"]
 
 
 def write_sitemap():
     """sitemap.xml: every page search engines may list. Never the civic guide or voting demo."""
-    newest = max(p["date"] for p in POSTS)
+    newest = max(p["date"] for p in listed())
     rows = [(path, newest if path == "/blog/" else None) for path in SITEMAP_PAGES]
     rows += [(subject_path(t), None) for t in THEMES]
-    rows += [(f"/blog/{p['slug']}/", p["date"]) for p in POSTS]
+    rows += [(f"/blog/{p['slug']}/", p["date"]) for p in listed()]
     urls = "".join(f"<url><loc>{SITE_URL}{html.escape(path)}</loc>" + (f"<lastmod>{d}</lastmod>" if d else "") + "</url>\n"
                    for path, d in rows)
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -1775,7 +1774,7 @@ def write_feed():
         f"<link>{SITE_URL}/blog/{p['slug']}/</link><guid>{SITE_URL}/blog/{p['slug']}/</guid>"
         f"<pubDate>{rfc822(p['date'])}</pubDate><description>{html.escape(p['summary'])}</description>"
         f"<content:encoded>{html.escape(feed_body(p['slug']))}</content:encoded></item>\n"
-        for p in sorted(POSTS, key=lambda p: p["date"], reverse=True))
+        for p in sorted(listed(), key=lambda p: p["date"], reverse=True))
     (OUT / "feed.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n'
         f"<title>{SITE}</title><link>{SITE_URL}/blog/</link>"
