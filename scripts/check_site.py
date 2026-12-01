@@ -95,6 +95,9 @@ def main():
     want_link = f'<link rel="stylesheet" href="/site.css?v={css_version}">'
 
     for rel, (text, p) in pages.items():
+        # story slots must never reach a live page
+        if re.search(r"\[\s*YOUR STORY|\[\s*TODO", text, re.I):
+            err(rel, "an unfilled [YOUR STORY] or [TODO] placeholder is on the page")
         # crisis strip
         if CRISIS not in text:
             err(rel, "crisis strip text missing or not byte-exact")

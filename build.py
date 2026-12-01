@@ -178,7 +178,7 @@ POSTS = [
     },
     {
         "slug": "who-gets-measured-and-who-does-the-measuring",
-        "title": "Who Gets Measured, and Who Does the Measuring",
+        "title": "Who gets measured, and who does the measuring",
         "date": "2026-10-28",
         "summary": "A reading of two school debates, behavior scores and AI glasses at exams, through Michel Foucault's idea of the examination. My own reading, not his voice.",
     },
@@ -280,7 +280,7 @@ POSTS = [
     },
     {
         "slug": "when-watching-students-becomes-the-lesson",
-        "title": "When Watching Students Becomes the Lesson",
+        "title": "When watching students becomes the lesson",
         "date": "2026-10-24",
         "summary": "Schools collect more data on students than ever. They should have to show it helps, explain it, and let people push back when it is wrong.",
     },
@@ -292,19 +292,19 @@ POSTS = [
     },
     {
         "slug": "a-most-agreeable-war",
-        "title": "A Most Agreeable War",
+        "title": "A most agreeable war",
         "date": "2026-10-23",
         "summary": "An essay in the manner of an old drawing-room novel: on the pride of the men who start wars and the prejudice of the people asked to cheer them on.",
     },
     {
         "slug": "what-im-learning-about-third-parties",
-        "title": "What I'm Learning About Third Parties",
+        "title": "What I'm learning about third parties",
         "date": "2026-10-23",
         "summary": "Most Americans say they want a third major party and almost none vote for one. A sourced explainer on why third parties lose, what they win anyway, and the reforms already changing the rules.",
     },
     {
         "slug": "a-rest-from-happiness",
-        "title": "A Rest From Happiness",
+        "title": "A rest from happiness",
         "date": "2026-10-23",
         "summary": "Being happy is good. Being expected to be happy all the time is work, and work needs breaks. On giving yourself permission to just be okay.",
     },
@@ -746,11 +746,10 @@ UNOFFICIAL = ("<strong>Independent and unofficial.</strong> otohay blog is a per
 # The site's stand, said plainly on every page (Nick, 2026-11-11: a dissident blog, no single politician).
 BANNER = "Against the rich running everything. For people sharing what they have."
 STAND_FOOT = "otohay blog is a dissident blog by Nick. Unpaid commentary. No donations, no sponsors, and no politician to follow. I speak only for myself, not for any group I belong to or link to."
-STAND = ('<aside class="where-i-stand" aria-labelledby="stand-h"><p class="label" id="stand-h">Where I stand</p>'
-         "<p>I side with workers, renters and neighbors over the people who profit from them, and I write from there. "
-         "I don't follow any one politician. I'm against antisemitism, and against AIPAC's money in our elections.</p>"
-         "<p>I could be wrong, so read the other side's best case too.</p>"
-         '<p class="actions"><a class="cta" href="/start-here/">Next step: start here</a></p></aside>')
+# Nick's stance (2026-11-11 wording), shown inside the author card at the end of each post.
+STAND_LINES = ("<p class=\"author-stand\">I side with workers, renters and neighbors over the people who profit from them, and I write from there. "
+               "I don't follow any one politician. I'm against antisemitism, and against AIPAC's money in our elections. "
+               "I could be wrong, so read the other side's best case too.</p>")
 
 TEACHERS = "Most of these ideas aren't mine. I'm passing on what I learned from my professors at San Diego State."
 
@@ -1023,8 +1022,14 @@ def balance_sections(html):
     return "".join(out).rstrip() + "\n" + "</section>\n" * depth
 
 
+# Story slots ("[YOUR STORY: ...]") mark a place where Nick's own story goes. They stay in the
+# post file until he fills them, but never show on the live page.
+STORY_SLOT = re.compile(r"<p>\s*\[YOUR STORY:[^\]]*\]\s*</p>\s*", re.I)
+
+
 def body_of(slug):
-    return balance_sections((ROOT / "content" / "posts" / f"{slug}.html").read_text(encoding="utf-8"))
+    text = (ROOT / "content" / "posts" / f"{slug}.html").read_text(encoding="utf-8")
+    return balance_sections(STORY_SLOT.sub("", text))
 
 
 def minutes(slug):
@@ -1251,7 +1256,8 @@ AUTHOR_CARD = ('<aside class="author-card" aria-labelledby="author-h">'
                '<div><p class="label" id="author-h">Written by Nick</p>'
                '<p class="author-bio">I\'m a Vietnamese American grad student training to be a marriage and family therapist. '
                'I write about the things in our society that frustrate me, why they might be that way, and what could help.</p>'
-               '<p class="author-more"><a href="/how-i-argue/">More about me</a></p></div></aside>')
+               + STAND_LINES +
+               '<p class="author-more"><a href="/how-i-argue/">More about me</a> <span aria-hidden="true">·</span> <a href="/start-here/">Start here</a></p></div></aside>')
 
 
 def echoes_title(title, question):
@@ -1319,7 +1325,6 @@ def essay_page(p):
         after.insert(0, series_nav)
     after.append(AUTHOR_CARD)
     after.append(older_newer(slug))
-    after.append(STAND)
     body, parts = with_outline(body_of(slug))
     POST_BODIES.append(body)
     toc_phone = toc_wide = ""

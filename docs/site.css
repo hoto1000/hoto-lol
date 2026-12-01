@@ -384,9 +384,10 @@ nav.main a[aria-current="page"],
   border: 2px solid var(--accent);
   background: var(--surface); color: var(--text); font-family: var(--editorial); font-size: 1.125rem; font-weight: 700; }
 .avatar-lg { width: 3.5rem; height: 3.5rem; font-size: 1.5rem; }
-.author-card { display: flex; align-items: flex-start; gap: var(--s4); margin: var(--s6) 0 0; padding: var(--s5); border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.author-card { display: flex; align-items: flex-start; gap: var(--s4); margin: var(--s6) 0 var(--s5); padding: var(--s5); border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
 .author-card p { margin: 0; }
 .author-card .author-bio { margin-top: var(--s2); font-size: var(--fs-nav); line-height: 1.5; }
+.author-card .author-stand { margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--border); font-size: var(--fs-nav); line-height: 1.5; }
 .author-card .author-more { margin-top: var(--s2); font-family: var(--interface); font-size: var(--fs-nav); font-weight: 600; }
 .author-more a { display: inline-flex; align-items: center; min-height: 44px; }
 @media (max-width: 22rem) { .author-card { flex-direction: column; gap: var(--s3); padding: var(--s4); } }
@@ -683,9 +684,6 @@ main > * { animation: rise 450ms ease-out both; }
 .wm-name { white-space: nowrap; }
 .stand-banner { display: block; margin: 0; padding: var(--s2) var(--gutter); background: var(--text); color: var(--canvas); text-align: center;
   font-family: var(--interface); font-size: 0.8125rem; font-weight: 800; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; max-width: none; }
-.where-i-stand { margin: var(--s5) 0 0; padding: var(--s2) 0 var(--s2) var(--s4); border-left: 6px solid var(--text); }
-.where-i-stand p { margin: 0 0 var(--s2); }
-.where-i-stand .actions { margin: var(--s3) 0 0; }
 ol.path { list-style: none; counter-reset: step; padding: 0; margin: var(--s4) 0; }
 ol.path > li { counter-increment: step; position: relative; padding: var(--s3) 0 var(--s3) 3.25rem; border-top: 1px solid var(--border); }
 ol.path > li::before { content: counter(step); position: absolute; left: 0; top: var(--s4); width: 2.25rem; height: 2.25rem; border-radius: 50%;
