@@ -734,7 +734,7 @@ NAV = [("/start-here/", "Start here"), ("/blog/archive/", "Archive"), ("/podcast
 # The phone menu has room for more: the main pages, minus the subject pages
 # (the archive lists those at the top).
 MENU = [("/start-here/", "Start here, 7 steps"), ("/where-do-you-stand/", "Where do you stand?"),
-        ("/blog/archive/", "Archive"), ("/series/therapy-school/", "Therapy school series"),
+        ("/blog/archive/", "Archive"),
         ("/social-location/", "Map your social location"), ("/philly/", "Get organized in Philly"),
         ("/reading-circle/", "Start a reading circle"), ("/reading-list/", "Reading list"), ("/podcasts/", "Podcast"), ("/civic/", "Civic guide"),
         ("/how-i-argue/", "About")]
@@ -1070,16 +1070,16 @@ def subject_path(theme):
 def archive_page():
     """Every post on one page, newest first, grouped by year, like the archive on most blogs."""
     by_year = {}
-    for p in sorted(POSTS, key=lambda p: p["date"], reverse=True):
+    for p in sorted(listed(), key=lambda p: p["date"], reverse=True):
         by_year.setdefault(p["date"][:4], []).append(p)
     years = "".join(f'<section class="section" aria-labelledby="y{y}"><h2 id="y{y}">{y}</h2>'
                     f'<ul class="alist">{"".join(archive_row(p) for p in ps)}</ul></section>'
                     for y, ps in by_year.items())
-    chips = [(subject_path(t), t) for t in THEMES] + [(SERIES_PATH, "Therapy school series")]
+    chips = [(subject_path(t), t) for t in THEMES]
     chips += [(f"#y{y}", y) for y in by_year] if len(by_year) > 1 else []
     jump = ('<nav class="btn-grid archive-jump" aria-label="Jump to a subject">'
             + "".join(f'<a class="btn" href="{h}">{esc(t)}</a>' for h, t in chips) + '</nav>')
-    return simple(None, "Archive", f"All {len(POSTS)} posts, newest first.", jump + years)
+    return simple(None, "Archive", f"All {len(listed())} posts, newest first.", jump + years)
 
 
 # A series: posts meant to be read in order. Each part shows "Part X of Y" and Next / Previous,
@@ -1135,13 +1135,12 @@ def series_bits(slug):
 def subject_links(current=None):
     links = "".join(f'<li><a href="{subject_path(t)}">{esc(t)}</a></li>' for t in THEMES if t != current)
     head = "Other subjects" if current else "Browse by subject"
-    links += f'<li><a href="{SERIES_PATH}">Series: Things therapy school taught me</a></li>'
     return (f'<nav class="subjects" aria-labelledby="subj-h"><h2 id="subj-h">{head}</h2><ul>{links}</ul>'
             f'<p><a href="/blog/archive/">See every post in the archive</a></p></nav>')
 
 
 def subject_page(theme):
-    items = sorted((p for p in POSTS if frame(p["slug"])["theme"] == theme), key=lambda p: p["date"], reverse=True)
+    items = sorted((p for p in listed() if frame(p["slug"])["theme"] == theme), key=lambda p: p["date"], reverse=True)
     n = len(items)
     return simple("Subject", esc(theme), f"{n} post{'s' if n != 1 else ''}, newest first.",
                   f'<ul class="alist">{"".join(archive_row(p) for p in items)}</ul>' + subject_links(theme))
@@ -1149,54 +1148,43 @@ def subject_page(theme):
 
 LATEST_ON_HOME = 8
 
+# Posts drafted or organized with AI (their own note says so) stay at their links but come off the
+# front page, archive, subject pages and feed, until Nick rewrites them in his own words.
+AI_DRAFTED = {"we-are-naturally-activists", "a-liveable-future-is-possible-for-philly", "we-made-it-okay-to-talk",
+              "the-queue-is-the-policy", "what-the-panthers-and-king-both-saw-about-poverty", "somewhere-to-put-it",
+              "where-power-and-identity-cross"}
+
+
+def listed():
+    return [p for p in POSTS if p["slug"] not in AI_DRAFTED and frame(p["slug"])["kind"] != "Video script"]
+
+
+def headline(p, cls="hl"):
+    f = frame(p["slug"])
+    return (f'<article class="{cls}"><p class="hl-kicker">{esc(f["theme"])}</p>'
+            f'<h3><a href="/blog/{p["slug"]}/">{esc(p["title"])}</a></h3>'
+            f'<p class="hl-sum">{esc(p["summary"])}</p>'
+            f'<p class="hl-meta"><time datetime="{p["date"]}">{nice(p["date"])}</time> · {minutes(p["slug"])} min read</p></article>')
+
 
 def front_page():
-    newest = sorted(POSTS, key=lambda p: p["date"], reverse=True)
-    lead = newest[0]
-    featured = (f'<article class="featured" aria-labelledby="feat-h"><p class="label">Newest</p>'
-                f'<h3 id="feat-h" class="feat-q"><a href="/blog/{lead["slug"]}/">{esc(lead["title"])}</a></h3>'
-                f'<p class="feat-s">{esc(lead["summary"])}</p>'
-                f'<p class="feat-meta">{minutes(lead["slug"])} min read · <span aria-hidden="true">Read the post →</span></p></article>')
-    latest = "".join(latest_row(p) for p in newest[1:LATEST_ON_HOME])
-    subjects = "".join(f'<li><a href="{subject_path(t)}">{esc(t)} ({sum(frame(p["slug"])["theme"] == t for p in POSTS)})</a></li>'
-                       for t in THEMES)
-    subjects += f'<li><a href="{SERIES_PATH}">Series: Things therapy school taught me ({len(SERIES["parts"])})</a></li>'
-
-    # Like most blogs: a short hello, then the newest writing on the first screen. The full lists
-    # live on /blog/archive/ and the subject pages; the subject list sits beside them on wide screens.
-    return f"""<div class="frame">
-<section class="hero" aria-labelledby="hero-h">
-<div class="hero-text">
-<h1 id="hero-h">A blog for the people who do the work.</h1>
-<p class="lede">I'm a therapy student writing about what capitalism does to our heads, and what we can build together instead.</p>
-{WS.HOME_ASK}
+    posts = sorted(listed(), key=lambda p: p["date"], reverse=True)
+    lead, second, rest = posts[0], posts[1:3], posts[3:]
+    dateline = f'Updated {nice(max(p["date"] for p in posts))}'
+    by_theme = "".join(
+        f'<section class="desk" aria-labelledby="desk-{slugify(t)}"><h2 id="desk-{slugify(t)}"><a href="{subject_path(t)}">{esc(t)}</a></h2>'
+        f'<ul>{"".join(f"""<li><a href="/blog/{p["slug"]}/">{esc(p["title"])}</a></li>""" for p in [x for x in rest if frame(x["slug"])["theme"] == t][:4])}</ul></section>'
+        for t in THEMES if any(frame(x["slug"])["theme"] == t for x in rest))
+    return f"""<div class="frame news">
+<div class="news-strip"><p>{dateline}</p><p>By Nick, a therapy student in San Diego.</p></div>
+<h1 class="sr-only">otohay blog</h1>
+<h2 class="sr-only">Top stories</h2>
+<div class="news-top">
+{headline(lead, "hl hl-lead")}
+<div class="news-second">{"".join(headline(p) for p in second)}</div>
 </div>
-</section>
-
-<div class="index-grid">
-<div class="index-main">
-<section class="section" id="latest" aria-labelledby="latest-h">
-<div class="section-head"><h2 id="latest-h">Latest writing</h2><a class="jump" href="/blog/archive/">See all {len(POSTS)} posts</a></div>
-{featured}
-<ul class="rows">{latest}</ul>
-</section>
-
-</div>
-<aside class="index-side" aria-labelledby="side-h">
-<h2 id="side-h">Browse by subject</h2>
-<ul>{subjects}</ul>
-</aside>
-</div>
-
-<div class="index-main">
-<section class="section" id="about" aria-labelledby="about-h">
-<div class="section-head"><h2 id="about-h">About</h2></div>
-<ul class="about">
-<li><a href="/how-i-argue/#ideals"><span class="about-t">Where I start from</span></a></li>
-<li><a href="/how-i-argue/"><span class="about-t">About this blog</span></a></li>
-</ul>
-</section>
-</div>
+<div class="news-desks">{by_theme}</div>
+<p class="news-more"><a href="/blog/archive/">All {len(posts)} posts in the archive</a></p>
 </div>
 """
 
@@ -1742,15 +1730,15 @@ def build():
         + '<p class="actions"><a class="cta" href="/blog/">Back to the blog</a></p>')))
 
 
-SITEMAP_PAGES = ["/blog/", "/blog/archive/", "/start-here/", "/where-do-you-stand/", SERIES_PATH, "/social-location/", "/podcasts/", "/how-i-argue/", "/philly/", "/reading-circle/", "/reading-list/", "/privacy/"]
+SITEMAP_PAGES = ["/blog/", "/blog/archive/", "/start-here/", "/where-do-you-stand/", "/social-location/", "/podcasts/", "/how-i-argue/", "/philly/", "/reading-circle/", "/reading-list/", "/privacy/"]
 
 
 def write_sitemap():
     """sitemap.xml: every page search engines may list. Never the civic guide or voting demo."""
-    newest = max(p["date"] for p in POSTS)
+    newest = max(p["date"] for p in listed())
     rows = [(path, newest if path == "/blog/" else None) for path in SITEMAP_PAGES]
     rows += [(subject_path(t), None) for t in THEMES]
-    rows += [(f"/blog/{p['slug']}/", p["date"]) for p in POSTS]
+    rows += [(f"/blog/{p['slug']}/", p["date"]) for p in listed()]
     urls = "".join(f"<url><loc>{SITE_URL}{html.escape(path)}</loc>" + (f"<lastmod>{d}</lastmod>" if d else "") + "</url>\n"
                    for path, d in rows)
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -1786,7 +1774,7 @@ def write_feed():
         f"<link>{SITE_URL}/blog/{p['slug']}/</link><guid>{SITE_URL}/blog/{p['slug']}/</guid>"
         f"<pubDate>{rfc822(p['date'])}</pubDate><description>{html.escape(p['summary'])}</description>"
         f"<content:encoded>{html.escape(feed_body(p['slug']))}</content:encoded></item>\n"
-        for p in sorted(POSTS, key=lambda p: p["date"], reverse=True))
+        for p in sorted(listed(), key=lambda p: p["date"], reverse=True))
     (OUT / "feed.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n'
         f"<title>{SITE}</title><link>{SITE_URL}/blog/</link>"

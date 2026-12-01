@@ -231,7 +231,7 @@ def main():
             warns.append(f"{rel}: dated {post['date']}, later than today ({today}); reported, not changed")
         # the index listing should carry the same title and date
         # every post is listed in the archive, and the front page links to the archive
-        if f'href="/blog/{post["slug"]}/"' not in pages["blog/archive/index.html"][0]:
+        if post in build.listed() and f'href="/blog/{post["slug"]}/"' not in pages["blog/archive/index.html"][0]:
             err("blog/archive/index.html", f"does not list {post['slug']}")
         for idx in ("index.html", "blog/index.html"):
             if 'href="/blog/archive/"' not in pages[idx][0]:
@@ -243,7 +243,7 @@ def main():
     if "Disallow: /\n" in robots or "Sitemap: https://hoto.lol/sitemap.xml" not in robots:
         err("robots.txt", "must allow crawling and point to the sitemap")
     locs = [e.text for e in ET.parse(DOCS / "sitemap.xml").iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-    for post in build.POSTS:
+    for post in build.listed():
         if f"https://hoto.lol/blog/{post['slug']}/" not in locs:
             err("sitemap.xml", f"missing {post['slug']}")
     for loc in locs:
@@ -253,8 +253,8 @@ def main():
         if rel not in pages:
             err("sitemap.xml", f"lists a page that does not exist: {loc}")
     feed_links = [e.text for e in ET.parse(DOCS / "feed.xml").iter("link")]
-    if len(feed_links) != len(build.POSTS) + 1:
-        err("feed.xml", f"{len(feed_links) - 1} items, expected {len(build.POSTS)}")
+    if len(feed_links) != len(build.listed()) + 1:
+        err("feed.xml", f"{len(feed_links) - 1} items, expected {len(build.listed())}")
 
     for w in warns:
         print("WARN", w)
