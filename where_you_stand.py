@@ -27,7 +27,7 @@ PARTS = [
         ("A full-time job should be enough to live on.", "A living wage."),
         ("Coworkers sticking together makes everyone safer.", "Solidarity at work, the idea behind unions."),
         ("Nobody should have to work sick to keep their job.", "Rest and sick time as a right."),
-    ], [("/blog/how-competition-wears-down-the-people-at-the-bottom/", "How competition wears down the people at the bottom")]),
+    ], [("/philly/#work", "Talk with your coworkers")]),
     ("home", "Home", [
         ("A home is for living in first, and for making money second.", "Housing as a human need."),
         ("Renters in one building should be able to bargain together.", "Tenant unions."),
@@ -41,7 +41,7 @@ PARTS = [
         ("Caring for kids and elders is real work that deserves support.", "Care work is work."),
         ("A health crisis shouldn't push a family into debt.", "Nobody should go broke getting well."),
         ("People who are struggling need care more than punishment.", "Care before punishment."),
-    ], [("/blog/we-made-it-okay-to-talk/", "We made it okay to talk. Getting help is still too hard.")]),
+    ], [("/blog/what-we-teach-men-about-pain/", "What we teach men about pain: stigma, silence, and the help that misses them")]),
     ("power", "Power", [
         ("Very rich people have more say in politics than I do.", "Money buys a louder voice."),
         ("Big money in elections drowns out regular voters.", "Elections should belong to voters."),
@@ -55,8 +55,7 @@ PARTS = [
         ("I'd show up for a neighbor's problem even if it isn't mine.", "Solidarity."),
         ("A fairer way to live is possible, even if I can't picture all of it yet.", "A fairer world can be built."),
         ("Change can start small, with the people already around me.", "Building from the bottom up."),
-    ], [("/blog/what-the-panthers-and-king-both-saw-about-poverty/", "What the Black Panthers and Dr. King both saw about poverty"),
-        ("/reading-circle/", "Start a reading circle")]),
+    ], [("/reading-circle/", "Start a reading circle")]),
 ]
 
 
