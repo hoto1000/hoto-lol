@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Privacy: this page may not load or send anything over the network. Today's score is kept in this browser only. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Footnote: a daily game where the obscure answer wins · otohay blog</title>
+<meta name="description" content="A free daily game about minds and big ideas. Five prompts, thirty seconds each. The less obvious your answer, the more it scores. Runs in your browser; nothing is sent anywhere.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css">
+<style>
+.fn{
+  --paper:var(--canvas); --panel:var(--surface); --ink:var(--text);
+  --line:var(--border); --hl:#ffe03a; --hl-ink:#15131f; --focus:var(--ring);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,serif;
+}
+.fn *{box-sizing:border-box}
+.fn{color:var(--ink); font-family:var(--sans); font-size:18px; line-height:1.45}
+.fn{max-width:480px; margin:0 auto; padding:20px 20px 8px; display:flex; flex-direction:column}
+.fn p{margin:0}
+.fn [hidden]{display:none !important}
+.fn .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.fn .mark-hl{background:linear-gradient(var(--hl),var(--hl)) no-repeat 0 78%/100% 46%}
+@media (prefers-color-scheme: dark){ .fn .mark-hl{background:none; color:var(--hl)} }
+
+/* top bar */
+.fn .fnbar{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:22px}
+.fn .mark{font-weight:900; font-size:1.25rem; letter-spacing:-0.03em}
+.fn .mark sup{font-size:0.55em; margin-left:1px}
+.fn .dayno{font-family:var(--serif); font-style:italic; color:var(--muted); font-size:1rem}
+
+/* progress */
+.fn .hud{display:flex; align-items:flex-end; gap:14px; margin-bottom:26px}
+.fn .pips{flex:1; display:flex; gap:6px; align-items:flex-end; height:30px}
+.fn .pip{flex:1; height:100%; display:flex; align-items:flex-end; border-bottom:3px solid var(--line)}
+.fn .pip.now{border-bottom-color:var(--ink)}
+.fn .pip i{display:block; width:100%; background:var(--ink)}
+.fn .score{font-weight:800; font-size:1.05rem; white-space:nowrap; font-variant-numeric:tabular-nums}
+
+/* buttons */
+.fn button{font:inherit; cursor:pointer; color:inherit}
+.fn .btn{
+  display:block; width:100%; min-height:60px; padding:12px 20px; border-radius:14px;
+  border:3px solid var(--ink); background:var(--hl); color:var(--hl-ink);
+  font-weight:900; font-size:1.2rem; letter-spacing:-0.01em;
+  box-shadow:0 5px 0 var(--ink); transition:transform .06s, box-shadow .06s;
+}
+.fn .btn:active{transform:translateY(4px); box-shadow:0 1px 0 var(--ink)}
+.fn .btn.quiet{background:transparent; color:var(--ink); box-shadow:none; border-width:2px; font-weight:800; font-size:1.05rem; min-height:52px}
+.fn .links{display:flex; justify-content:center; gap:6px; flex-wrap:wrap}
+.fn .link{background:none; border:0; padding:14px 8px; min-height:48px; color:var(--muted); text-decoration:underline; text-underline-offset:3px; font-size:1rem; align-self:center}
+.fn button:focus-visible, .fn input:focus-visible, .fn textarea:focus-visible{outline:3px solid var(--focus); outline-offset:3px}
+@media (prefers-color-scheme: dark){ .fn .btn{border-color:var(--hl); box-shadow:0 5px 0 #8a7700} .fn .btn:active{box-shadow:0 1px 0 #8a7700} .fn .btn.quiet{border-color:var(--line)} }
+
+/* intro */
+.fn h1{font-family:var(--sans); font-size:clamp(2.2rem,10.5vw,3.1rem); line-height:1.02; letter-spacing:-0.045em; font-weight:900; margin:6px 0 26px}
+.fn .demo{background:var(--panel); border:2px solid var(--ink); border-radius:16px; padding:16px 16px 8px; margin-bottom:22px}
+.fn .demo .q{font-weight:800; margin-bottom:8px}
+.fn .demo ul{list-style:none; margin:0; padding:0}
+.fn .demo li{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 10px; margin:0 -6px 6px; border-radius:8px; font-family:var(--serif); font-style:italic; font-size:1.1rem}
+.fn .demo li b{font-family:var(--sans); font-style:normal; font-weight:800; font-variant-numeric:tabular-nums}
+.fn .demo li.dim{color:var(--muted)}
+.fn .demo li.win{background:var(--hl); color:var(--hl-ink)}
+.fn .how{color:var(--muted); margin-bottom:24px}
+.fn .check{display:flex; align-items:center; justify-content:center; gap:10px; min-height:52px; margin-top:12px; color:var(--muted); cursor:pointer}
+.fn .check input{width:22px; height:22px; accent-color:var(--ink); flex:none}
+@media (prefers-color-scheme: dark){ .fn .check input{accent-color:var(--hl)} }
+
+/* play */
+.fn > section{display:flex; flex-direction:column; flex:1}
+.fn .qnum{font-family:var(--serif); font-style:italic; color:var(--muted); margin-bottom:6px}
+.fn h2{font-family:var(--sans); font-size:clamp(2rem,9.4vw,2.7rem); line-height:1.05; letter-spacing:-0.04em; font-weight:900; margin:0 0 22px}
+.fn .clock{display:flex; align-items:center; gap:14px; margin-bottom:22px}
+.fn .secs{font-weight:900; font-size:2rem; line-height:1; min-width:2ch; text-align:right; font-variant-numeric:tabular-nums; letter-spacing:-0.03em}
+.fn .timer{flex:1; height:14px; border:2px solid var(--ink); border-radius:8px; overflow:hidden; background:var(--panel)}
+.fn .bar{height:100%; background:var(--hl); transform-origin:left center}
+.fn .clock.low .bar{background:var(--ink)}
+.fn form{display:flex; flex-direction:column; gap:14px}
+.fn input[type=text]{
+  font-family:var(--serif); font-style:italic; font-size:1.5rem; width:100%; min-height:66px; padding:10px 16px;
+  border-radius:14px; border:3px solid var(--ink); background:var(--panel); color:var(--ink);
+}
+.fn input[type=text]::placeholder{color:var(--muted); opacity:.75}
+.fn #fb{min-height:1.5em; margin:12px 0 2px; font-weight:700}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.fn form.shake input{animation:shake .32s}
+
+/* reveal */
+.fn .pts{font-weight:900; font-size:4.2rem; line-height:1; letter-spacing:-0.05em; font-variant-numeric:tabular-nums; margin:2px 0 6px}
+.fn .verdict{font-size:1.15rem; margin-bottom:20px}
+.fn .ladder{border:2px solid var(--ink); border-radius:16px; overflow:hidden; background:var(--panel); margin-bottom:24px}
+.fn .rung{display:grid; grid-template-columns:5.6em 1fr; gap:4px 12px; padding:11px 14px; border-top:1px solid var(--line); align-items:baseline}
+.fn .rung:first-child{border-top:0}
+.fn .rung .name{font-weight:800; font-size:.95rem}
+.fn .rung .name small{display:block; font-weight:600; color:var(--muted); font-size:.85rem; font-variant-numeric:tabular-nums}
+.fn .rung .ex{font-family:var(--serif); font-style:italic; color:var(--muted); font-size:1rem; line-height:1.35}
+.fn .rung.mine{background:linear-gradient(var(--hl),var(--hl)) no-repeat 0 0/100% 100%; color:var(--hl-ink); animation:sweep .45s ease-out}
+.fn .rung.mine .name small, .fn .rung.mine .ex{color:var(--hl-ink)}
+.fn .rung.mine .ex strong{font-size:1.15rem}
+@keyframes sweep{from{background-size:0 100%}to{background-size:100% 100%}}
+
+/* result */
+.fn .total{font-weight:900; font-size:5.2rem; line-height:.95; letter-spacing:-0.06em; font-variant-numeric:tabular-nums; margin:0 0 8px}
+.fn .total .of{font-size:1.4rem; letter-spacing:-0.02em; color:var(--muted); font-weight:700}
+.fn .pillars{display:flex; gap:8px; align-items:flex-end; height:120px; margin:4px 0 22px; border-bottom:3px solid var(--ink)}
+.fn .pillars div{flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; font-weight:800; font-size:.9rem; font-variant-numeric:tabular-nums}
+.fn .pillars i{display:block; width:100%; background:var(--hl); border:2px solid var(--ink); border-bottom:0; border-radius:6px 6px 0 0; margin-top:4px}
+.fn .pillars .miss{color:var(--muted)}
+.fn textarea{
+  font-family:ui-monospace,Menlo,Consolas,monospace; font-size:1.05rem; line-height:1.4; width:100%; height:6.6em; resize:none; text-align:center;
+  padding:12px; border-radius:14px; border:2px dashed var(--ink); background:var(--panel); color:var(--ink); margin-bottom:14px;
+}
+.fn #copied{min-height:1.5em; margin:10px 0 14px; text-align:center; font-weight:700}
+.fn .recap{list-style:none; padding:0; margin:0 0 22px}
+.fn .recap li{padding:11px 0; border-top:1px solid var(--line); display:grid; grid-template-columns:1fr auto; gap:2px 12px}
+.fn .recap .q{grid-column:1/-1; color:var(--muted); font-size:.9rem}
+.fn .recap .a{font-family:var(--serif); font-style:italic; font-size:1.1rem}
+.fn .recap .p{font-weight:800; font-variant-numeric:tabular-nums}
+.fn .small{color:var(--muted); font-size:.92rem; text-align:center; margin-top:14px}
+
+.fn .notes{margin-top:30px; padding-top:14px; border-top:1px solid var(--line); font-family:var(--serif); font-size:.9rem; color:var(--muted)}
+.fn .notes p{margin-bottom:6px}
+body[data-screen=play] .notes, body[data-screen=reveal] .notes{display:none}
+.fn .push{margin-top:auto}
+
+@media (prefers-reduced-motion: reduce){ .fn *{animation:none !important; transition:none !important} }
+</style>
+</head>
+<body data-screen="intro">
+<a class="skip" href="#main">Skip to content</a>
+<aside class="crisis" aria-label="Crisis help">In crisis? Call or text <a href="tel:988">988</a> (U.S.) or call <a href="tel:911">911</a> for an emergency.</aside>
+<!--SITE_HEADER-->
+<main id="main" class="fn" tabindex="-1">
+  <div class="fnbar">
+    <span class="mark"><span class="mark-hl">Footnote</span><sup>1</sup></span>
+    <span class="dayno" id="dayno"></span>
+  </div>
+
+  <div class="hud" id="hud" hidden>
+    <div class="pips" id="pips" aria-hidden="true"></div>
+    <span class="score"><span id="score">0</span> pts</span>
+  </div>
+
+  <section id="intro">
+    <h1>Everyone says Socrates. Say something better.</h1>
+    <div class="demo">
+      <p class="q">Name something people are afraid of.</p>
+      <ul>
+        <li class="dim"><span>Spiders</span><b>+10</b></li>
+        <li class="dim"><span>Clowns</span><b>+25</b></li>
+        <li class="win"><span>Buttons</span><b>+100</b></li>
+      </ul>
+    </div>
+    <p class="how">Five prompts a day about minds and big ideas. Anyone can answer. The less obvious your answer, the more it scores.</p>
+    <button id="start" class="btn" type="button">Play today's five</button>
+    <label class="check"><input type="checkbox" id="relaxed"> <span>Play without the 30 second timer</span></label>
+  </section>
+
+  <section id="play" hidden>
+    <p class="qnum" id="count"></p>
+    <h2 id="prompt"></h2>
+    <div class="clock" id="timerWrap">
+      <span class="secs" id="secs" aria-hidden="true">30</span>
+      <div class="timer" role="timer" aria-label="Time left"><div class="bar" id="bar"></div></div>
+    </div>
+    <form id="form" autocomplete="off">
+      <label for="ans" class="sr">Your answer</label>
+      <input type="text" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Your answer">
+      <button type="submit" class="btn">Lock it in</button>
+    </form>
+    <p id="fb" role="status" aria-live="polite"></p>
+    <div class="links">
+      <button id="hint" type="button" class="link">Stuck? Get a starter</button>
+      <button id="skip" type="button" class="link">Skip this one</button>
+    </div>
+  </section>
+
+  <section id="reveal" hidden>
+    <p class="qnum" id="rQ"></p>
+    <p class="pts" id="rPts"></p>
+    <p class="verdict" id="rAns"></p>
+    <div class="ladder" id="ladder"></div>
+    <button id="next" type="button" class="btn push">Next prompt</button>
+  </section>
+
+  <section id="done" hidden>
+    <p class="qnum" id="dDay"></p>
+    <p class="total"><span id="dTotal">0</span><span class="of" id="dMax"></span></p>
+    <p class="verdict" id="dRank"></p>
+    <div class="pillars" id="dBars" aria-hidden="true"></div>
+    <label for="share" class="sr">Your result, ready to share</label>
+    <textarea id="share" readonly></textarea>
+    <button id="copy" type="button" class="btn">Copy my result</button>
+    <p id="copied" role="status" aria-live="polite"></p>
+    <ul class="recap" id="dRecap"></ul>
+    <button id="again" type="button" class="btn quiet">Play again for practice</button>
+    <p class="small">New prompts at midnight, your time.</p>
+  </section>
+
+  <div class="notes">
+    <p><sup>1</sup> The obvious answer is worth the least.</p>
+    <p>Rarity is set by hand for now. It is a best guess at what most people would say first.</p>
+  </div>
+</main>
+<footer>
+<p>This page has no ads, trackers, or analytics, and it cannot send anything anywhere. <a href="/privacy/">Privacy</a>.</p>
+<p>Your score for today is kept in this browser only. It is a game, not a test of anything.</p>
+</footer>
+<script>
+(function () {
+  'use strict';
+
+  var POINTS = [10, 25, 45, 70, 100];
+  var TIERS = ['Headline', 'Textbook', 'Lecture', 'Seminar', 'Footnote'];
+  var BARS = ['▁', '▃', '▅', '▆', '█'];
+  var SECONDS = 30;
+  var LAUNCH = new Date(2026, 11, 16);
+  var STORE = 'footnote-v1';
+
+  /* Each prompt has five answer lists, from most obvious to most obscure.
+     Answers are split by ";" and alternate spellings by "|". */
+  var P = [
+    { k: 'e', people: 1, q: 'Name a philosopher.', a: [
+      "Socrates;Plato;Aristotle",
+      "Friedrich Nietzsche;Confucius;Karl Marx;René Descartes;Immanuel Kant",
+      "Jean-Paul Sartre;John Locke;Thomas Hobbes;Voltaire;Jean-Jacques Rousseau;Niccolò Machiavelli|niccolo machiavelli;Marcus Aurelius;Albert Camus;Pythagoras;Epicurus;Diogenes;Lao Tzu|laozi|lao tse|lao tsu;Sun Tzu;Buddha|the buddha|siddhartha gautama|gautama buddha;Seneca",
+      "David Hume;Hegel|georg hegel|georg wilhelm friedrich hegel;Arthur Schopenhauer;Søren Kierkegaard|soren kierkegaard;Baruch Spinoza;John Stuart Mill;Thomas Aquinas;Augustine|saint augustine|st augustine;Michel Foucault;Simone de Beauvoir|de beauvoir;Hannah Arendt;Ludwig Wittgenstein;Bertrand Russell;Martin Heidegger;Epictetus;Heraclitus;Blaise Pascal;Francis Bacon;Ayn Rand;Noam Chomsky;Slavoj Žižek|zizek|slavoj zizek;Alan Watts;Jeremy Bentham;Gottfried Leibniz;Adam Smith;Ralph Waldo Emerson;Henry David Thoreau;Democritus;Thales;Zeno;Cicero",
+      "Peter Singer;John Rawls;Judith Butler;Jacques Derrida;Gilles Deleuze;Simone Weil;Edmund Husserl;Karl Popper;Thomas Kuhn;William James;John Dewey;Charles Sanders Peirce;George Berkeley;Avicenna|ibn sina;Averroes|ibn rushd;Maimonides;Zhuangzi|chuang tzu;Mencius;Mozi;Nagarjuna;Adi Shankara|shankara;Al-Ghazali|ghazali;Hypatia;Parmenides;Plotinus;Anselm;William of Ockham|ockham|occam;Erasmus;Michel de Montaigne;Mary Wollstonecraft;Frantz Fanon;Theodor Adorno;Walter Benjamin;Jürgen Habermas;Derek Parfit;Thomas Nagel;Daniel Dennett;David Chalmers;Martha Nussbaum;Cornel West;Angela Davis;Emil Cioran;Maurice Merleau-Ponty|merleau ponty;Emmanuel Levinas;Boethius;Alfred North Whitehead;W.V.O. Quine|quine;Saul Kripke;Elizabeth Anscombe;Philippa Foot;Iris Murdoch;Robert Nozick;Richard Rorty;Alasdair MacIntyre;Jean Baudrillard;Max Stirner"
+    ]},
+    { k: 'e', q: 'Name an emotion.', a: [
+      "Happiness|happy;Sadness|sad;Anger|angry|mad",
+      "Fear|scared|afraid|fearful;Love|loving;Joy|joyful|joyous;Excitement|excited;Anxiety|anxious|nervous|nervousness;Disgust|disgusted;Surprise|surprised",
+      "Jealousy|jealous;Guilt|guilty;Shame|ashamed;Envy|envious;Loneliness|lonely;Grief|grieving;Pride|proud;Hope|hopeful;Embarrassment|embarrassed;Frustration|frustrated;Confusion|confused;Boredom|bored;Hate|hatred|hateful;Rage|furious|fury;Stress|stressed;Worry|worried;Calm|calmness|peaceful|peace;Contentment|content|contented;Disappointment|disappointed;Despair|hopeless|hopelessness;Misery|miserable",
+      "Gratitude|grateful|thankful;Awe;Nostalgia|nostalgic;Contempt;Relief|relieved;Regret|regretful;Resentment|resentful|bitter|bitterness;Compassion|compassionate;Empathy;Sympathy|sympathetic;Curiosity|curious;Amusement|amused;Irritation|irritated|annoyed|annoyance;Anticipation;Trust;Lust|desire;Longing|yearning;Panic|panicked;Terror|terrified;Dread;Horror|horrified;Delight|delighted;Bliss|blissful;Euphoria|euphoric;Melancholy|melancholic;Sorrow|sorrowful;Pity;Admiration;Affection|affectionate;Serenity|serene;Apathy|apathetic;Humiliation|humiliated;Insecurity|insecure;Overwhelm|overwhelmed;Satisfaction|satisfied;Confidence|confident;Shock|shocked;Heartbreak|heartbroken;Homesickness|homesick;Optimism|optimistic;Doubt;Suspicion|suspicious;Enthusiasm|enthusiastic;Thrill|thrilled",
+      "Schadenfreude;Ennui;Wistfulness|wistful;Elation|elated;Exasperation|exasperated;Indignation|indignant;Remorse|remorseful;Angst;Trepidation;Apprehension|apprehensive;Bewilderment|bewildered;Wonder;Ecstasy|ecstatic;Glee|gleeful;Jubilation|jubilant;Chagrin;Mortification|mortified;Vindication|vindicated;Smugness|smug;Spite|spiteful;Scorn|scornful;Disdain;Loathing;Revulsion;Anguish;Dejection|dejected;Despondency|despondent;Gloom|gloomy;Zeal|zealous;Fondness;Infatuation|infatuated;Adoration;Reverence;Saudade;Limerence;Compersion;Frisson;Weltschmerz;Hiraeth;Malaise;Restlessness|restless;Unease|uneasy;Ambivalence|ambivalent;Eagerness|eager;Triumph|triumphant"
+    ]},
+    { k: 'e', q: 'Name something people are afraid of.', a: [
+      "Spiders|arachnophobia;Heights|acrophobia;The dark|darkness|nyctophobia",
+      "Snakes|ophidiophobia;Clowns|coulrophobia;Small spaces|claustrophobia|tight spaces|enclosed spaces|confined spaces;Death|dying|thanatophobia;Public speaking|glossophobia|speaking in public",
+      "Flying|aerophobia|planes|airplanes;Needles|trypanophobia|shots|injections;Germs|germaphobia|mysophobia;Water|aquaphobia|drowning;Dogs|cynophobia;Blood|hemophobia;Agoraphobia|open spaces;Being alone|loneliness|monophobia|autophobia|alone;Failure|failing|atychiphobia;Sharks|galeophobia;Bugs|insects|entomophobia;The ocean|thalassophobia|deep water|sea;Ghosts|phasmophobia;Thunder and lightning|thunder|lightning|astraphobia|storms|thunderstorms;Holes|trypophobia;Rejection;The dentist|dentists|dentophobia",
+      "Social situations|social phobia|people|anthropophobia;Crowds|enochlophobia;Mice|rats|musophobia;Bees|wasps|apiphobia|melissophobia;Fire|pyrophobia;Vomiting|emetophobia|throwing up|vomit;Doctors|iatrophobia|hospitals|nosocomephobia;Birds|ornithophobia;Cats|ailurophobia;Driving|amaxophobia|vehophobia;Elevators;Commitment|gamophobia;Change|metathesiophobia;The unknown|unknown;Being buried alive|taphophobia|buried alive;Getting old|aging|ageing|gerascophobia|old age;Bridges|gephyrophobia;Dolls|pediophobia;Zombies|kinemortophobia;Aliens;Monsters|teratophobia;Strangers|xenophobia;Abandonment|being abandoned;Pain|algophobia;Illness|getting sick|disease|nosophobia|sickness;Cockroaches|roaches|katsaridaphobia;Worms|scoleciphobia;Frogs|ranidaphobia;Horses|equinophobia;Loud noises|phonophobia;Mirrors|spectrophobia|catoptrophobia;Balloons|globophobia;Success;Intimacy;Missing out|fomo;Being watched|scopophobia|being stared at;Choking|pseudodysphagia;Falling|basophobia;Poverty|being poor|being broke|peniaphobia;War",
+      "The number 13|13|triskaidekaphobia|thirteen;Long words|hippopotomonstrosesquippedaliophobia|sesquipedalophobia;Buttons|koumpounophobia;Being without your phone|nomophobia|no phone|losing your phone;Belly buttons|omphalophobia;Beards|pogonophobia;Peanut butter|arachibutyrophobia;Cheese|turophobia;Chickens|alektorophobia;Feet|podophobia;Friday the 13th|paraskevidekatriaphobia;Sleep|somniphobia|falling asleep;Knees|genuphobia;Mannequins|automatonophobia;Trees|dendrophobia;Hair|chaetophobia;Clocks|chronomentrophobia;Time|chronophobia;Books|bibliophobia;Work|ergophobia;Technology|technophobia;Fog|homichlophobia;Wind|anemophobia;Rain|ombrophobia;Snow|chionophobia;The sun|sunlight|heliophobia;The moon|selenophobia;Stars|siderophobia;Flowers|anthophobia;Colors|chromophobia;Yellow|xanthophobia;Music|melophobia;Being laughed at|gelotophobia|laughter;Happiness|cherophobia;Falling in love|philophobia|love;Being touched|haphephobia|touch;Butterflies|lepidopterophobia;Fish|ichthyophobia;Vegetables|lachanophobia;Garlic|alliumphobia;Cotton balls|sidonglobophobia;Paper|papyrophobia;Infinity|apeirophobia;Making decisions|decisions|decidophobia;Being forgotten|athazagoraphobia;Chopsticks|consecotaleophobia;Bananas|bananaphobia"
+    ]},
+    { k: 'e', q: 'Name a good quality in a person.', a: [
+      "Honesty|honest|truthfulness|truthful;Kindness|kind|nice;Courage|brave|bravery|courageous",
+      "Patience|patient;Loyalty|loyal;Wisdom|wise;Respect|respectful;Humility|humble;Generosity|generous;Love|loving;Compassion|compassionate",
+      "Integrity;Justice|fairness|fair|just;Empathy|empathetic;Trustworthiness|trustworthy|trust;Hard work|hardworking|diligence|diligent|work ethic;Forgiveness|forgiving;Gratitude|grateful|thankfulness|thankful;Faith|faithful|faithfulness;Hope|hopeful;Charity|charitable;Responsibility|responsible;Humor|funny|sense of humor|humour;Intelligence|smart|intelligent;Confidence|confident;Caring|care;Selflessness|selfless;Strength|strong;Discipline|self discipline|disciplined;Self-control|restraint;Perseverance|persistence|persistent|determination|determined",
+      "Temperance|moderation;Prudence|prudent;Fortitude;Modesty|modest;Sincerity|sincere;Reliability|reliable|dependable|dependability;Curiosity|curious;Creativity|creative;Open-mindedness|open minded|openness;Tolerance|tolerant;Optimism|optimistic|positivity|positive;Resilience|resilient;Thoughtfulness|thoughtful|considerate|consideration;Politeness|polite|courtesy|courteous|manners;Honor|honour|honorable;Dignity;Devotion|devoted|dedication|dedicated;Altruism|altruistic;Mercy|merciful;Gentleness|gentle;Cheerfulness|cheerful;Friendliness|friendly;Helpfulness|helpful;Ambition|ambitious;Independence|independent;Authenticity|authentic|genuine;Accountability|accountable;Benevolence|benevolent;Grace|graceful|gracious;Tact|tactful;Punctuality|punctual;Passion|passionate;Warmth|warm;Calmness|calm;Common sense",
+      "Magnanimity|magnanimous;Equanimity;Candor|candour|candid;Frugality|frugal|thrift|thrifty;Industriousness|industrious;Sagacity;Probity;Rectitude;Conscientiousness|conscientious;Steadfastness|steadfast;Tenacity|tenacious;Grit;Valor|valour;Chivalry|chivalrous;Discernment|discerning;Discretion|discreet;Forbearance;Clemency;Wit|witty;Filial piety;Ahimsa|nonviolence|non violence;Phronesis|practical wisdom;Arete;Sophrosyne;Self-awareness|self aware;Mindfulness|mindful;Reverence;Solidarity;Hospitality|hospitable;Tranquility|tranquillity;Sportsmanship;Foresight;Vigilance|vigilant;Fidelity"
+    ]},
+    { k: 'e', q: 'Name a form of government.', a: [
+      "Democracy;Monarchy|kingdom;Dictatorship",
+      "Communism|communist;Republic;Socialism|socialist;Fascism|fascist",
+      "Oligarchy;Theocracy;Anarchy|anarchism;Totalitarianism|totalitarian;Tyranny;Aristocracy;Autocracy;Authoritarianism|authoritarian;Constitutional monarchy;Empire;Federal republic|federalism|federation;Parliamentary democracy|parliamentary system|parliament|parliamentary",
+      "Plutocracy;Technocracy;Absolute monarchy;Direct democracy;Representative democracy;Presidential system|presidential republic|presidential;Military junta|junta|military dictatorship;Feudalism|feudal;One-party state|single party state|one party;Police state;Confederation|confederacy;Meritocracy;Kleptocracy;City-state;Constitutional republic;Tribalism|tribal|chiefdom;Matriarchy;Patriarchy;Caliphate;Sultanate;Emirate;Principality;Commonwealth;Despotism;Liberal democracy;Social democracy;Bureaucracy;Dynasty",
+      "Ochlocracy|mob rule;Timocracy;Gerontocracy;Kakistocracy;Diarchy;Triumvirate;Tetrarchy;Elective monarchy;Semi-presidential system|semi presidential;Noocracy;Epistocracy;Sortition|demarchy;Ethnocracy;Corporatocracy;Thalassocracy;Stratocracy;Minarchism|minarchy|night watchman state;Shogunate;Khanate;Regency;Protectorate;Kritarchy;Banana republic;Puppet state;Directorial system|directorial republic;Council republic|soviet republic;Benevolent dictatorship;Enlightened absolutism|enlightened despotism"
+    ]},
+    { k: 'e', q: 'Name a belief or worldview that ends in "-ism".', a: [
+      "Capitalism;Communism;Racism;Socialism",
+      "Feminism;Buddhism;Atheism;Sexism;Optimism;Nihilism;Stoicism;Fascism;Patriotism;Nationalism;Hinduism;Judaism;Pessimism",
+      "Existentialism;Liberalism;Conservatism;Anarchism;Marxism;Realism;Idealism;Materialism;Humanism;Hedonism;Skepticism|scepticism;Cynicism;Veganism;Minimalism;Consumerism;Individualism;Imperialism;Colonialism;Populism;Pacifism;Activism;Agnosticism;Taoism|daoism;Confucianism;Catholicism;Protestantism;Extremism;Egoism|egotism;Altruism;Narcissism;Perfectionism;Environmentalism;Totalitarianism;Authoritarianism;Globalism;Elitism;Ageism;Ableism;Classism",
+      "Utilitarianism;Rationalism;Empiricism;Pragmatism;Absurdism;Determinism;Relativism;Dualism;Epicureanism;Positivism|logical positivism;Structuralism;Postmodernism|post modernism;Modernism;Romanticism;Solipsism;Platonism;Nominalism;Monism;Naturalism;Fatalism;Libertarianism;Objectivism;Mysticism;Monotheism;Polytheism;Pantheism;Deism;Theism;Secularism;Fundamentalism;Collectivism;Federalism;Isolationism;Militarism;Feudalism;Zionism;Sikhism;Jainism;Shintoism|shinto;Zoroastrianism;Paganism;Animism;Spiritualism;Asceticism;Transhumanism;Futurism;Behaviorism|behaviourism;Darwinism;Creationism;Machiavellianism;Mercantilism;Protectionism;Leninism;Stalinism;Maoism;Nazism;Jingoism;Chauvinism;Tribalism;Mormonism;Shamanism;Satanism;Humanitarianism;Multiculturalism;Egalitarianism;Republicanism;Neoliberalism",
+      "Compatibilism;Functionalism;Physicalism;Panpsychism;Fallibilism;Emotivism;Pyrrhonism;Neoplatonism;Occasionalism;Antinatalism;Transcendentalism;Scholasticism;Post-structuralism|poststructuralism;Eliminativism;Contractualism;Contractarianism;Perspectivism;Instrumentalism;Reductionism;Holism;Foundationalism;Coherentism;Intuitionism;Legalism;Mohism;Thomism;Communitarianism;Vitalism;Speciesism;Carnism;Accelerationism;Longtermism;Georgism;Distributism;Syndicalism;Mutualism;Luddism;Quietism;Gnosticism;Manichaeism;Calvinism;Lutheranism;Methodism;Sufism;Hasidism;Rastafarianism;Druidism;Occultism;Cosmopolitanism;Paternalism;Corporatism;Statism;Monarchism;Abolitionism;Primitivism;Neoconservatism;Posthumanism;Trotskyism;Keynesianism"
+    ]},
+    { k: 'e', q: 'Name a personality trait.', a: [
+      "Kind|kindness|nice;Funny|humorous|humor;Shy|shyness;Outgoing",
+      "Extroverted|extrovert|extraverted|extroversion|extraversion;Introverted|introvert|introversion;Honest|honesty;Stubborn|stubbornness;Lazy|laziness;Confident|confidence;Smart|intelligent|intelligence|clever;Friendly|friendliness;Caring;Loyal|loyalty;Mean|rude|cruel",
+      "Creative|creativity;Curious|curiosity;Ambitious|ambition;Generous|generosity;Selfish|selfishness;Arrogant|arrogance|cocky;Patient|patience;Impatient|impatience;Optimistic|optimism|optimist;Pessimistic|pessimism|pessimist;Anxious|nervous;Quiet;Loud;Brave|courageous|bravery;Calm|chill|laid back|easygoing|easy going|relaxed;Sensitive|sensitivity;Charming|charismatic|charisma;Adventurous;Hardworking|hard working|diligent;Organized|organised;Independent;Empathetic|empathy|empathic;Humble|humility;Jealous;Moody;Sarcastic|sarcasm;Talkative|chatty;Polite;Responsible;Reliable|dependable;Narcissistic|narcissism|narcissist;Bossy;Competitive;Serious;Playful;Thoughtful;Open-minded|open minded|openness",
+      "Neurotic|neuroticism;Agreeable|agreeableness;Conscientious|conscientiousness;Impulsive|impulsivity|impulsiveness;Assertive|assertiveness;Stoic;Perfectionist|perfectionism|perfectionistic;Cynical|cynicism;Witty|wit;Passive|passivity;Aggressive|aggression;Passive-aggressive;Manipulative;Analytical;Logical|rational;Emotional;Spontaneous|spontaneity;Cautious|careful;Reserved;Compassionate;Determined|determination|persistent;Resilient;Skeptical|sceptical;Naive|gullible;Insecure;Vain|vanity;Greedy|greed;Sociable|social;Idealistic;Pragmatic|practical;Rebellious;Dramatic;Energetic;Enthusiastic;Mature;Immature;Sincere;Tolerant;Trusting;Warm;Cold;Stingy|cheap;Grumpy|cranky|irritable;Cheerful|bubbly;Dominant;Submissive;Flexible|adaptable;Decisive;Indecisive;Disciplined;Focused",
+      "Gregarious;Introspective;Machiavellian;Taciturn;Laconic;Phlegmatic;Sanguine;Choleric;Melancholic;Mercurial;Capricious;Fastidious;Meticulous;Scrupulous;Magnanimous;Affable;Amiable;Garrulous;Loquacious;Reticent;Aloof;Stolid;Petulant;Irascible;Obstinate;Tenacious;Diffident;Demure;Ebullient;Effervescent;Vivacious;Whimsical;Quixotic;Sardonic;Droll;Pedantic;Dogmatic;Contrarian;Misanthropic|misanthrope;Altruistic;Hedonistic;Ascetic;Sycophantic;Obsequious;Imperious;Haughty;Supercilious;Pompous;Self-effacing;Unflappable;Sensation-seeking|thrill seeking;Ambiverted|ambivert;Type A|type a personality;Curmudgeonly;Cantankerous;Truculent;Pugnacious;Churlish;Fickle;Flighty"
+    ]},
+    { k: 'e', q: 'Name a famous ancient Greek. Real people only.', a: [
+      "Socrates;Plato;Aristotle;Alexander the Great|alexander",
+      "Homer;Pythagoras;Archimedes;Hippocrates;Leonidas|king leonidas",
+      "Pericles;Herodotus;Sophocles;Euclid;Sappho;Aesop;Diogenes;Epicurus;Euripides",
+      "Thucydides;Aeschylus;Aristophanes;Xenophon;Democritus;Heraclitus;Thales;Solon;Draco;Cleisthenes;Themistocles;Alcibiades;Demosthenes;Philip of Macedon|philip ii|philip ii of macedon|philip;Ptolemy|claudius ptolemy;Plutarch;Galen;Hesiod;Pindar;Zeno;Epictetus;Phidias|pheidias;Hypatia;Eratosthenes;Lycurgus;Pheidippides|philippides;Aspasia",
+      "Anaximander;Empedocles;Anaxagoras;Parmenides;Protagoras;Gorgias;Theophrastus;Aristarchus|aristarchus of samos;Hipparchus;Hero of Alexandria|heron|hero;Praxiteles;Polykleitos|polyclitus;Myron;Ictinus|iktinos;Callimachus;Menander;Theocritus;Anacreon;Polybius;Strabo;Pausanias;Diodorus Siculus|diodorus;Epaminondas;Lysander;Cimon|kimon;Miltiades;Aristides;Pyrrhus|pyrrhus of epirus;Brasidas;Nicias;Isocrates;Antisthenes;Chrysippus;Pyrrho;Plotinus;Herophilus;Erasistratus;Diophantus;Apollonius of Perga|apollonius;Eudoxus;Thespis;Simonides;Milo of Croton|milo;Agesilaus;Gorgo|queen gorgo"
+    ]},
+    { k: 'e', q: 'Name something people do to calm down.', a: [
+      "Exercise|working out|workout|gym|work out;Meditation|meditate|meditating;Sleep|sleeping|nap|napping|rest;Deep breathing|breathing|breathe|breathwork|breathing exercises|deep breaths|take a deep breath",
+      "Music|listening to music|listen to music;Walking|walk|going for a walk|take a walk;Yoga;Talking to a friend|talking|talk to someone|friends|venting|talk to a friend|call a friend|talking to someone;Reading|read|books;Eating|food|comfort food|snacking;Running|run|jogging|jog",
+      "Journaling|journal|writing|write;Therapy|counseling|see a therapist|therapist;Watching TV|tv|netflix|movies|watch a movie|shows|watching movies;Video games|gaming|games;Bath|shower|hot bath|bubble bath|hot shower;Crying|cry;Prayer|pray|praying;Cooking|cook|baking|bake;Nature|going outside|outside|being in nature|hiking|hike|fresh air;Tea|drinking tea|coffee;Pets|petting a dog|dog|cat|playing with pets;Art|drawing|painting|draw|paint;Cleaning|clean|tidying|organizing;Shopping|retail therapy;Scrolling|social media|phone|tiktok;Hugging|hug|cuddling|cuddle;Laughing|laugh|comedy|laughter;Swimming|swim;Dancing|dance;Screaming|scream|yelling|scream into a pillow;Counting to ten|counting|count to 10|count to ten;Stretching|stretch;Massage;Gardening|garden;Singing|sing;Mindfulness;Time alone|being alone|alone time|solitude;Driving|drive|going for a drive",
+      "Knitting|crochet|crocheting;Fidget toys|fidgeting|fidget|stress ball|fidget spinner;Aromatherapy|candles|essential oils|scented candles;Puzzles|jigsaw|crossword|sudoku;Coloring|colouring|coloring books;Fishing;Chewing gum|gum;Playing an instrument|guitar|piano|playing music;Lifting weights|weightlifting|lifting;Boxing|punching bag|punching a pillow;Cycling|biking|bike ride;Sports|basketball|soccer;Podcasts;ASMR;Sauna;Tai chi;Grounding|5 4 3 2 1|54321;Progressive muscle relaxation|muscle relaxation|pmr;Visualization|guided imagery|imagery;Positive self-talk|self talk|affirmations|mantra|mantras;Making lists|to do list|planning|lists;Volunteering|helping others;Sunlight|sunbathing|sitting in the sun;Cold shower|cold plunge|ice bath|cold water;Weighted blanket;Daydreaming;Pacing;Woodworking;Sewing;Photography;Birdwatching|birding;Stargazing;Travel|vacation|traveling;Poetry|writing poetry;Skateboarding|skating;Surfing;Climbing|rock climbing;Golf;Pottery|ceramics;Lego|legos;Bubble wrap|popping bubble wrap",
+      "Box breathing|square breathing;Forest bathing|shinrin yoku;Humming;Biofeedback;Qigong;Float tank|sensory deprivation|floating;Sound bath;Cognitive reframing|reframing|reappraisal;Body scan;Loving-kindness|metta|loving kindness meditation;Labyrinth walking;Origami;Bonsai;Calligraphy;Whittling;Beekeeping;Fly fishing;Tea ceremony;Rage room|smash room;Tapping|eft tapping;Butterfly hug;4-7-8 breathing|478 breathing|4 7 8;Doodling|doodle|zentangle;Whistling;Rocking|rocking chair;Hammock;Cloud watching;Worry stone|worry beads|prayer beads|rosary;Gratitude list|gratitude journal|gratitude"
+    ]},
+    { k: 'e', q: 'Name a famous book of wisdom, scripture or philosophy.', a: [
+      "The Bible|holy bible;The Quran|koran|qur an",
+      "The Torah;The Art of War;The Republic|platos republic;Bhagavad Gita|gita",
+      "Meditations|marcus aurelius meditations;Tao Te Ching|dao de jing|tao te king|daodejing;The Prince;The Communist Manifesto;The Analects|analects of confucius;The Book of Mormon;The Vedas|rig veda|rigveda;The Talmud;Thus Spoke Zarathustra|zarathustra;Man's Search for Meaning;New Testament|gospels;Old Testament",
+      "Proverbs|book of proverbs;Psalms;The Upanishads;The Dhammapada;Nicomachean Ethics;Leviathan;Walden;Critique of Pure Reason;Being and Nothingness;Beyond Good and Evil;The Social Contract;Das Kapital|capital|kapital;I Ching|book of changes|yijing;The Book of the Dead|egyptian book of the dead;Tibetan Book of the Dead|bardo thodol;The Prophet;Letters from a Stoic|seneca letters|moral letters;The Enchiridion|handbook of epictetus;The Symposium;The Myth of Sisyphus;Siddhartha;Ecclesiastes;Book of Job|job;Guru Granth Sahib|granth sahib;The Tripitaka|pali canon;Avesta|zend avesta;The Power of Now;The Four Agreements;The Second Sex;On Liberty;The Wealth of Nations;Common Sense;Utopia;The Book of Five Rings|five rings;Zen and the Art of Motorcycle Maintenance;Sophie's World;The Ramayana;The Mahabharata",
+      "Zhuangzi|chuang tzu;Mencius;The Consolation of Philosophy;Confessions|augustines confessions;City of God;Summa Theologica|summa theologiae|summa;Pensées;Tractatus Logico-Philosophicus|tractatus;Philosophical Investigations;Being and Time;Phenomenology of Spirit|phenomenology of mind;The World as Will and Representation;Fear and Trembling;Either/Or;The Sickness Unto Death;Discourse on Method|discourse on the method;Meditations on First Philosophy;A Treatise of Human Nature;Two Treatises of Government;Groundwork of the Metaphysics of Morals|groundwork;A Theory of Justice;Discipline and Punish;The Gay Science;Simulacra and Simulation;The Society of the Spectacle;The Art of Loving;The Denial of Death;The Zohar;Yoga Sutras|yoga sutras of patanjali;Heart Sutra;Lotus Sutra;Diamond Sutra;Popol Vuh;Kojiki;Poetic Edda|edda;The Masnavi|mathnawi;Arthashastra;Han Feizi;On the Nature of Things|de rerum natura;On the Shortness of Life;Enneads;Hagakure;The Kybalion;The Tao of Pooh;The Praise of Folly|in praise of folly;The Imitation of Christ;I and Thou"
+    ]},
+    { k: 'e', q: 'Name a bad habit.', a: [
+      "Smoking|cigarettes|vaping|vape;Biting your nails|nail biting|biting nails|chewing nails|biting my nails|nails;Procrastination|procrastinating|procrastinate|putting things off",
+      "Lying|lie;Drinking|drinking too much|alcohol;Being late|lateness|tardiness|running late|always late;Eating junk food|junk food|overeating|eating too much|snacking;Too much phone|phone|scrolling|social media|doomscrolling|screen time|being on your phone;Swearing|cursing|cussing|profanity;Staying up late|staying up too late|going to bed late",
+      "Picking your nose|nose picking|picking nose;Cracking your knuckles|knuckle cracking|cracking knuckles;Gossiping|gossip;Interrupting|interrupting people|talking over people;Overspending|spending too much|impulse buying|shopping;Gambling;Overthinking|worrying|worry;Complaining|whining;Slouching|bad posture|poor posture;Hitting snooze|snooze|snoozing|oversleeping|sleeping in;Chewing with your mouth open|chewing loudly|loud chewing;Being lazy|laziness|lazy;Too much caffeine|coffee|caffeine|energy drinks|soda|too much coffee;Too much sugar|sugar|candy|sweets;Too much TV|tv|binge watching|watching too much tv|netflix;Too much gaming|video games|gaming;Not exercising|no exercise|sitting too much|sitting;Being messy|messiness|not cleaning|messy;Fidgeting|tapping|leg bouncing|bouncing your leg|foot tapping;Twirling your hair|hair twirling|playing with hair|twirling hair;Thumb sucking|sucking thumb|sucking your thumb;Texting while driving|texting and driving|speeding;Littering;Not flossing|forgetting to floss;Talking too much|oversharing;Saying um|um|filler words|saying like;Forgetting things|forgetfulness|losing things|losing keys;People pleasing|people pleaser|not saying no;Comparing yourself to others|comparison|comparing",
+      "Chewing pens|pen chewing|chewing pencils|biting pens;Grinding your teeth|teeth grinding|grinding teeth|clenching jaw;Cracking your neck|neck cracking;Biting your lip|lip biting|biting lips;Leaving lights on;Wasting food;Long showers|wasting water;Double dipping;Hoarding|keeping junk|clutter;Not drinking water|not drinking enough water;Skipping sunscreen|no sunscreen;Not washing hands|not washing your hands;Popping pimples|picking pimples;Leaving dishes in the sink|dirty dishes|not doing dishes;Not making your bed|unmade bed;Checking email constantly|checking email;Multitasking;Bragging|boasting|showing off;Name dropping;One-upping|one upping;Backseat driving;Tailgating;Road rage;Jaywalking;Cutting in line|line cutting;Ghosting|ghosting people;Leaving people on read;Flaking|cancelling plans|canceling plans|bailing;Eating too fast|eating fast;Talking with your mouth full;Burping|belching;Spitting;Eavesdropping|snooping;Nagging;Sulking|pouting;Holding grudges|grudges;Jumping to conclusions;Apologizing too much|over apologizing|saying sorry too much;Mumbling;Eye rolling|rolling your eyes",
+      "Revenge bedtime procrastination|revenge bedtime;Phubbing;Mansplaining;Humblebragging|humblebrag;Vaguebooking;Subtweeting;Manspreading;Uptalk|upspeak;Vocal fry;Picking your cuticles|cuticle picking|picking nails|nail picking;Cheek biting|biting cheeks;Pen clicking|clicking pens;Chewing ice|ice chewing;Chewing straws|straw chewing;Dog-earing pages|dog earing|folding pages;Too many tabs|leaving tabs open|tab hoarding;Reply all|hitting reply all;Reusing passwords|password reuse;Ignoring the check engine light|check engine light;Leaving cabinets open|cabinet doors open;Squeezing toothpaste from the middle|toothpaste;Leaving wet towels on the bed|wet towel;Not replacing the toilet roll|toilet paper roll|empty toilet roll;Overpacking;Analysis paralysis;Catastrophizing|catastrophising;Rumination|ruminating;Backhanded compliments;Weaponized incompetence;Bikeshedding"
+    ]},
+    { k: 'e', q: 'Name something every human needs.', a: [
+      "Food|eating|nutrition;Water|drink|drinking water|hydration;Love|being loved|affection",
+      "Shelter|home|housing|house|roof;Sleep|rest;Air|oxygen|breathing|breathe;Safety|security|feeling safe|protection",
+      "Friends|friendship|friend|companionship|company;Family;Money|income;Clothing|clothes;Belonging|community|connection|human connection|social connection|relationships|acceptance;Purpose|meaning|sense of purpose;Health|healthcare|medicine|health care;Warmth|heat;Touch|hugs|physical touch|human touch|hug;Respect;Freedom|liberty|autonomy|independence;Sunlight|sun|vitamin d|light;Exercise|movement|physical activity;Hope;Happiness|joy;Education|learning|knowledge;Work|job;Sex|intimacy|reproduction",
+      "Self-esteem|esteem|confidence|self worth|self respect;Self-actualization|self actualisation|fulfillment|fulfilment|reaching your potential;Play|fun|laughter|recreation;Creativity|self expression|expression|art;Attention|being seen|recognition|validation|being heard;Trust;Stability|routine|structure|order;Privacy|solitude|alone time|time alone;Nature|fresh air|outdoors;Identity|sense of self;Dignity;Growth|challenge|personal growth;Competence|mastery|achievement|accomplishment;Sanitation|hygiene|toilet;Salt|sodium;Vitamins|minerals|nutrients;Protein;Going to the bathroom|excretion|bathroom;Stimulation|curiosity|novelty;Beauty;Justice|fairness;Peace|peace of mind|calm;Spirituality|faith|religion|god;Communication|language|conversation|someone to talk to;Music;Stories|storytelling;Status;Control|sense of control",
+      "Transcendence|self transcendence;Relatedness;Attachment|secure attachment|secure base;Mattering|to matter;Agency;Awe|wonder;Flow;Significance;Certainty;Variety;Contribution|giving|helping others|usefulness;Legacy;Darkness;Gravity;Iodine;Essential fatty acids|omega 3;Fiber|fibre;Homeostasis;Circadian rhythm|body clock;Gut bacteria|microbiome;Boredom;Forgiveness;Mentors|elders|mentor|role models;Boundaries;Rites of passage;Tribe|village;Silence;Dreams|dreaming|rem sleep;Tears|crying;Ritual"
+    ]},
+    { k: 'h', q: 'Name a dialogue by Plato.', a: [
+      "Republic;Symposium;Apology",
+      "Phaedo;Meno;Crito",
+      "Phaedrus;Timaeus;Gorgias;Euthyphro;Laws",
+      "Theaetetus;Protagoras;Parmenides;Sophist;Cratylus;Statesman",
+      "Philebus;Critias;Lysis;Laches;Charmides;Ion;Euthydemus;Menexenus;Hippias Major|hippias;Hippias Minor"
+    ]},
+    { k: 'h', people: 1, q: 'Name a Stoic philosopher.', a: [
+      "Marcus Aurelius;Seneca|seneca the younger",
+      "Epictetus",
+      "Zeno of Citium|zeno;Cato the Younger|cato",
+      "Chrysippus;Cleanthes;Musonius Rufus|musonius",
+      "Posidonius;Panaetius;Hierocles;Aristo of Chios|aristo;Diogenes of Babylon;Hecato|hecato of rhodes;Antipater of Tarsus|antipater"
+    ]},
+    { k: 'h', people: 1, q: 'Name a thinker tied to existentialism.', a: [
+      "Jean-Paul Sartre;Friedrich Nietzsche;Albert Camus",
+      "Søren Kierkegaard|soren kierkegaard|kierkegaard;Simone de Beauvoir|de beauvoir;Martin Heidegger",
+      "Fyodor Dostoevsky|dostoyevsky|fyodor dostoyevsky;Franz Kafka;Karl Jaspers",
+      "Maurice Merleau-Ponty|merleau ponty|ponty;Gabriel Marcel;Viktor Frankl;Martin Buber;Rollo May;Paul Tillich",
+      "Lev Shestov;Miguel de Unamuno;Nikolai Berdyaev;Frantz Fanon;José Ortega y Gasset|ortega y gasset|ortega;Irvin Yalom;Emil Cioran;Nicola Abbagnano"
+    ]},
+    { k: 'h', q: 'Name a book by Nietzsche.', a: [
+      "Thus Spoke Zarathustra|zarathustra|thus spake zarathustra|also sprach zarathustra;Beyond Good and Evil",
+      "The Birth of Tragedy;On the Genealogy of Morals|genealogy of morals|genealogy of morality|on the genealogy of morality;The Gay Science|joyful wisdom|joyous science",
+      "Ecce Homo;Twilight of the Idols;The Antichrist|anti christ",
+      "Human, All Too Human;The Will to Power|will to power;Daybreak|dawn|dawn of day",
+      "Untimely Meditations|untimely observations|unfashionable observations;The Case of Wagner;Nietzsche contra Wagner;Dithyrambs of Dionysus;Philosophy in the Tragic Age of the Greeks;The Wanderer and His Shadow"
+    ]},
+    { k: 'h', q: 'Name a logical fallacy.', a: [
+      "Straw man|strawman;Ad hominem;Slippery slope",
+      "Circular reasoning|begging the question|circular argument;False dichotomy|false dilemma|either or|black and white;Appeal to authority|argument from authority;Red herring",
+      "Bandwagon|appeal to popularity|ad populum|argumentum ad populum;Hasty generalization;Post hoc|post hoc ergo propter hoc|false cause;No true Scotsman;Appeal to emotion;Tu quoque|whataboutism;Sunk cost",
+      "Appeal to ignorance|argument from ignorance;Equivocation;Appeal to nature;Gambler's fallacy;Genetic fallacy;Texas sharpshooter;Moving the goalposts;Burden of proof|shifting the burden of proof;Loaded question;Composition|fallacy of composition;Division|fallacy of division;Middle ground|argument to moderation;Anecdotal|anecdotal evidence;Non sequitur;Cherry picking;Appeal to tradition",
+      "Affirming the consequent;Denying the antecedent;Motte and bailey;Fallacy fallacy|argument from fallacy;Naturalistic fallacy;Undistributed middle;Reification;Appeal to consequences;Special pleading;Nirvana fallacy;Is-ought|is ought fallacy;Poisoning the well;Appeal to novelty;Masked man fallacy"
+    ]},
+    { k: 'h', q: 'Name a branch of philosophy.', a: [
+      "Ethics|moral philosophy;Metaphysics;Logic",
+      "Epistemology;Aesthetics;Political philosophy",
+      "Philosophy of mind;Philosophy of science;Philosophy of religion;Ontology",
+      "Philosophy of language;Metaethics|meta ethics;Phenomenology;Philosophy of law|jurisprudence|legal philosophy;Bioethics;Axiology",
+      "Philosophy of mathematics|philosophy of math;Philosophy of history;Philosophy of education;Mereology;Hermeneutics;Philosophy of technology;Social philosophy;Applied ethics;Normative ethics;Cosmology;Philosophy of action;Environmental ethics;Philosophy of physics;Philosophy of biology"
+    ]},
+    { k: 'm', people: 1, q: 'Name a German philosopher.', a: [
+      "Friedrich Nietzsche;Immanuel Kant;Karl Marx",
+      "Georg Wilhelm Friedrich Hegel|g w f hegel|georg hegel;Martin Heidegger;Arthur Schopenhauer",
+      "Gottfried Wilhelm Leibniz|gottfried leibniz;Hannah Arendt;Friedrich Engels;Theodor Adorno",
+      "Johann Gottlieb Fichte;Friedrich Schelling;Jürgen Habermas;Ludwig Feuerbach;Edmund Husserl;Herbert Marcuse;Hans-Georg Gadamer;Gottlob Frege;Walter Benjamin;Karl Jaspers;Max Horkheimer",
+      "Wilhelm Dilthey;Max Stirner;Johann Gottfried Herder;Ernst Cassirer;Rudolf Carnap;Max Scheler;Edith Stein;Peter Sloterdijk;Meister Eckhart;Leo Strauss;Ernst Bloch;Hans Jonas;Christian Wolff;Friedrich Schleiermacher;Albertus Magnus|albert the great;Nicholas of Cusa"
+    ]},
+    { k: 'h', people: 1, q: 'Name a French philosopher.', a: [
+      "René Descartes;Jean-Paul Sartre;Voltaire",
+      "Jean-Jacques Rousseau;Michel Foucault;Albert Camus;Simone de Beauvoir|de beauvoir",
+      "Blaise Pascal;Montesquieu;Jacques Derrida;Michel de Montaigne;Denis Diderot;Gilles Deleuze",
+      "Auguste Comte;Henri Bergson;Maurice Merleau-Ponty|merleau ponty|ponty;Simone Weil;Jean Baudrillard;Jacques Lacan;Emmanuel Levinas;Louis Althusser;Roland Barthes;Jean-François Lyotard;Nicolas Malebranche;Paul Ricoeur;Alain Badiou;Frantz Fanon",
+      "Gaston Bachelard;Félix Guattari;Marquis de Condorcet;Pierre-Joseph Proudhon;Peter Abelard;Georges Bataille;Alexandre Kojève;Georges Canguilhem;Jacques Rancière;Bruno Latour;Pierre Gassendi;Helvétius;La Mettrie;Georges Sorel;Jacques Maritain;Pierre Bayle;d'Alembert;Alexis de Tocqueville;Julia Kristeva;Luce Irigaray;Hélène Cixous;Paul Virilio;Guy Debord"
+    ]},
+    { k: 'h', q: 'Name a famous thought experiment.', a: [
+      "Trolley problem;Schrödinger's cat|schrodinger;Plato's cave|allegory of the cave|cave",
+      "Ship of Theseus|theseus;Brain in a vat",
+      "Prisoner's dilemma;Chinese room;Veil of ignorance|original position;Experience machine;Mary's room|knowledge argument|mary the color scientist;Pascal's wager;Zeno's paradox|achilles and the tortoise;Philosophical zombie|p zombie|zombie|zombies;Evil demon|cartesian demon|descartes demon",
+      "Ring of Gyges|gyges;Twin Earth;Maxwell's demon;Laplace's demon;Swampman;Utility monster;The violinist|famous violinist|thomsons violinist;Buridan's ass|buridans donkey;Teletransporter|teleporter|teletransportation paradox;Drowning child|shallow pond;Molyneux's problem;Simulation argument|simulation hypothesis|simulation theory;Newcomb's problem|newcombs paradox;Roko's basilisk;Infinite monkey theorem|infinite monkeys;Turing test|imitation game",
+      "Gettier cases|gettier problem|gettier;Beetle in a box;Inverted spectrum;Floating man|flying man|avicennas floating man;Galileo's ship;Newton's bucket;Twin paradox;China brain|chinese nation;Repugnant conclusion;Sleeping Beauty problem;Fat man|footbridge;What is it like to be a bat|nagels bat|bat;Kavka's toxin puzzle|toxin puzzle;Plank of Carneades;Survival lottery;Eternal return|eternal recurrence"
+    ]},
+    { k: 'h', people: 1, q: 'Name a political philosopher.', a: [
+      "Karl Marx;Niccolò Machiavelli|niccolo machiavelli;Plato",
+      "John Locke;Thomas Hobbes;Jean-Jacques Rousseau;Aristotle",
+      "John Stuart Mill;John Rawls;Montesquieu;Hannah Arendt;Edmund Burke;Confucius;Thomas Paine",
+      "Robert Nozick;Alexis de Tocqueville;Jeremy Bentham;Hegel;Immanuel Kant;Cicero;Friedrich Engels;Antonio Gramsci;Mary Wollstonecraft;Thomas Aquinas;Augustine|saint augustine|st augustine|augustine of hippo;Friedrich Hayek;Karl Popper;Michel Foucault;Noam Chomsky;Ayn Rand;Adam Smith;Thomas More;Henry David Thoreau;Pierre-Joseph Proudhon;Mikhail Bakunin;Peter Kropotkin",
+      "Carl Schmitt;Leo Strauss;Isaiah Berlin;Michael Oakeshott;Jean Bodin;Hugo Grotius;Samuel Pufendorf;Baruch Spinoza;David Hume;Mozi;Al-Farabi|alfarabi|farabi;Ibn Khaldun|khaldun;Marsilius of Padua|marsilius;Joseph de Maistre|de maistre;Benjamin Constant;Jürgen Habermas;Michael Sandel;Amartya Sen;Martha Nussbaum;Charles Taylor;Frantz Fanon;Rosa Luxemburg;Emma Goldman;W.E.B. Du Bois|web du bois|dubois;Kautilya|chanakya;Ronald Dworkin;Michael Walzer;Simone Weil;Herbert Spencer;Han Feizi|han fei;Mencius"
+    ]},
+    { k: 'h', q: 'Name a cognitive bias.', a: [
+      "Confirmation bias",
+      "Anchoring|anchoring bias|anchoring effect;Hindsight bias;Dunning-Kruger effect|dunning kruger;Availability heuristic|availability bias;Sunk cost fallacy",
+      "Halo effect;Bandwagon effect;Self-serving bias;Fundamental attribution error|attribution error|correspondence bias;Negativity bias;Survivorship bias;Optimism bias;Loss aversion;Framing effect;Recency bias|recency effect;Groupthink;In-group bias|ingroup bias|in group favoritism;Status quo bias;Gambler's fallacy;Implicit bias|unconscious bias",
+      "Actor-observer bias;Spotlight effect;Just-world hypothesis|just world fallacy|just world bias|just world;Planning fallacy;Endowment effect;Barnum effect|forer effect;Primacy effect;False consensus effect;Illusory correlation;Mere exposure effect;Authority bias;Curse of knowledge;Overconfidence effect|overconfidence bias;Representativeness heuristic|representativeness;Belief perseverance;Illusion of control;Decoy effect;IKEA effect;Frequency illusion|baader meinhof|baader meinhof phenomenon;Hot-hand fallacy;Base rate fallacy|base rate neglect",
+      "Choice-supportive bias;Projection bias;Zero-risk bias;Ostrich effect;Pessimism bias;Peak-end rule;Automation bias;Reactance;Conjunction fallacy;Clustering illusion;Hyperbolic discounting|present bias;Third-person effect;Illusory truth effect;Semmelweis reflex;Bias blind spot|blind spot bias;Egocentric bias;Outgroup homogeneity|out group homogeneity bias;Rosy retrospection;Normalcy bias;Naive realism;Affect heuristic;Scope neglect;Omission bias;Cheerleader effect"
+    ]},
+    { k: 'm', q: 'Name a famous psychology experiment or case study.', a: [
+      "Stanford prison experiment|stanford prison|zimbardo;Milgram experiment|milgram obedience|obedience experiment;Pavlov's dogs|pavlov|pavlovs dog",
+      "Little Albert;Bobo doll|bandura;Marshmallow test|stanford marshmallow;Asch conformity|asch|asch line experiment|conformity experiment",
+      "Skinner box|skinner|operant conditioning chamber;Harlow's monkeys|harlow|wire mother|cloth mother;Robbers Cave;Strange Situation|ainsworth;Invisible gorilla|gorilla experiment|selective attention test;Phineas Gage",
+      "Rosenhan experiment|on being sane in insane places;Learned helplessness|seligman|seligmans dogs;Visual cliff;Blue eyes brown eyes|brown eyes blue eyes|jane elliott;Loftus and Palmer|loftus|car crash experiment|misinformation effect;Stroop test|stroop effect;Hawthorne studies|hawthorne effect|hawthorne;Cognitive dissonance experiment|festinger|festinger and carlsmith;Good Samaritan experiment;Monster study;Lost in the mall;Split-brain experiments|split brain|sperry|gazzaniga;Pygmalion in the classroom|rosenthal|pygmalion effect;Sally-Anne test;Rat Park;Clark doll test|doll test;Patient H.M.|hm|henry molaison",
+      "Minimal group paradigm|tajfel;Thorndike's puzzle box|puzzle box|thorndike;Ebbinghaus forgetting curve|ebbinghaus|forgetting curve;Schachter-Singer|schachter and singer;Autokinetic effect|sherif autokinetic;Tolman's rats|tolman|latent learning|cognitive maps;Köhler's apes|kohler;BBC prison study;Hofling hospital experiment|hofling;Conservation tasks|piaget conservation;Still face experiment;Garcia taste aversion|garcia;Sperling's iconic memory|sperling;War of the Ghosts|bartlett;Smoke-filled room|darley and latane;Rubber hand illusion;Libet experiment;Wason selection task|wason;Small world experiment|six degrees;The Third Wave;Little Hans;Anna O"
+    ]},
+    { k: 'm', q: 'Name a part of the brain.', a: [
+      "Frontal lobe;Cerebellum;Amygdala;Hippocampus",
+      "Brain stem|brainstem;Prefrontal cortex;Hypothalamus;Temporal lobe;Occipital lobe;Parietal lobe;Cerebrum;Cerebral cortex|cortex",
+      "Thalamus;Medulla|medulla oblongata;Corpus callosum;Pituitary gland|pituitary;Pons;Broca's area|broca;Wernicke's area|wernicke;Basal ganglia",
+      "Midbrain;Pineal gland|pineal;Limbic system;Visual cortex;Motor cortex;Nucleus accumbens;Substantia nigra;Insula|insular cortex;Cingulate cortex|anterior cingulate|anterior cingulate cortex|cingulate gyrus;Striatum;Somatosensory cortex;Auditory cortex;Olfactory bulb;Hindbrain;Forebrain;Neocortex;Ventricles;Gray matter|grey matter;White matter",
+      "Fusiform gyrus|fusiform face area;Ventral tegmental area|vta;Putamen;Caudate nucleus|caudate;Globus pallidus;Reticular formation|reticular activating system;Locus coeruleus;Raphe nuclei;Suprachiasmatic nucleus;Mammillary bodies;Fornix;Claustrum;Angular gyrus;Precuneus;Orbitofrontal cortex;Entorhinal cortex;Dentate gyrus;Superior colliculus;Inferior colliculus;Tectum;Tegmentum;Habenula;Subthalamic nucleus;Arcuate fasciculus;Periaqueductal gray;Diencephalon;Telencephalon"
+    ]},
+    { k: 'm', q: 'Name a brain chemical (a neurotransmitter).', a: [
+      "Dopamine;Serotonin",
+      "Adrenaline|epinephrine;Norepinephrine|noradrenaline;GABA|gamma aminobutyric acid;Endorphins|endorphin;Oxytocin",
+      "Acetylcholine;Glutamate;Histamine",
+      "Glycine;Substance P;Anandamide;Nitric oxide;Adenosine;Aspartate;Vasopressin;Enkephalins|enkephalin",
+      "Dynorphin;Orexin|hypocretin;Neuropeptide Y;D-serine;ATP;Carbon monoxide;Tyramine;Octopamine;Taurine;Somatostatin;Cholecystokinin|cck;Neurotensin;2-AG|2 arachidonoylglycerol;Galanin;Agmatine;Tryptamine;Phenethylamine;Hydrogen sulfide"
+    ]},
+    { k: 'm', people: 1, q: 'Name a famous psychologist.', a: [
+      "Sigmund Freud;Carl Jung;Ivan Pavlov;B.F. Skinner|bf skinner|burrhus skinner",
+      "Abraham Maslow;Jean Piaget;Carl Rogers;Erik Erikson;Albert Bandura;Philip Zimbardo;Stanley Milgram",
+      "William James;John Watson|john b watson;Wilhelm Wundt;Alfred Adler;Daniel Kahneman;Lev Vygotsky;Martin Seligman;Lawrence Kohlberg;Anna Freud;John Bowlby;Mary Ainsworth;Harry Harlow;Viktor Frankl;Jordan Peterson",
+      "Aaron Beck;Albert Ellis;Elizabeth Loftus;Solomon Asch;Edward Thorndike;Leon Festinger;Karen Horney;Erich Fromm;Hans Eysenck;Gordon Allport;Raymond Cattell;Carol Dweck;John Gottman;Hermann Rorschach;Alfred Binet;Paul Ekman;Mihaly Csikszentmihalyi;Kurt Lewin;Amos Tversky;Steven Pinker;Howard Gardner;Edward Titchener;Hermann Ebbinghaus;Marsha Linehan;Angela Duckworth",
+      "Mary Whiton Calkins;Kenneth Clark;Mamie Phipps Clark|mamie clark;G. Stanley Hall|stanley hall;Edward Tolman;Clark Hull;Wolfgang Köhler;Max Wertheimer;Kurt Koffka;Muzafer Sherif;Henri Tajfel;David Rosenhan;Robert Rescorla;Roger Sperry;Michael Gazzaniga;Alan Baddeley;Endel Tulving;Frederic Bartlett;Ulric Neisser;Jerome Bruner;Melanie Klein;Donald Winnicott;Rollo May;Fritz Perls;Virginia Satir;Murray Bowen;Salvador Minuchin;Urie Bronfenbrenner;Diana Baumrind;Carol Gilligan;Robert Sternberg;Charles Spearman;Lewis Terman;David Wechsler;Donald Hebb;Karl Lashley;Alexander Luria;Harry Stack Sullivan;Otto Rank;Daniel Goleman;Jonathan Haidt;Steven Hayes;Irvin Yalom;Sue Johnson|susan johnson"
+    ]},
+    { k: 'm', q: 'Name a school or type of therapy.', a: [
+      "CBT|cognitive behavioral therapy|cognitive behavioural therapy|cognitive behavior therapy;Psychoanalysis|psychoanalytic therapy",
+      "DBT|dialectical behavior therapy|dialectical behaviour therapy;Group therapy;Family therapy;Couples therapy|couples counseling|marriage counseling;Exposure therapy;Art therapy",
+      "EMDR;Psychodynamic therapy;Humanistic therapy;Gestalt therapy;Music therapy;Play therapy;Behavior therapy|behavioral therapy|behaviour therapy;Hypnotherapy|hypnosis;Cognitive therapy",
+      "ACT|acceptance and commitment therapy;Person-centered therapy|client centered therapy|rogerian therapy|person centred therapy;Existential therapy;Narrative therapy;Solution-focused therapy|solution focused brief therapy|sfbt;Internal family systems|ifs;Mindfulness-based cognitive therapy|mbct;REBT|rational emotive behavior therapy;Interpersonal therapy|ipt;Jungian analysis|jungian therapy|analytical psychology;Motivational interviewing;Somatic therapy|somatic experiencing;Drama therapy|psychodrama;Schema therapy;Logotherapy;Emotionally focused therapy|eft|emotion focused therapy;Equine therapy;Dance therapy|dance movement therapy;Systemic therapy",
+      "Structural family therapy;Strategic family therapy;Bowen family systems|bowenian therapy;Adlerian therapy;Reality therapy;Transactional analysis;Compassion-focused therapy|cft;Mentalization-based therapy|mbt;Prolonged exposure;Cognitive processing therapy|cpt;Parent-child interaction therapy|pcit;Contingency management;Sandplay therapy|sand tray therapy|sandplay;Bibliotherapy;Wilderness therapy;Milieu therapy;Emotionally focused family therapy|efft;Feminist therapy;AEDP|accelerated experiential dynamic psychotherapy;Coherence therapy;Brainspotting;Hakomi;Morita therapy;Neurofeedback;Biofeedback;Functional family therapy;Multisystemic therapy|mst;Gottman method;Imago therapy;Attachment-based therapy;Object relations;Trauma-focused CBT|tf cbt"
+    ]},
+    { k: 'm', q: 'Name a defense mechanism.', a: [
+      "Denial;Projection;Repression",
+      "Displacement;Rationalization|rationalisation;Regression;Sublimation",
+      "Reaction formation;Intellectualization|intellectualisation;Suppression;Humor|humour",
+      "Compartmentalization|compartmentalisation;Dissociation;Splitting;Identification;Undoing;Passive aggression|passive aggressive;Acting out;Avoidance;Compensation;Fantasy;Introjection;Isolation|isolation of affect;Minimization|minimisation",
+      "Altruism;Anticipation;Idealization|idealisation;Devaluation;Projective identification;Somatization|somatisation;Conversion;Asceticism;Withdrawal;Affiliation;Turning against the self;Omnipotence"
+    ]},
+    { k: 'm', q: 'Name a concept from Freud.', a: [
+      "Id;Ego;Superego|super ego;Oedipus complex|oedipus",
+      "The unconscious|unconscious mind;Libido;Repression;Freudian slip|parapraxis|slip of the tongue;Dream interpretation|dream analysis|interpretation of dreams;Psychoanalysis",
+      "Psychosexual stages|psychosexual development;Oral stage|oral fixation;Anal stage;Transference;Penis envy;Defense mechanisms|defence mechanisms|defense mechanism;Free association;Pleasure principle",
+      "Reality principle;Death drive|thanatos|death instinct;Eros|life drive|life instinct;Castration anxiety;Countertransference;Preconscious;Fixation;Wish fulfillment|wish fulfilment;Sublimation;Projection;Denial;Catharsis;Talking cure;Neurosis;Narcissism;Hysteria;Phallic stage;Latency stage|latency",
+      "Cathexis;Manifest content;Latent content;Repetition compulsion;The uncanny;Primal scene;Screen memory;Polymorphous perversity|polymorphously perverse;Seduction theory;Condensation;Dream-work;Primary process;Secondary process;Ego ideal;Nirvana principle;Family romance;Drive theory|drives;Overdetermination;Reaction formation;Signal anxiety;Genital stage"
+    ]}
+  ];
+
+  /* ---------- answer matching ---------- */
+
+  function norm(s) {
+    s = String(s).toLowerCase().replace(/ß/g, 'ss').replace(/ø/g, 'o');
+    if (s.normalize) { s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+    s = s.replace(/&/g, ' and ').replace(/['’`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    return s.replace(/^(the|a|an) /, '');
+  }
+
+  var SUFFIX = / (bias|effect|fallacy|experiment|experiments|study|studies|test|therapy|problem|paradox)$/;
+  function strip(k) {
+    var s = k.replace(SUFFIX, '');
+    return s.length >= 3 ? s : k;
+  }
+
+  function build(p) {
+    if (p.idx) { return p.idx; }
+    var idx = {}, list = [];
+    function add(key, e) { if (key && !idx[key]) { idx[key] = e; } }
+    p.a.forEach(function (group, tier) {
+      group.split(';').forEach(function (item) {
+        var parts = item.split('|');
+        var e = { d: parts[0], t: tier };
+        list.push(e);
+        parts.forEach(function (part) {
+          var k = norm(part);
+          add(k, e);
+          add(strip(k), e);
+        });
+      });
+    });
+    if (p.people) {
+      list.forEach(function (e) {
+        var words = norm(e.d).split(' ');
+        var last = words[words.length - 1];
+        if (words.length > 1 && last.length >= 3) { add(last, e); }
+      });
+    }
+    p.idx = idx; p.list = list;
+    return idx;
+  }
+
+  function lev(a, b) {
+    var m = a.length, n = b.length, i, j, prev = [], cur;
+    for (j = 0; j <= n; j++) { prev[j] = j; }
+    for (i = 1; i <= m; i++) {
+      cur = [i];
+      for (j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      }
+      prev = cur;
+    }
+    return prev[n];
+  }
+
+  function lookup(p, raw) {
+    var idx = build(p), k = norm(raw);
+    if (!k) { return null; }
+    if (idx[k]) { return idx[k]; }
+    var s = strip(k);
+    if (idx[s]) { return idx[s]; }
+    var lead = k.replace(/^(fear of|afraid of|scared of|being|having|getting|to be|to|my|your|some|a|an|the) /, '');
+    if (lead !== k) {
+      if (idx[lead]) { return idx[lead]; }
+      lead = lead.replace(/^(the|a|an|my|your) /, '').replace(/ (my|your|their) /, ' ');
+      if (idx[lead]) { return idx[lead]; }
+    }
+    var max = k.length >= 10 ? 2 : (k.length >= 5 ? 1 : 0);
+    if (!max) { return null; }
+    var best = null, bestD = max + 1, tie = false, key, d;
+    for (key in idx) {
+      if (Math.abs(key.length - k.length) > max) { continue; }
+      d = lev(k, key);
+      if (d < bestD) { bestD = d; best = idx[key]; tie = false; }
+      else if (d === bestD && best && idx[key] !== best) { tie = true; }
+    }
+    return (best && !tie) ? best : null;
+  }
+
+  /* ---------- daily set ---------- */
+
+  function rng(seed) {
+    return function () {
+      seed = (seed + 0x6D2B79F5) | 0;
+      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(arr, r) {
+    var a = arr.slice(), i, j, x;
+    for (i = a.length - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); x = a[i]; a[i] = a[j]; a[j] = x; }
+    return a;
+  }
+  function pool(kind) {
+    var out = [];
+    P.forEach(function (p, i) { if (p.k === kind) { out.push(i); } });
+    return out;
+  }
+  function turn(list, day, per, salt) {
+    var days = Math.floor(list.length / per);
+    var cycle = Math.floor((day - 1) / days), pos = (day - 1) % days;
+    return shuffle(list, rng(cycle * 7919 + salt)).slice(pos * per, pos * per + per);
+  }
+  /* Three easy prompts, one medium, and one hard one saved for last. */
+  function pick(day) {
+    var e = turn(pool('e'), day, 3, 13), m = turn(pool('m'), day, 1, 5), h = turn(pool('h'), day, 1, 3);
+    return [e[0], e[1], m[0], e[2], h[0]];
+  }
+  function today() {
+    var n = new Date();
+    var t = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    return Math.max(1, Math.round((t - LAUNCH) / 864e5) + 1);
+  }
+
+  if (typeof document === 'undefined') {
+    if (typeof module !== 'undefined') { module.exports = { P: P, build: build, lookup: lookup, pick: pick, norm: norm }; }
+    return;
+  }
+
+  /* ---------- game ---------- */
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) { n.className = cls; } if (text != null) { n.textContent = text; } return n; }
+  function load() { try { return JSON.parse(localStorage.getItem(STORE)) || null; } catch (e) { return null; } }
+  function save(o) { try { localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) { /* storage is optional */ } }
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var VERDICT = [
+    'The obvious one. Most people land here.',
+    'Solid, but well known.',
+    'Nice. You got past the obvious.',
+    'A deep cut. Few people go there.',
+    'A true footnote. Almost nobody says that.'
+  ];
+
+  var day = today(), practice = false;
+  var m = /[?&]day=(\d+)/.exec(location.search);
+  if (m) { day = Math.max(1, parseInt(m[1], 10)); practice = true; }
+
+  var set = pick(day), results = [], qi = 0, relaxed = false, resume = false;
+  var deadline = 0, tick = null;
+  var screens = ['intro', 'play', 'reveal', 'done'];
+
+  function show(id) {
+    screens.forEach(function (s) { $(s).hidden = (s !== id); });
+    $('hud').hidden = (id === 'intro' || id === 'done');
+    document.body.setAttribute('data-screen', id);
+    if (id !== 'intro' && $('main').scrollIntoView) { $('main').scrollIntoView(); }
+  }
+
+  function total() {
+    return results.reduce(function (s, r) { return s + (r && r.t >= 0 ? POINTS[r.t] : 0); }, 0);
+  }
+
+  function countUp(node, to, prefix) {
+    prefix = prefix || '';
+    if (calm || !window.requestAnimationFrame || to === 0) { node.textContent = prefix + to; return; }
+    var start = null, dur = 550;
+    function step(ts) {
+      if (start === null) { start = ts; }
+      var k = Math.min(1, (ts - start) / dur);
+      node.textContent = prefix + Math.round(to * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) { requestAnimationFrame(step); }
+    }
+    node.textContent = prefix + '0';
+    requestAnimationFrame(step);
+  }
+
+  function hud(current) {
+    var box = $('pips'); box.innerHTML = '';
+    set.forEach(function (_, i) {
+      var p = el('div', 'pip' + (i === current ? ' now' : ''));
+      var r = results[i];
+      if (r && r.t >= 0) { var bar = el('i'); bar.style.height = (20 + r.t * 20) + '%'; p.appendChild(bar); }
+      box.appendChild(p);
+    });
+    $('score').textContent = total();
+  }
+
+  function stopTimer() { if (tick) { clearInterval(tick); tick = null; } }
+
+  function ask() {
+    var p = P[set[qi]];
+    show('play'); hud(qi);
+    $('count').textContent = 'Prompt ' + (qi + 1) + ' of ' + set.length + (p.k === 'h' ? ', the hard one' : '');
+    $('hint').hidden = false;
+    $('prompt').textContent = p.q;
+    $('fb').textContent = '';
+    $('ans').value = '';
+    $('timerWrap').hidden = relaxed;
+    $('timerWrap').className = 'clock';
+    $('ans').focus();
+    stopTimer();
+    if (!relaxed) {
+      deadline = Date.now() + SECONDS * 1000;
+      paint();
+      tick = setInterval(paint, 100);
+    }
+  }
+
+  function paint() {
+    var left = Math.max(0, deadline - Date.now());
+    $('bar').style.transform = 'scaleX(' + (left / (SECONDS * 1000)) + ')';
+    $('secs').textContent = Math.ceil(left / 1000);
+    if (left <= 5000) { $('timerWrap').className = 'clock low'; }
+    if (left <= 0) {
+      stopTimer();
+      var e = lookup(P[set[qi]], $('ans').value);
+      finish(e, 'Time ran out.');
+    }
+  }
+
+  function finish(e, note) {
+    stopTimer();
+    var p = P[set[qi]];
+    results[qi] = e ? { d: e.d, t: e.t } : { d: '', t: -1 };
+    if (!practice) { save({ day: day, results: results, done: qi === set.length - 1 }); }
+
+    show('reveal'); hud(-1);
+    $('rQ').textContent = p.q;
+    if (e) { countUp($('rPts'), POINTS[e.t], '+'); $('rAns').textContent = VERDICT[e.t]; }
+    else { $('rPts').textContent = '+0'; $('rAns').textContent = (note || 'Skipped.') + ' Here is what you could have said.'; }
+    countUp($('score'), total());
+
+    var ladder = $('ladder'); ladder.innerHTML = '';
+    TIERS.forEach(function (name, t) {
+      var mine = e && e.t === t;
+      var row = el('div', 'rung' + (mine ? ' mine' : ''));
+      var nm = el('span', 'name', name); nm.appendChild(el('small', '', '+' + POINTS[t]));
+      var ex = el('span', 'ex');
+      var pool = shuffle(p.list.filter(function (x) { return x.t === t && (!e || x.d !== e.d); }), rng(day * 101 + qi * 7 + t))
+        .slice(0, mine ? 1 : 2).map(function (x) { return x.d; });
+      if (mine) {
+        ex.appendChild(el('strong', '', e.d));
+        if (pool.length) { ex.appendChild(document.createTextNode(', next to ' + pool[0])); }
+      } else { ex.textContent = pool.join(', '); }
+      row.appendChild(nm); row.appendChild(ex); ladder.appendChild(row);
+    });
+
+    $('next').textContent = qi === set.length - 1 ? 'See my score' : 'Next prompt';
+    $('next').focus();
+  }
+
+  function rank(t) {
+    if (t >= 500) { return 'A perfect citation. Every answer was a footnote.'; }
+    if (t >= 400) { return 'You live in the footnotes.'; }
+    if (t >= 300) { return 'Seminar regular. You did more than the reading.'; }
+    if (t >= 200) { return 'Front row student.'; }
+    if (t >= 100) { return 'You did the reading.'; }
+    return 'You skimmed the syllabus. Come back tomorrow.';
+  }
+
+  function end() {
+    var t = total(), max = set.length * 100;
+    show('done');
+    $('dDay').textContent = 'Footnote no. ' + day + (practice ? ', practice round' : '');
+    countUp($('dTotal'), t);
+    $('dMax').textContent = ' / ' + max;
+    $('dRank').textContent = rank(t);
+
+    var bars = $('dBars'), recap = $('dRecap'), line = '';
+    bars.innerHTML = ''; recap.innerHTML = '';
+    results.forEach(function (r, i) {
+      var col = el('div', r.t < 0 ? 'miss' : '', r.t < 0 ? '0' : String(POINTS[r.t]));
+      if (r.t >= 0) { var b = el('i'); b.style.height = (12 + POINTS[r.t] * 0.6) + '%'; col.appendChild(b); line += BARS[r.t]; }
+      else { line += '·'; }
+      bars.appendChild(col);
+
+      var li = el('li');
+      li.appendChild(el('span', 'q', P[set[i]].q));
+      li.appendChild(el('span', 'a', r.t >= 0 ? r.d : 'No answer'));
+      li.appendChild(el('span', 'p', r.t >= 0 ? TIERS[r.t] + ' +' + POINTS[r.t] : '+0'));
+      recap.appendChild(li);
+    });
+
+    var url = location.host ? (location.host + location.pathname).replace(/\/index\.html$/, '/').replace(/\/$/, '') : '';
+    $('share').value = 'Footnote #' + day + '\n' + t + '/' + max + '\n' + line + (url ? '\n' + url : '');
+    $('copied').textContent = '';
+  }
+
+  function begin(isPractice) {
+    practice = practice || isPractice;
+    results = []; qi = 0;
+    relaxed = $('relaxed').checked;
+    ask();
+  }
+
+  $('dayno').textContent = 'No. ' + day;
+
+  $('start').addEventListener('click', function () {
+    if (resume) { relaxed = $('relaxed').checked; ask(); } else { begin(false); }
+  });
+
+  $('form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var v = $('ans').value;
+    if (!norm(v)) { return; }
+    var e = lookup(P[set[qi]], v);
+    if (e) { finish(e); return; }
+    $('fb').textContent = '"' + v.trim() + '" is not on the list. Try another.';
+    var f = $('form'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+    $('ans').select();
+  });
+
+  $('hint').addEventListener('click', function () {
+    var p = P[set[qi]];
+    var easy = p.list.filter(function (x) { return x.t <= 1; });
+    var e = easy[Math.floor(rng(day * 53 + qi)() * easy.length)];
+    var word = e.d.replace(/^The /, '');
+    $('fb').textContent = 'One answer starts with "' + word.slice(0, 2) + '" and has ' + word.replace(/[^A-Za-z]/g, '').length + ' letters.';
+    $('hint').hidden = true;
+    $('ans').focus();
+  });
+
+  $('skip').addEventListener('click', function () { finish(null, 'Skipped.'); });
+
+  $('next').addEventListener('click', function () {
+    if (qi < set.length - 1) { qi++; ask(); } else { end(); }
+  });
+
+  $('again').addEventListener('click', function () { begin(true); });
+
+  $('copy').addEventListener('click', function () {
+    var ta = $('share');
+    function ok() { $('copied').textContent = 'Copied. Paste it anywhere.'; }
+    function manual() {
+      ta.focus(); ta.select();
+      try { if (document.execCommand('copy')) { ok(); return; } } catch (e) { /* fall through */ }
+      $('copied').textContent = 'Select the text above and copy it.';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value).then(ok, manual);
+    } else { manual(); }
+  });
+
+  P.forEach(build);
+
+  /* Pick up where the player left off today. */
+  var saved = practice ? null : load();
+  if (saved && saved.day === day && saved.results && saved.results.length) {
+    results = saved.results;
+    if (saved.done || results.length >= set.length) { end(); }
+    else { resume = true; qi = results.length; $('start').textContent = 'Keep going'; }
+  }
+})();
+</script>
+</body>
+</html>

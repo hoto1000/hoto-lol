@@ -24,8 +24,8 @@ spec.loader.exec_module(build)  # build() only runs under __main__, so this just
 
 CRISIS = 'In crisis? Call or text <a href="tel:988">988</a> (U.S.) or call <a href="tel:911">911</a> for an emergency.'
 STANDALONE = "civic/index.html"  # copied from civic/quiz.html: own CSP, own styles, no site.css
-STANDALONES = {STANDALONE, "vote/index.html"}  # vote/ is the voting demo: same pattern, static h1
-SCRIPTS_ALLOWED = {STANDALONE: 1, "vote/index.html": 1}  # script tags that already exist; anything else fails
+STANDALONES = {STANDALONE, "vote/index.html", "footnote/index.html"}  # vote/ is the voting demo and footnote/ the daily game: same pattern, static h1
+SCRIPTS_ALLOWED = {STANDALONE: 1, "vote/index.html": 1, "footnote/index.html": 1}  # script tags that already exist; anything else fails
 VOID = {"meta", "link", "br", "img", "hr", "input", "source", "area", "base", "col", "embed", "wbr", "track", "param"}
 
 
@@ -247,7 +247,7 @@ def main():
         if f"https://hoto.lol/blog/{post['slug']}/" not in locs:
             err("sitemap.xml", f"missing {post['slug']}")
     for loc in locs:
-        if "/civic/" in loc or "/vote/" in loc:
+        if "/civic/" in loc or "/vote/" in loc or "/footnote/" in loc:
             err("sitemap.xml", f"lists a private page: {loc}")
         rel = loc.replace("https://hoto.lol/", "") + "index.html"
         if rel not in pages:
