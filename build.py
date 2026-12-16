@@ -1481,6 +1481,13 @@ def build():
                  .replace("/*VOTING_JS*/", (ROOT / "vote" / "voting.js").read_text(encoding="utf-8")))
     write("vote/index.html", vote_html)
 
+    # Footnote: a daily rare-answer game. A standalone page like the voting demo (own no-network
+    # CSP, one inline script, no AdSense). Not in the nav, sitemap or search yet.
+    game = (ROOT / "footnote" / "game.html").read_text(encoding="utf-8")
+    assert "googlesyndication" not in game and "connect-src 'none'" in game, "footnote game must stay ad-free and no-network"
+    assert game.count("<!--SITE_HEADER-->") == 1 and game.count(plain_link) == 1
+    write("footnote/index.html", game.replace("<!--SITE_HEADER-->", site_header("/footnote/")).replace(plain_link, CSS_LINK))
+
 
     # How to get organized in Philadelphia: a hand-checked list of local groups (no ads, no asks for money).
     # Every group was checked against its own page or local news in November 2026.
@@ -1789,7 +1796,7 @@ FOOTER_LINES = [
     'This site currently shows no ads. <a href="/privacy/">Privacy</a>.',
 ]
 # The civic guide is a standalone page with its own two-line footer, written for its no-ads, no-network promise.
-OWN_FOOTER = {"civic/index.html", "vote/index.html"}
+OWN_FOOTER = {"civic/index.html", "vote/index.html", "footnote/index.html"}
 EXTERNAL_ASSET = re.compile(r'<(?:link|script|img)\b[^>]*?\b(?:src|href)\s*=\s*["\']?(?:https?:)?//', re.I)
 # A canonical link to this site's own full address is a label for search engines, not a load.
 OWN_CANONICAL = re.compile(r'<link rel="canonical" href="https://hoto\.lol/[^"]*">')
