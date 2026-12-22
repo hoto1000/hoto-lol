@@ -1,4 +1,5 @@
-/* otohay blog. Black and white, like the ink drawing in the logo.
+/* otohay blog. Bold color redesign (Dec 2026): highlighter yellow, a deep purple for links, and one color per subject.
+   Earlier note: black and white, like the ink drawing in the logo.
    Dark (black) is the primary look; light is a pale "daylight" version of the same identity, from prefers-color-scheme: light.
    Body text is off-white (dark) or ink (light).
    Fonts: system stacks only. Editorial serif for titles, headings and body; interface sans for nav, metadata, labels, buttons.
@@ -7,14 +8,21 @@
 
 :root {
   /* Dark first. Black and white, like the ink drawing in the logo: near-black page, white ink, grays for panels and lines. */
-  --canvas: #0b0b0b;
-  --surface: #1a1a1a;
-  --text: #f2f2f2;
-  --muted: #b3b3b3;
-  --link: #f2f2f2;
-  --accent: #f2f2f2;
-  --border: #3a3a3a;
-  --ring: #f2f2f2;
+  --canvas: #14111c;
+  --surface: #241f33;
+  --text: #f6f4ff;
+  --muted: #c9c3dc;
+  --link: #c9b8ff;
+  --accent: #ffe14d;
+  --border: #3d3652;
+  --ring: #ffe14d;
+  /* Bold color (12-2026 redesign): one highlighter yellow plus a color per subject. */
+  --pop: #ffe14d;
+  --on-pop: #14111c;
+  --t-mh: #0b7a6c;
+  --t-mind: #5b2bd6;
+  --t-school: #b84a0a;
+  --t-pol: #b8235a;
 
   /* Families: system fonts only, no web fonts. */
   --font-serif: Georgia, Cambria, "Noto Serif", "Droid Serif", "Times New Roman",
@@ -71,12 +79,12 @@
   /* Legacy names, still used by the standalone civic guide page (civic/quiz.html). That page defines
      --text, --surface, --muted and --accent from these names, so they must hold literal values here.
      Pointing them at --text, --surface, --muted or --accent makes a reference cycle and the page loses its colors. */
-  --paper: #0b0b0b;
-  --card: #1a1a1a;
-  --ink: #f2f2f2;
-  --ink-2: #b3b3b3;
-  --hair: #3a3a3a;
-  --mark: #f2f2f2;
+  --paper: #14111c;
+  --card: #241f33;
+  --ink: #f6f4ff;
+  --ink-2: #c9c3dc;
+  --hair: #3d3652;
+  --mark: #ffe14d;
   --sans: var(--interface);
   --display: var(--interface);
 }
@@ -84,19 +92,19 @@
 @media (prefers-color-scheme: light) {
   :root {
     --canvas: #ffffff;
-    --surface: #f2f2f2;
-    --text: #111111;
-    --muted: #555555;
-    --link: #111111;
-    --accent: #111111;
-    --border: #d4d4d4;
-    --ring: #111111;
+    --surface: #fff6c7;
+    --text: #15121d;
+    --muted: #4d4859;
+    --link: #4b21c4;
+    --accent: #4b21c4;
+    --border: #e3dff0;
+    --ring: #4b21c4;
     --paper: #ffffff;
-    --card: #f2f2f2;
-    --ink: #111111;
-    --ink-2: #555555;
-    --hair: #d4d4d4;
-    --mark: #111111;
+    --card: #fff6c7;
+    --ink: #15121d;
+    --ink-2: #4d4859;
+    --hair: #e3dff0;
+    --mark: #4b21c4;
   }
 }
 @media (min-width: 360px) { :root { --gutter: 20px; } }
@@ -877,4 +885,83 @@ main:has(#hope input[id$="-0"]:checked) .ws-col-hope .sl-empty { display: none; 
   .news-top { grid-template-columns: 2fr 1fr; }
   .hl-lead { padding-right: var(--s5); border-right: 1px solid var(--border); }
   .news-desks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ---------------------------------------------------------------------------
+   Color redesign (Dec 2026): a clickable front page. Every card and tile is one big link.
+   Subject colors carry white text (all pass 4.5:1). No JavaScript; hover and focus are CSS only.
+   --------------------------------------------------------------------------- */
+.crisis { background: var(--pop); color: var(--on-pop); }
+.crisis a { color: var(--on-pop); }
+header.top { border-bottom: 4px solid var(--pop); }
+.stand-banner { background: var(--t-mind); color: #fff; }
+.stand-banner a { color: #fff; }
+
+.t-mh { --tc: var(--t-mh); }
+.t-mind { --tc: var(--t-mind); }
+.t-school { --tc: var(--t-school); }
+.t-pol { --tc: var(--t-pol); }
+
+.home-hero { padding: var(--s5) 0 var(--s4); }
+.home-by { margin: 0 0 var(--s3); font-family: var(--interface); font-weight: 700; font-size: var(--fs-meta);
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+
+.card { position: relative; display: flex; flex-direction: column; gap: var(--s2);
+  padding: var(--s4) var(--s4) var(--s4); border-radius: 14px; background: var(--surface);
+  border-top: 8px solid var(--tc); transition: transform .15s ease, box-shadow .15s ease; }
+.card:hover, .card:focus-within { transform: translateY(-3px); box-shadow: 0 10px 24px rgb(0 0 0 / 0.18); }
+.card h2, .card h3 { margin: 0; font-size: 1.3rem; line-height: 1.2; font-weight: 700; }
+.card :is(h2, h3) a { color: var(--text); text-decoration: none; }
+.card :is(h2, h3) a::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+.card :is(h2, h3) a:focus-visible { outline: none; }
+.card:focus-within { outline: 3px solid var(--ring); outline-offset: 3px; }
+.card .card-kicker { margin: 0; align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: var(--tc); color: #fff;
+  font-family: var(--interface); font-size: var(--fs-meta); font-weight: 700; letter-spacing: 0.02em; }
+.card-sum { margin: 0; color: var(--muted); line-height: 1.5; font-size: 1rem; }
+.card-meta { margin: auto 0 0; font-family: var(--interface); font-size: var(--fs-meta); color: var(--muted); }
+
+.card-lead { background: var(--tc); border-top: 0; padding: var(--s6) var(--s5); }
+.card-lead h2 { font-size: clamp(1.9rem, 5vw, 3rem); line-height: 1.08; }
+.card-lead h2 a, .card-lead.card .card-sum, .card-lead.card .card-meta { color: #fff; }
+.card-lead .card-sum { font-size: 1.15rem; max-width: 40em; }
+.card-lead.card .card-kicker { background: var(--pop); color: var(--on-pop); }
+
+.tiles ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+.tile { display: flex; flex-direction: column; justify-content: space-between; min-height: 96px; padding: var(--s4);
+  border-radius: 14px; background: var(--tc); color: #fff; text-decoration: none; font-family: var(--interface);
+  transition: transform .15s ease; }
+.tile:hover { transform: translateY(-3px) rotate(-0.6deg); text-decoration: none; }
+.tile-name { font-weight: 800; font-size: 1.1rem; line-height: 1.2; }
+.tile-count { font-size: var(--fs-meta); opacity: 0.95; }
+
+.shelf, .videos { padding: var(--s6) 0 var(--s2); }
+.shelf-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3);
+  border-bottom: 4px solid var(--tc, var(--pop)); margin-bottom: var(--s4); }
+.shelf-head h2 { margin: 0 0 var(--s2); font-family: var(--interface); font-weight: 800; font-size: var(--step-3); }
+.shelf-all { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--interface); font-weight: 700; }
+.cards { display: grid; gap: var(--s4); }
+.shelf-apart { margin-top: var(--s6); padding: var(--s5) var(--s4); border-radius: 18px; background: var(--surface); }
+.shelf-apart .card { background: var(--canvas); }
+
+.videos-sub { margin: 0 0 var(--s4); color: var(--muted); font-size: 1rem; }
+.vids { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+.vid { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--s2); aspect-ratio: 4 / 5; padding: var(--s3);
+  border-radius: 14px; background: linear-gradient(160deg, var(--t-mind), var(--t-pol)); color: #fff; text-decoration: none;
+  font-family: var(--interface); font-weight: 700; line-height: 1.25; transition: transform .15s ease; }
+.vids li:nth-child(3n+2) .vid { background: linear-gradient(160deg, var(--t-mh), var(--t-mind)); }
+.vids li:nth-child(3n) .vid { background: linear-gradient(160deg, var(--t-school), var(--t-pol)); }
+.vid:hover { transform: scale(1.03); text-decoration: none; }
+.vid-play { width: 40px; height: 40px; border-radius: 50%; background: var(--pop); position: relative; margin-bottom: auto; }
+.vid-play::after { content: ""; position: absolute; left: 15px; top: 11px; border-left: 14px solid var(--on-pop);
+  border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
+
+.btn-big { display: inline-flex; align-items: center; min-height: 52px; padding: 0 var(--s5); border-radius: 999px;
+  background: var(--pop); color: var(--on-pop); text-decoration: none; font-family: var(--interface); font-weight: 800; }
+.btn-big:hover { text-decoration: none; transform: translateY(-2px); }
+.home .news-more { margin: var(--s6) 0; text-align: center; }
+
+@media (min-width: 48rem) {
+  .tiles ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vids { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
