@@ -1167,24 +1167,58 @@ def headline(p, cls="hl"):
             f'<p class="hl-meta"><time datetime="{p["date"]}">{nice(p["date"])}</time> · {minutes(p["slug"])} min read</p></article>')
 
 
+# Front page order: mental health leads, politics sits in its own section at the bottom.
+FRONT_ORDER = ["Mental health", "Mind and how to live", "Schools", "Politics and civic life"]
+THEME_CLASS = {"Mental health": "t-mh", "Mind and how to live": "t-mind", "Schools": "t-school",
+               "Politics and civic life": "t-pol"}
+
+
+def card(p, cls="card", h="h3"):
+    """A whole-card link: the title link stretches over the card, so anywhere on it clicks through."""
+    f = frame(p["slug"])
+    return (f'<article class="{cls} {THEME_CLASS[f["theme"]]}"><p class="card-kicker">{esc(f["theme"])}</p>'
+            f'<{h}><a href="/blog/{p["slug"]}/">{esc(p["title"])}</a></{h}>'
+            f'<p class="card-sum">{esc(p["summary"])}</p>'
+            f'<p class="card-meta"><time datetime="{p["date"]}">{nice(p["date"])}</time> · {minutes(p["slug"])} min read</p></article>')
+
+
 def front_page():
     posts = sorted(listed(), key=lambda p: p["date"], reverse=True)
-    lead, second, rest = posts[0], posts[1:3], posts[3:]
-    dateline = f'Updated {nice(max(p["date"] for p in posts))}'
-    by_theme = "".join(
-        f'<section class="desk" aria-labelledby="desk-{slugify(t)}"><h2 id="desk-{slugify(t)}"><a href="{subject_path(t)}">{esc(t)}</a></h2>'
-        f'<ul>{"".join(f"""<li><a href="/blog/{p["slug"]}/">{esc(p["title"])}</a></li>""" for p in [x for x in rest if frame(x["slug"])["theme"] == t][:4])}</ul></section>'
-        for t in THEMES if any(frame(x["slug"])["theme"] == t for x in rest))
-    return f"""<div class="frame news">
-<div class="news-strip"><p>{dateline}</p><p>By Nick, a therapy student in San Diego.</p></div>
+    videos = sorted([p for p in POSTS if frame(p["slug"])["kind"] == "Video script" and p["slug"] not in AI_DRAFTED],
+                    key=lambda p: p["date"], reverse=True)
+    lead = next((p for p in posts if frame(p["slug"])["theme"] == "Mental health"), posts[0])
+    rest = [p for p in posts if p is not lead]
+    tiles = "".join(f'<li><a class="tile {THEME_CLASS[t]}" href="{subject_path(t)}"><span class="tile-name">{esc(t)}</span>'
+                    f'<span class="tile-count">{sum(frame(p["slug"])["theme"] == t for p in posts)} posts</span></a></li>'
+                    for t in FRONT_ORDER)
+    shelves = ""
+    for t in FRONT_ORDER:
+        items = [p for p in rest if frame(p["slug"])["theme"] == t][:6]
+        if not items:
+            continue
+        sid = slugify(t)
+        extra = " shelf-apart" if t == "Politics and civic life" else ""
+        shelves += (f'<section class="shelf {THEME_CLASS[t]}{extra}" aria-labelledby="shelf-{sid}">'
+                    f'<div class="shelf-head"><h2 id="shelf-{sid}">{esc(t)}</h2>'
+                    f'<a class="shelf-all" href="{subject_path(t)}">See all</a></div>'
+                    f'<div class="cards">{"".join(card(p) for p in items)}</div></section>\n')
+    vids = "".join(f'<li><a class="vid" href="/blog/{p["slug"]}/"><span class="vid-play" aria-hidden="true"></span>'
+                   f'<span class="vid-title">{esc(p["title"])}</span></a></li>' for p in videos[:8])
+    return f"""<div class="frame home">
+<div class="home-hero">
+<p class="home-by">By Nick, a therapy student in San Diego.</p>
 <h1 class="sr-only">otohay blog</h1>
-<h2 class="sr-only">Top stories</h2>
-<div class="news-top">
-{headline(lead, "hl hl-lead")}
-<div class="news-second">{"".join(headline(p) for p in second)}</div>
+{card(lead, "card card-lead", "h2")}
 </div>
-<div class="news-desks">{by_theme}</div>
-<p class="news-more"><a href="/blog/archive/">All {len(posts)} posts in the archive</a></p>
+<nav class="tiles" aria-label="Subjects"><ul>{tiles}</ul></nav>
+{"".join(x for x in shelves.split("\n") if 'class="shelf t-pol' not in x)}
+<section class="videos" aria-labelledby="videos-h">
+<div class="shelf-head"><h2 id="videos-h">Watch the videos</h2><a class="shelf-all" href="{TIKTOK_URL}" rel="noopener">Follow on TikTok</a></div>
+<p class="videos-sub">Each one opens the script with its sources. The videos themselves are on TikTok.</p>
+<ul class="vids">{vids}</ul>
+</section>
+{"".join(x for x in shelves.split("\n") if 'class="shelf t-pol' in x)}
+<p class="news-more"><a class="btn-big" href="/blog/archive/">See all {len(posts)} posts</a></p>
 </div>
 """
 
