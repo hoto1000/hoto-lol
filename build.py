@@ -1186,7 +1186,7 @@ def front_page():
     posts = sorted(listed(), key=lambda p: p["date"], reverse=True)
     videos = sorted([p for p in POSTS if frame(p["slug"])["kind"] == "Video script" and p["slug"] not in AI_DRAFTED],
                     key=lambda p: p["date"], reverse=True)
-    lead = next(p for p in posts if frame(p["slug"])["theme"] == "Mental health")
+    lead = next((p for p in posts if frame(p["slug"])["theme"] == "Mental health"), posts[0])
     rest = [p for p in posts if p is not lead]
     tiles = "".join(f'<li><a class="tile {THEME_CLASS[t]}" href="{subject_path(t)}"><span class="tile-name">{esc(t)}</span>'
                     f'<span class="tile-count">{sum(frame(p["slug"])["theme"] == t for p in posts)} posts</span></a></li>'
