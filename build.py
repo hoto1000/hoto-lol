@@ -33,6 +33,48 @@ CSS_LINK = f'<link rel="stylesheet" href="/site.css?v={CSS_VERSION}">'
 
 POSTS = [
     {
+        "slug": "the-grandmothers-on-the-bench",
+        "title": "The grandmothers on the bench",
+        "date": "2026-12-23",
+        "summary": "How a country with about fifteen psychiatrists trained grandmothers to do therapy on clinic benches, and beat standard care in a JAMA trial.",
+    },
+    {
+        "slug": "the-town-that-opened-its-doors",
+        "title": "The town that opened its doors",
+        "date": "2026-12-23",
+        "summary": "For about seven hundred years, families in Geel, Belgium, have taken people with mental illness into their homes. Here is how it works, and why it is fading.",
+    },
+    {
+        "slug": "sane-in-insane-places",
+        "title": "Sane in insane places",
+        "date": "2026-12-23",
+        "summary": "The most famous experiment in psychiatry shaped how we diagnose and where patients live. A journalist went looking for its evidence and found it may not have happened as told.",
+    },
+    {
+        "slug": "the-village-that-forgot-what-time-it-was",
+        "title": "The village that forgot what time it was",
+        "date": "2026-12-23",
+        "summary": "In 1931, researchers studied an Austrian village after its mill closed. What unemployment did to time, hope and children still describes us.",
+    },
+    {
+        "slug": "the-disease-of-wanting-to-be-free",
+        "title": "The disease of wanting to be free",
+        "date": "2026-12-23",
+        "summary": "In 1851, a respected doctor named a mental illness whose main symptom was an enslaved person's wish to escape. What drapetomania teaches anyone who diagnoses.",
+    },
+    {
+        "slug": "the-blue-horse-of-trieste",
+        "title": "The blue horse of Trieste",
+        "date": "2026-12-23",
+        "summary": "How one Italian city emptied its asylum in the 1970s, built community centers and co-ops in its place, and why that model is now under pressure.",
+    },
+    {
+        "slug": "the-man-in-the-nixon-mask",
+        "title": "The man in the Nixon mask",
+        "date": "2026-12-23",
+        "summary": "In 1972, a gay psychiatrist hid behind a mask to tell his colleagues the truth. It helped get homosexuality out of the diagnostic manual.",
+    },
+    {
         "slug": "we-are-naturally-activists",
         "title": "We are naturally activists",
         "date": "2026-11-26",
@@ -358,6 +400,62 @@ EPISODES = [
 THEMES = ["Politics and civic life", "Schools", "Mind and how to live", "Mental health"]
 
 FRAMING = {
+    "the-grandmothers-on-the-bench": {
+        "question": "What if part of the answer to the therapist shortage is already sitting in the neighborhood?",
+        "theme": "Mental health",
+        "kind": "Sourced explainer",
+        "sit": "Who has been a grandmother on the bench in your life?",
+        "related": "the-town-that-opened-its-doors",
+        "voices": [],
+    },
+    "the-town-that-opened-its-doors": {
+        "question": "What would it take for people with mental illness to belong somewhere other than an institution?",
+        "theme": "Mental health",
+        "kind": "Sourced explainer",
+        "sit": "Could your block make room for one more person at the table?",
+        "related": "the-blue-horse-of-trieste",
+        "voices": [],
+    },
+    "sane-in-insane-places": {
+        "question": "What do we do when a study we were taught turns out to be wrong?",
+        "theme": "Mental health",
+        "kind": "Sourced explainer",
+        "sit": "Which idea do you believe because it fits what you already think?",
+        "related": "the-man-in-the-nixon-mask",
+        "voices": [],
+    },
+    "the-village-that-forgot-what-time-it-was": {
+        "question": "What does work give us besides a paycheck?",
+        "theme": "Mental health",
+        "kind": "Sourced explainer",
+        "sit": "Where else could people find structure, company and purpose?",
+        "related": "the-grandmothers-on-the-bench",
+        "voices": [],
+    },
+    "the-disease-of-wanting-to-be-free": {
+        "question": "Is this person sick, or is the situation?",
+        "theme": "Mental health",
+        "kind": "Sourced explainer",
+        "sit": "When have you been called the problem for reacting to something real?",
+        "related": "the-identified-patient",
+        "voices": [],
+    },
+    "the-blue-horse-of-trieste": {
+        "question": "When you close an institution, what do you owe the people who lived in it?",
+        "theme": "Mental health",
+        "kind": "Sourced explainer",
+        "sit": "What would a place to belong look like in your city?",
+        "related": "the-town-that-opened-its-doors",
+        "voices": [],
+    },
+    "the-man-in-the-nixon-mask": {
+        "question": "Who decides what counts as a mental illness?",
+        "theme": "Mental health",
+        "kind": "Sourced explainer",
+        "sit": "Which of today's certainties might look wrong in fifty years?",
+        "related": "the-disease-of-wanting-to-be-free",
+        "voices": [],
+    },
     "we-are-naturally-activists": {
         "question": "If we all see what's wrong, why does almost nobody get up?",
         "theme": "Politics and civic life",
