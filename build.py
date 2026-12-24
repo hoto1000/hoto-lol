@@ -1714,6 +1714,29 @@ def clubhouse(html_):
                          '<header class="page-head"><p class="rc-pin" aria-hidden="true">Reading circle &middot; free &middot; DIY</p>', 1)
 
 
+# Philly organizing list as a street newspaper (build loop round 20). Adds a section index built from the
+# page's own headings and wraps each section as a column or notice; listings and links are untouched.
+def street_press(html_):
+    heads = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', html_)
+    index = "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in heads)
+    head, sep, rest = html_.partition('<h2 id="')
+    body, tail_sep, tail = (sep + rest).rpartition("</div>\n</div>")
+    secs = ""
+    for part in re.split(r'(?=<h2 id=")', body):
+        m = re.match(r'<h2 id="([^"]+)">', part)
+        if not m:
+            secs += part
+            continue
+        kind = {"start": "sp-notice", "hope": "sp-note"}.get(m.group(1), "sp-col")
+        secs += f'<section class="{kind}">{part.rstrip()}</section>\n'
+    nav = (f'<nav class="sp-index" aria-labelledby="sp-index-h"><p class="sp-index-h" id="sp-index-h">In this issue</p>'
+           f'<ol>{index}</ol></nav>\n')
+    html_ = head + nav + '<div class="sp-cols">' + secs + "</div>\n" + tail_sep + tail
+    html_ = html_.replace('<div class="page">', '<div class="page sp">', 1)
+    return html_.replace('<header class="page-head">',
+                         '<header class="page-head"><p class="sp-flag" aria-hidden="true"><span>Philadelphia</span><span>Free</span><span>Street press</span></p>', 1)
+
+
 # Rabbit holes: four hand-picked reading paths across subjects (build loop round 13).
 # Each needs 3 to 5 different listed posts; build.py stops otherwise.
 RABBIT_HOLES = [
@@ -1951,7 +1974,7 @@ def build():
 
     # How to get organized in Philadelphia: a hand-checked list of local groups (no ads, no asks for money).
     # Every group was checked against its own page or local news in November 2026.
-    write("philly/index.html", page("/philly/", "How to get organized in Philadelphia", "Local groups in Philadelphia where neighbors organize together: blocks, renters, fridges, co-ops, libraries and community groups.", simple(
+    write("philly/index.html", page("/philly/", "How to get organized in Philadelphia", "Local groups in Philadelphia where neighbors organize together: blocks, renters, fridges, co-ops, libraries and community groups.", street_press(simple(
         "Philadelphia", "How to get organized in Philadelphia",
         "I grew up in Philadelphia, and this is the list I wish I'd had.",
         """<p>Each group has what it does, who can join and one first step. I checked every group in November 2026, but contacts change, so open the link before you go. Listing a group isn't an endorsement.</p>
@@ -2019,7 +2042,7 @@ def build():
 <p>If you'd rather start by learning with friends, here's <a href="/reading-circle/">how to start a reading circle</a>.</p>
 <h2 id="hope">What I'm hoping for</h2>
 <p>I'll keep this list updated as I learn more, and fix anything that goes out of date. If you're in Philly, I hope one of these fits your week. Picking one is enough.</p>
-<p><a class="more" href="/blog/">← Back to the blog</a></p>""")))
+<p><a class="more" href="/blog/">← Back to the blog</a></p>"""))))
 
     # Start a reading circle: a plain how-to for a small study group (no sign-up, no asks for money).
     write("reading-circle/index.html", page("/reading-circle/", "Start a reading circle", "A simple way to start a small reading group with friends: five steps, four questions for every meeting, and a six-week reading list.", clubhouse(simple(
