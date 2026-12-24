@@ -2176,7 +2176,7 @@ def build():
 <h2 id="sources">Sources</h2>
 <ul class="sources"><li>Hays, P. A. (2016). <i>Addressing Cultural Complexities in Practice</i> (3rd ed.). American Psychological Association.</li><li>Crenshaw, K. (1989). Demarginalizing the intersection of race and sex. <i>University of Chicago Legal Forum</i>, 1989(1), 139–167.</li><li><i>DeGraffenreid v. General Motors</i>, 413 F. Supp. 142 (E.D. Mo. 1976).</li><li>McIntosh, P. (1989). White privilege: Unpacking the invisible knapsack. <i>Peace and Freedom</i>.</li><li>Dimock, M. (2019). Defining generations: Where Millennials end and Generation Z begins. Pew Research Center.</li><li>Office of Management and Budget (2024). Revisions to Statistical Policy Directive No. 15: Standards for maintaining, collecting, and presenting federal data on race and ethnicity.</li><li>Bronfenbrenner, U. (1979). <i>The Ecology of Human Development</i>. Harvard University Press.</li></ul>
 </div>
-<p><a class="more" href="/blog/">← Back to the blog</a></p>""")))
+<p><a class="more" href="/blog/">← Back to the blog</a></p>""").replace('<div class="page">', '<div class="page fn">', 1)))
 
     # Start here: the seven-step path, smallest step first. Every step is a link the reader chooses.
     write("start-here/index.html", page("/start-here/", "Start here", "Seven steps, smallest first: from what you already believe to doing one thing with your neighbors.", simple(
