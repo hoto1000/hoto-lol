@@ -820,7 +820,7 @@ BACKGROUND = """<h2 id="background">My background</h2>
 <li>In 2026, I joined the Kaiser Permanente Mental Health Scholars Academy for supervised training.</li>
 </ul>
 <p>None of this makes me an expert. It's where I learned most of what I write about, and I'm still learning.</p>
-<p>If you want the details, my full resume is on <a href="https://www.linkedin.com/in/nicholastho/" rel="noopener">LinkedIn</a>.</p>"""
+"""
 
 
 # Nick's TikTok profile. A plain link only: no embed, no script, nothing loads from TikTok.
@@ -842,10 +842,10 @@ UNOFFICIAL = ("<strong>Independent and unofficial.</strong> hoto.lol is a person
               "Essays are opinion. Sourced claims are linked where they appear.")
 
 # The site's stand, said plainly on every page (Nick, 2026-11-11: a dissident blog, no single politician).
-BANNER = "Against the rich running everything. For people sharing what they have."
-STAND_FOOT = "hoto.lol is a dissident blog by Nick. Unpaid commentary. No donations, no sponsors, and no politician to follow. I speak only for myself, not for any group I belong to or link to."
+BANNER = "For people sharing what they have."
+STAND_FOOT = "hoto.lol is a dissident blog. Unpaid commentary. No donations, no sponsors, and no politician to follow. I speak only for myself, not for any group I belong to or link to."
 # Nick's stance (2026-11-11 wording), shown inside the author card at the end of each post.
-STAND_LINES = ("<p class=\"author-stand\">I side with workers, renters and neighbors over the people who profit from them, and I write from there. "
+STAND_LINES = ("<p class=\"author-stand\">I side with workers, renters and neighbors, and I write from there. "
                "I don't follow any one politician. I'm against antisemitism, and against AIPAC's money in our elections. "
                "I could be wrong, so read the other side's best case too.</p>")
 
@@ -1012,7 +1012,7 @@ def canonical(path):
 
 
 SHARE_IMAGE = "/share.png"  # made by scripts/make_share_image.py, 1200 x 630
-SHARE_ALT = "hoto.lol, next to Nick's hand-drawn ink logo, in black and white"
+SHARE_ALT = "hoto.lol, next to a hand-drawn ink logo, in black and white"
 
 
 def share_tags(path, title, description, published=None):
@@ -1088,7 +1088,7 @@ def page(path, title, description, body, script="", published=None):
 <p class="foot-big" aria-hidden="true">hoto<span>.lol</span></p>
 {foot_nav()}
 <div class="foot-top">
-<p class="foot-mark">Thanks for reading. Nick</p>
+<p class="foot-mark">Thanks for reading.</p>
 <p class="foot-follow">Follow along on {TIKTOK_LINK} or the <a href="/feed.xml">RSS feed</a>.</p>
 </div>
 <div class="foot-fine">
@@ -1401,7 +1401,7 @@ def front_page():
     vids = "".join(video_cover(p) for p in videos[:VIDEOS_ON_HOME])
     return f"""<div class="frame home">
 <div class="home-hero">
-<p class="home-by">By Nick, a therapy student in San Diego.</p>
+<p class="home-by">By a therapy student in San Diego.</p>
 <h1 class="sr-only">hoto.lol</h1>
 <div class="ft-grid">{feature(feats[0], lead=True)}<div class="ft-side">{"".join(feature(p) for p in feats[1:])}</div></div>
 </div>
@@ -1470,8 +1470,8 @@ def narration(p):
 # A short "written by" card at the end of every post, like the author box on Substack or
 # LinkedIn articles. The words come from the home page intro Nick approved.
 AUTHOR_CARD = ('<aside class="author-card" aria-labelledby="author-h">'
-               '<span class="avatar avatar-lg" aria-hidden="true">N</span>'
-               '<div><p class="label" id="author-h">Written by Nick</p>'
+               ''
+               '<div><p class="label" id="author-h">About the writer</p>'
                '<p class="author-bio">I\'m a Vietnamese American grad student training to be a marriage and family therapist. '
                'I write about the things in our society that frustrate me, why they might be that way, and what could help.</p>'
                + STAND_LINES +
@@ -1572,7 +1572,7 @@ def essay_page(p):
 <p class="label essay-kind{sc(f["theme"])}"><a href="{subject_path(f["theme"])}">{esc(f["theme"])}</a>{kind_badge(f["kind"])}</p>
 <h1>{esc(p['title'])}</h1>
 {question}
-<div class="byline"><span class="avatar" aria-hidden="true">N</span><p class="byline-text"><span class="byline-name">By Nick</span><span class="essay-meta"><time datetime="{p['date']}">{nice(p['date'])}</time> · {minutes(slug)} min read</span></p></div>
+<div class="byline"><p class="byline-text"><span class="essay-meta"><time datetime="{p['date']}">{nice(p['date'])}</time> · {minutes(slug)} min read</span></p></div>
 {voices}
 {corrections}
 {series_line}
@@ -1934,7 +1934,7 @@ def build():
         assert f["theme"] in THEMES, f"unknown theme for {slug}"
         assert not f.get("related") or any(p["slug"] == f["related"] for p in POSTS), f"bad related link in {slug}"
 
-    desc = "Nick's blog about mental health, family, and fairness, from a therapy student who's still learning."
+    desc = "A blog about mental health, family, and fairness, from a therapy student who's still learning."
     # The home page and /blog/ are the same front page. hoto.lol/ currently redirects to /blog/.
     write("index.html", page("/", None, desc, front_page()))
     write("blog/index.html", page("/blog/", "Writing", desc, front_page()))
@@ -1960,7 +1960,7 @@ def build():
     ideals = "".join(f"<h3>{esc(a)}</h3><p>{esc(b)}</p>" for a, b in IDEALS)
     write("how-i-argue/index.html", page("/how-i-argue/", "About this blog", "What this blog is and a few things I try to do here.", simple(
         "About", "About this blog",
-        "I'm Nick. This is my personal blog, where I share what I care about in social justice and what I've learned in school. Most of it is my opinion.",
+        "This is my personal blog, where I share what I care about in social justice and what I've learned in school. Most of it is my opinion.",
         f"""{BACKGROUND}
 <h2 id="ideals">Where I start from</h2>
 <p>These are a few beliefs I keep coming back to. I borrowed them from a community nonprofit I look up to.</p>
@@ -2324,7 +2324,7 @@ def write_feed():
         '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n'
         f"<title>{SITE}</title><link>{SITE_URL}/blog/</link>"
         f'<atom:link href="{SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>'
-        "<description>Nick's blog about mental health, family, and fairness, from a therapy student who's still learning. Education and opinion, not therapy or advice.</description>"
+        "<description>A blog about mental health, family, and fairness, from a therapy student who's still learning. Education and opinion, not therapy or advice.</description>"
         "<language>en-us</language>\n" + items + "</channel></rss>\n", encoding="utf-8")
 
 

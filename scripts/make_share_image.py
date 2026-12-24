@@ -34,8 +34,6 @@ def main():
     tx = lx + size + 70 * S
     d.text((tx, 200 * S), "hoto", font=big, fill=INK)
     d.text((tx, 310 * S), ".lol", font=big, fill=INK)
-    d.line((tx, 448 * S, tx + 90 * S, 448 * S), fill=INK, width=4 * S)
-    d.text((tx, 470 * S), "by Nick", font=small, fill=MUTED)
     img.resize((W, H), Image.LANCZOS).save(ROOT / "share.png", optimize=True)
 
 
