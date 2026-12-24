@@ -1486,3 +1486,28 @@ li.ax { display: grid; grid-template-columns: 1fr; gap: 2px var(--s4); padding: 
 .pk-text { margin: 0 0 var(--s2); padding: var(--s3); background: var(--surface); font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.5; user-select: all; overflow-wrap: anywhere; }
 .pk-links { margin: 0; display: flex; flex-wrap: wrap; gap: 0 var(--s5); font-family: var(--interface); font-size: 1rem; }
 .pk-links a { display: inline-flex; align-items: center; min-height: 44px; }
+/* Questions (loop round 28): one question, three scales. The structure is the design. */
+.qp .page-body { max-width: none; }
+.qn { margin: 0 0 var(--s7); padding-top: var(--s3); border-top: 2px solid var(--rule); scroll-margin-top: var(--s5); }
+.qn > h2 { margin: 0 0 var(--s5); font-family: var(--editorial); font-size: clamp(1.875rem, 1.4rem + 2.4vw, 3rem); line-height: 1.06; letter-spacing: -0.015em; color: var(--text); max-width: 22ch; }
+.qn-cols { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; }
+.qs { position: relative; padding: var(--s4) 0; border-top: 1px solid var(--border); }
+.qs-scale { margin: 0 0 var(--s2); font-family: var(--interface); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--rule); }
+.qs h3 { margin: 0 0 var(--s2); font-family: var(--editorial); font-size: 1.375rem; line-height: 1.2; }
+.qs h3 a { text-decoration: none; }
+.qs h3 a::after { content: ""; position: absolute; inset: 0; }
+.qs:hover h3 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.qs-sum { margin: 0 0 var(--s2); color: var(--muted); font-size: 1.0625rem; line-height: 1.5; }
+.qs-meta { margin: 0; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); }
+@media (min-width: 56rem) {
+  .qn-cols { grid-template-columns: repeat(3, 1fr); }
+  .qs { padding: var(--s4) var(--s5); border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
+  .qs:first-child { padding-left: 0; border-left: 0; }
+  .qs:last-child { padding-right: 0; }
+}
+.qn-more { padding-top: var(--s3); border-top: 2px solid var(--rule); }
+.qn-more h2 { margin: 0 0 var(--s2); font-family: var(--interface); font-weight: 800; font-size: 1.5rem; letter-spacing: -0.02em; color: var(--rule); }
+.qn-more p { margin: 0 0 var(--s2); color: var(--muted); }
+.qn-more ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--s5); font-family: var(--interface); font-weight: 600; }
+.qn-more a { display: inline-flex; align-items: center; min-height: 44px; }
+.qp .page-body > .qn:first-child { border-top: 0; padding-top: 0; }

@@ -1058,7 +1058,7 @@ def _foot_group(label, links):
 def foot_nav():
     """Back-cover footer link groups (round 10 of the build loop)."""
     return ('<div class="foot-groups">'
-            + _foot_group("Browse", [("/start-here/", "Start here", ""), ("/blog/archive/", "Archive", "")]
+            + _foot_group("Browse", [("/start-here/", "Start here", ""), ("/questions/", "Questions", ""), ("/blog/archive/", "Archive", "")]
                           + [(subject_path(t), esc(t), "") for t in THEMES])
             + _foot_group("About", [("/how-i-argue/", "About this blog", ""), ("/podcasts/", "Podcast", ""),
                                     ("/civic/", "Civic guide", ""), ("/privacy/", "Privacy", "")])
@@ -1696,8 +1696,8 @@ def start_extras():
 # Homepage noticeboard: six hand-made flyers, each its own composition (build loop round 16).
 def noticeboard():
     """The Explore directory: six standing destinations as plain links (replaced the flyer wall)."""
-    rows = [("/culture/", "Culture", "Three collections of stories, picked by hand."),
-            ("/rabbit-holes/", "Rabbit holes", "Four reading paths. Start anywhere."),
+    rows = [("/questions/", "Questions", "Three questions, each read at three scales."),
+            ("/start-here/", "Start here", "Seven steps through the site, smallest first."),
             ("/zine/", "Zine rack", "Every issue, free to read and print."),
             ("/podcasts/", "Podcast", "Two episodes on happiness."),
             ("/philly/", "Philadelphia", "Where to get organized in the city."),
@@ -1940,6 +1940,41 @@ CULTURE_PICKS = [
      "the-man-in-the-nixon-mask",
      ["the-disease-of-wanting-to-be-free", "the-blue-horse-of-trieste", "who-gets-measured-and-who-does-the-measuring"]),
 ]
+
+
+# Questions (loop round 28): one question, read at three scales, each answered by an existing post.
+# The picks are editorial judgments and want the owner's review. Titles and summaries are the posts' own.
+SCALES = ["In one life", "Between people", "In institutions"]
+QUESTIONS = [
+    ("Who decides what is normal?",
+     ["you-are-not-the-problem-but-the-label-might-be", "the-rules-nobody-said-out-loud", "sane-in-insane-places"]),
+    ("Where does belonging come from?",
+     ["the-i-am-poem-who-we-say-we-are", "love-that-showed-up-as-food", "the-town-that-opened-its-doors"]),
+    ("How does power enter everyday life?",
+     ["privilege-is-everything-you-never-had-to-think-about", "the-watcher-in-your-pocket", "who-gets-measured-and-who-does-the-measuring"]),
+]
+
+
+def questions_page():
+    shown = {p["slug"] for p in listed()}
+    out = ""
+    for q, slugs in QUESTIONS:
+        bad = [x for x in slugs if x not in shown]
+        if bad or len(slugs) != len(SCALES) or len(set(slugs)) != len(slugs):
+            raise SystemExit(f"QUESTIONS: {q!r} needs {len(SCALES)} different listed posts; problem: {bad or slugs}")
+        qid = f"q-{slugify(q)}"
+        cols = ""
+        for scale, x in zip(SCALES, slugs):
+            p = post(x)
+            cols += (f'<li class="qs"><p class="qs-scale">{esc(scale)}</p>'
+                     f'<h3><a href="/blog/{x}/">{esc(p["title"])}</a></h3>'
+                     f'<p class="qs-sum">{esc(p["summary"])}</p>'
+                     f'<p class="qs-meta">{esc(frame(x)["theme"])} · {minutes(x)} min read</p></li>')
+        out += f'<section class="qn" aria-labelledby="{qid}"><h2 id="{qid}">{esc(q)}</h2><ol class="qn-cols">{cols}</ol></section>'
+    more = "".join(f'<li><a href="/rabbit-holes/#rh-{slugify(name)}">{esc(name)}</a></li>' for name, _l, _s in RABBIT_HOLES)
+    out += (f'<nav class="qn-more" aria-labelledby="qn-more-h"><h2 id="qn-more-h">Reading collections</h2>'
+            f'<p>Longer paths through the same ground, five articles each.</p><ul>{more}</ul></nav>')
+    return out
 
 
 def culture_page():
@@ -2222,6 +2257,10 @@ def build():
     for z in zine_issues():
         write(f"zine/issue-{z['no']}/index.html", page(zine_path(z), f"Zine issue {z['no']}: {z['title']}",
               f"Issue {z['no']} of the free, printable hoto.lol zine. {z['line']}", zine_page(z)))
+    write("questions/index.html", page("/questions/", "Questions",
+          "Three questions, each read at three scales: in one life, between people, and in institutions.",
+          simple("Questions", "Questions", "Three questions this site keeps returning to. Each is read at three scales: in one life, between people, and in institutions.",
+                 questions_page()).replace('<div class="page">', '<div class="page qp">', 1)))
     write("culture/index.html", page("/culture/", "Culture",
           "The hoto.lol culture desk: stories on identity, everyday social rules, and institutions and the people who pushed back.",
           culture_page()))
@@ -2356,7 +2395,7 @@ def build():
         + '<p class="actions"><a class="cta" href="/blog/">Back to the blog</a></p>')))
 
 
-SITEMAP_PAGES = ["/blog/", "/blog/archive/", "/start-here/", "/rabbit-holes/", "/zine/", "/culture/", "/where-do-you-stand/", "/social-location/", "/podcasts/", "/how-i-argue/", "/philly/", "/reading-circle/", "/reading-list/", "/privacy/"]
+SITEMAP_PAGES = ["/blog/", "/blog/archive/", "/start-here/", "/questions/", "/rabbit-holes/", "/zine/", "/culture/", "/where-do-you-stand/", "/social-location/", "/podcasts/", "/how-i-argue/", "/philly/", "/reading-circle/", "/reading-list/", "/privacy/"]
 
 
 def write_sitemap():
