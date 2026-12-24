@@ -1439,14 +1439,6 @@ def echoes_title(title, question):
     return difflib.SequenceMatcher(None, words(title), words(question)).ratio() >= 0.8
 
 
-def teaser(question, title):
-    """A link's text in "Read next" and "Related reading": the question, then the title under it,
-    or the title alone when the question only says the title again."""
-    if question == title or echoes_title(title, question):
-        return f'<span class="q-text">{esc(title)}</span>'
-    return f'<span class="q-text">{q(question)}</span><cite>{esc(title)}</cite>'
-
-
 def older_newer(slug):
     """Older / Newer post links at the end of a post, by date. Series parts already get
     Previous / Next in series order, so they skip this."""
@@ -1466,6 +1458,33 @@ def older_newer(slug):
     return f'<nav class="series-nav post-nav" aria-label="Older and newer posts">{"".join(links)}</nav>'
 
 
+def keep_reading(slug):
+    """Up to three more listed stories at the end of a post: the hand-picked "Read next" first, then the
+    model-matched related picks, then the newest posts on the same subject. Never the current post, never twice."""
+    f = frame(slug)
+    shown = {p["slug"] for p in listed()}
+    same = [p["slug"] for p in sorted(listed(), key=lambda p: p["date"], reverse=True) if frame(p["slug"])["theme"] == f["theme"]]
+    model = RELATED.get(slug, [])
+    picks, from_model = [], False
+    for s in ([f["related"]] if f["related"] else []) + model + same:
+        if s != slug and s in shown and s not in picks:
+            picks.append(s)
+            from_model = from_model or (s in model and s != f["related"])
+        if len(picks) == 3:
+            break
+    if not picks:
+        return ""
+    items = ""
+    for s in picks:
+        r, rf = post(s), frame(s)
+        items += (f'<li class="kp {THEME_CLASS[rf["theme"]]}"><p class="kp-kicker">{esc(rf["theme"])}</p>'
+                  f'<a class="kp-title" href="/blog/{s}/">{esc(r["title"])}</a>'
+                  f'<p class="kp-meta"><time datetime="{r["date"]}">{nice(r["date"])}</time> · {minutes(s)} min read</p></li>')
+    note = ('<p class="aside-note">Some picks matched by an open AI model that compares the essays\' text, not by a person.</p>'
+            if from_model else "")
+    return (f'<nav class="keep" aria-label="Keep reading"><p class="keep-h">Keep reading</p><ul class="keep-list">{items}</ul>{note}</nav>')
+
+
 def essay_page(p):
     f = frame(p["slug"])
     slug = p["slug"]
@@ -1481,17 +1500,9 @@ def essay_page(p):
     if f["sit"]:
         after.append(f'<aside class="sit-with" aria-labelledby="sit-h"><svg class="bulb" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="label sc" id="sit-h">Sit with this</p>'
                      f'<p class="sit-q">{q(f["sit"])}</p></aside>')
-    if f["related"]:
-        r = post(f["related"])
-        rq = frame(r["slug"])["question"] or r["title"]
-        after.append(f'<nav class="read-next" aria-label="Read next"><p class="label">Read next</p>'
-                     f'<a href="/blog/{r["slug"]}/">{teaser(rq, r["title"])}</a></nav>')
-    rel = [s for s in RELATED.get(slug, []) if s != f["related"]]
-    if rel:
-        links = "".join(f'<a href="/blog/{s}/">{teaser(frame(s)["question"] or post(s)["title"], post(s)["title"])}</a>'
-                        for s in rel)
-        after.append(f'<nav class="read-next" aria-label="Related reading"><p class="label">Related reading</p>{links}'
-                     f'<p class="aside-note">Matches picked with an open AI model that compares the essays\' text, not by a person.</p></nav>')
+    shelf = keep_reading(slug)
+    if shelf:
+        after.append(shelf)
     series_line, series_nav = series_bits(slug)
     if series_nav:
         after.insert(0, series_nav)

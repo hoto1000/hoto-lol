@@ -1134,3 +1134,43 @@ nav.main a[aria-current="page"] { background: var(--pop); color: var(--on-pop); 
   .wordmark .stamp { font-size: 0.5625rem; letter-spacing: 0.1em; padding: 0.15em 0.4em; }
   .menu summary { padding: 0 var(--s3); }
 }
+
+/* Loop round 7 (Dec 2026): the back pages under each post. A "Keep reading" shelf of clipped stories,
+   the author card as a taped contributor's note, and older/newer links as printed page tabs. */
+.keep { margin-top: var(--s7); }
+.keep-h { display: inline-block; margin: 0 0 var(--s5); padding: 2px 12px 4px; background: var(--pop); color: var(--on-pop);
+  font-family: var(--interface); font-weight: 900; font-size: var(--step-2); text-transform: uppercase; letter-spacing: 0.02em;
+  transform: rotate(-1.2deg); box-shadow: 4px 4px 0 var(--tc, var(--text)); }
+.keep-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s5); }
+.kp { position: relative; display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4); background: var(--surface);
+  border: 2px solid var(--text); box-shadow: 6px 6px 0 var(--tc); }
+.kp:nth-child(2) { transform: rotate(0.6deg); }
+.kp-kicker { margin: 0; align-self: flex-start; padding: 1px 8px; background: var(--tc); color: #fff; font-family: var(--interface);
+  font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
+.kp-title { font-family: var(--editorial); font-weight: 700; font-size: 1.3rem; line-height: 1.15; color: var(--text); text-decoration: none; }
+.kp-title::after { content: ""; position: absolute; inset: 0; }
+.kp-title:focus-visible { outline: none; }
+.kp:focus-within { outline: 3px solid var(--ring); outline-offset: 4px; }
+.kp:hover .kp-title { text-decoration: underline; text-decoration-color: var(--pop); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.kp-meta { margin: auto 0 0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.8125rem; color: var(--muted); }
+.keep .aside-note { margin-top: var(--s4); }
+@media (min-width: 48rem) { .keep-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } .after { max-width: 52rem; } }
+
+.essay .author-card { position: relative; margin-top: var(--s7); border: 0; border-radius: 0; padding: var(--s6) var(--s5) var(--s5);
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(180deg, transparent 0 1.6em, rgb(127 127 127 / 0.18) 1.6em calc(1.6em + 1px));
+  transform: rotate(-0.4deg); box-shadow: 0 0 0 2px var(--text), 6px 6px 0 2px var(--pop); }
+.essay .author-card::before { content: ""; position: absolute; top: -12px; left: 28px; width: 92px; height: 24px;
+  background: rgb(255 225 77 / 0.75); transform: rotate(-5deg); pointer-events: none; }
+.essay .author-card::after { content: ""; position: absolute; top: -12px; right: 28px; width: 92px; height: 24px;
+  background: rgb(255 225 77 / 0.75); transform: rotate(4deg); pointer-events: none; }
+.essay .author-card #author-h { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; text-transform: uppercase;
+  letter-spacing: 0.12em; font-weight: 800; }
+.essay .author-card .avatar { border-radius: 0; transform: rotate(-3deg); }
+
+.post-nav a, .series-nav a { border-radius: 0; border: 2px solid var(--text); border-top-width: 8px; background: var(--surface); }
+.post-nav .series-prev { border-top-color: var(--t-mind); }
+.post-nav .series-next { border-top-color: var(--t-pol); }
+.series-nav .label { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 800; }
+.series-nav .series-t { font-family: var(--editorial); font-weight: 700; font-size: 1.1rem; }
+@media (prefers-reduced-motion: reduce) { .kp, .keep-h, .essay .author-card { transform: none !important; } }
