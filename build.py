@@ -1509,7 +1509,7 @@ def essay_page(p):
                      f'</summary>{ol}{links}</ol></details>')
         toc_wide = f'<nav class="toc-wide" aria-label="In this post"><p class="toc-title">In this post</p>{ol}{links}</ol></nav>'
 
-    return f"""<article class="essay">
+    return f"""<article class="essay {THEME_CLASS[f['theme']]}">
 <header class="essay-head">
 <a class="back" href="/blog/">← All writing</a>
 <p class="label essay-kind{sc(f["theme"])}"><a href="{subject_path(f["theme"])}">{esc(f["theme"])}</a>{kind_badge(f["kind"])}</p>
