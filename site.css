@@ -1470,3 +1470,11 @@ li.ax { display: grid; grid-template-columns: 1fr; gap: 2px var(--s4); padding: 
 .zc-d { background: #f4ecdc; color: #3a0a14; font-family: var(--font-mono); background-image: linear-gradient(#6e1226 0 12%, transparent 12% 88%, #6e1226 88%); }
 .zc-d .zc-no, .zc-d .zc-date { color: #f4ecdc; background: none; }
 .zc-d .zc-title { font-size: 1.5rem; line-height: 1.05; } .zc-d .zc-line { font-size: 0.8125rem; }
+/* Read next (loop round 26): one clear next piece, then related reading */
+.kn { padding: 0 0 var(--s4); }
+.kn .keep-h { margin: 0 0 var(--s3); font-family: var(--interface); font-weight: 700; font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--rule); }
+.kn .kp-title { font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem); line-height: 1.12; letter-spacing: -0.01em; }
+.kn-col { margin: var(--s3) 0 0; font-family: var(--interface); font-size: 1rem; color: var(--muted); }
+.kn-col a { display: inline-block; padding: 10px 0; color: var(--text); }
+.kr-h { margin: 0; padding-top: var(--s3); border-top: 1px solid var(--border); font-family: var(--interface); font-weight: 700; font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.rh { scroll-margin-top: var(--s5); }

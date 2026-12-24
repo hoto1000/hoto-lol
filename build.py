@@ -1514,31 +1514,54 @@ def older_newer(slug):
     return f'<nav class="series-nav post-nav" aria-label="Older and newer posts">{"".join(links)}</nav>'
 
 
+def collection_of(slug):
+    """The first rabbit-hole collection a post belongs to: (name, anchor, position, total, next slug or None)."""
+    shown = {p["slug"] for p in listed()}
+    for name, _line, slugs in RABBIT_HOLES:
+        if slug in slugs:
+            i = slugs.index(slug)
+            nxt = next((x for x in slugs[i + 1:] if x in shown), None)
+            return name, f"/rabbit-holes/#rh-{slugify(name)}", i + 1, len(slugs), nxt
+    return None
+
+
 def keep_reading(slug):
-    """Up to three more listed stories at the end of a post: the hand-picked "Read next" first, then the
-    model-matched related picks, then the newest posts on the same subject. Never the current post, never twice."""
+    """Under each post: one prominent "Read next", then up to two related pieces (loop round 26).
+    Read next is the next piece in the post's reading collection when there is one, otherwise the
+    hand-picked or matched related post, otherwise the subject page. Never the current post, never twice.
+    The "N of M" line is the piece's place in an editorial order; nothing about the reader is tracked."""
     f = frame(slug)
     shown = {p["slug"] for p in listed()}
     same = [p["slug"] for p in sorted(listed(), key=lambda p: p["date"], reverse=True) if frame(p["slug"])["theme"] == f["theme"]]
     model = RELATED.get(slug, [])
+    col = collection_of(slug) if slug in shown else None
+    order = ([col[4]] if col and col[4] else []) + ([f["related"]] if f["related"] else []) + model + same
     picks, from_model = [], False
-    for s in ([f["related"]] if f["related"] else []) + model + same:
+    for s in order:
         if s != slug and s in shown and s not in picks:
             picks.append(s)
-            from_model = from_model or (s in model and s != f["related"])
+            from_model = from_model or (s in model and s != f["related"] and not (col and s == col[4]))
         if len(picks) == 3:
             break
-    if not picks:
-        return ""
-    items = ""
-    for s in picks:
+
+    def entry(s, cls="kp"):
         r, rf = post(s), frame(s)
-        items += (f'<li class="kp {THEME_CLASS[rf["theme"]]}"><p class="kp-kicker">{esc(rf["theme"])}</p>'
-                  f'<a class="kp-title" href="/blog/{s}/">{esc(r["title"])}</a>'
-                  f'<p class="kp-meta"><time datetime="{r["date"]}">{nice(r["date"])}</time> · {minutes(s)} min read</p></li>')
+        return (f'<p class="kp-kicker">{esc(rf["theme"])}</p>'
+                f'<a class="kp-title" href="/blog/{s}/">{esc(r["title"])}</a>'
+                f'<p class="kp-meta"><time datetime="{r["date"]}">{nice(r["date"])}</time> · {minutes(s)} min read</p>')
+
+    col_line = (f'<p class="kn-col">This article is {col[2]} of {col[3]} in the reading collection '
+                f'<a href="{col[1]}">{esc(col[0])}</a>.</p>' if col else "")
+    if picks:
+        lead = f'<div class="kn {THEME_CLASS[frame(picks[0])["theme"]]}"><p class="keep-h">Read next</p>{entry(picks[0])}{col_line}</div>'
+    else:
+        lead = (f'<div class="kn"><p class="keep-h">Read next</p>'
+                f'<a class="kp-title" href="{subject_path(f["theme"])}">Browse subject: {esc(f["theme"])}</a>{col_line}</div>')
+    rest = "".join(f'<li class="kp {THEME_CLASS[frame(s)["theme"]]}">{entry(s)}</li>' for s in picks[1:])
+    more = f'<p class="kr-h">Related reading</p><ul class="keep-list">{rest}</ul>' if rest else ""
     note = ('<p class="aside-note">Some picks matched by an open AI model that compares the essays\' text, not by a person.</p>'
             if from_model else "")
-    return (f'<nav class="keep" aria-label="Keep reading"><p class="keep-h">Keep reading</p><ul class="keep-list">{items}</ul>{note}</nav>')
+    return f'<nav class="keep" aria-label="Read next">{lead}{more}{note}</nav>'
 
 
 def essay_page(p):
@@ -1770,7 +1793,7 @@ def rabbit_holes_page():
                         f'<span class="rh-t">{esc(post(x)["title"])}</span></a></li>' for i, x in enumerate(slugs))
         out += (f'<section class="rh {RH_CLASS[n % 4]}" aria-labelledby="{hid}"><div class="rh-cover">'
                 f'<p class="rh-side" aria-hidden="true">Side {"ABCD"[n % 4]}</p><h2 id="{hid}">{esc(name)}</h2>'
-                f'<p class="rh-line">{esc(line)}</p><p class="rh-count">{len(slugs)} tracks</p></div>'
+                f'<p class="rh-line">{esc(line)}</p><p class="rh-count">{len(slugs)} articles</p></div>'
                 f'<ol class="rh-list">{items}</ol></section>')
     return f'<div class="rhs">{out}</div><p><a class="more" href="/blog/archive/">See every post in the archive</a></p>'
 
