@@ -1053,7 +1053,7 @@ def foot_nav():
     """Back-cover footer link groups (round 10 of the build loop)."""
     return ('<div class="foot-groups">'
             + _foot_group("Reading", [("/start-here/", "Start here", ""), ("/rabbit-holes/", "Reading collections", ""),
-                                      ("/reading-list/", "Reading list", ""), ("/sources/", "Sources", ""), ("/reading-circle/", "Reading circle", ""),
+                                      ("/reading-list/", "Reading list", ""), ("/sources/", "Sources", ""), *([("/weekly-reading/", "Weekly reading", "")] if weekly_released() else []), ("/reading-circle/", "Reading circle", ""),
                                       ("/podcasts/", "Podcast", "")])
             + _foot_group("Resources", [("/civic/", "Civic guide", ""), ("/philly/", "Get organized in Philly", ""),
                                         ("/social-location/", "Map your social location", ""),
@@ -1410,6 +1410,23 @@ def front_page():
                     f'{inner}</section>\n')
     vids = "".join(video_cover(p) for p in videos[:VIDEOS_ON_HOME])
     z = zine_issues()[-1]
+    wr = weekly_released()
+    if wr:
+        w = wr[-1]
+        latest = (f'<section class="home-zine home-wr" aria-labelledby="hz-h"><div class="hz-text">'
+                  f'<p class="hz-no">Weekly reading · <time datetime="{w["date"]}">{nice(w["date"])}</time></p>'
+                  f'<h2 id="hz-h"><a href="{weekly_path(w)}">{esc(post(w["slug"])["title"])}</a></h2>'
+                  f'<p class="hz-line">One article from the archive and two of the sources it cites.</p>'
+                  f'<p class="hz-links"><a href="{weekly_path(w)}">Open this week\'s reading</a>'
+                  f'<a href="/weekly-reading/">Previous selections</a><a href="/zine/">Zine rack</a></p></div></section>')
+    else:
+        latest = f'''<section class="home-zine" aria-labelledby="hz-h">
+<div class="hz-cover">{zine_cover(z, link=False)}</div>
+<div class="hz-text"><p class="hz-no">Zine, issue {z["no"]}</p>
+<h2 id="hz-h"><a href="{zine_path(z)}">{esc(z["title"])}</a></h2>
+<p class="hz-line">{esc(z["line"])}</p>
+<p class="hz-links"><a href="{zine_path(z)}">Read or print this issue</a><a href="/zine/">All issues</a></p>{zine_next_line()}</div>
+</section>'''
     return f"""<div class="frame home">
 <div class="home-hero">
 <h1 class="sr-only">hoto.lol</h1>
@@ -1419,13 +1436,7 @@ def front_page():
 <div class="shelf-head"><h2 id="recent-h">Recent writing</h2><a class="shelf-all" href="/blog/archive/">All {len(posts)} posts</a></div>
 <div class="cards">{"".join(card(p) for p in recent)}</div>
 </section>
-<section class="home-zine" aria-labelledby="hz-h">
-<div class="hz-cover">{zine_cover(z, link=False)}</div>
-<div class="hz-text"><p class="hz-no">Zine, issue {z["no"]}</p>
-<h2 id="hz-h"><a href="{zine_path(z)}">{esc(z["title"])}</a></h2>
-<p class="hz-line">{esc(z["line"])}</p>
-<p class="hz-links"><a href="{zine_path(z)}">Read or print this issue</a><a href="/zine/">All issues</a></p>{zine_next_line()}</div>
-</section>
+{latest}
 {shelves}
 <section class="videos" aria-labelledby="videos-h">
 <div class="shelf-head"><h2 id="videos-h">Videos</h2><a class="shelf-all" href="{TIKTOK_URL}" rel="noopener">Follow on TikTok</a></div>
@@ -1880,11 +1891,86 @@ def sources_page():
     return "".join(out)
 
 
+# Weekly reading (loop round 34): one listed article, two sources it already cites, one of the site's questions.
+# Entries are (date, article slug, (index, index) into that article's own source list, question number).
+WEEKLY_READING = [
+    ("2027-01-28", "sane-in-insane-places", (0, 1), 0),
+    ("2027-02-04", "you-are-not-the-problem-but-the-label-might-be", (0, 3), 0),
+    ("2027-02-11", "the-man-in-the-nixon-mask", (0, 1), 0),
+    ("2027-02-18", "the-disease-of-wanting-to-be-free", (0, 4), 0),
+    ("2027-02-25", "the-town-that-opened-its-doors", (0, 2), 1),
+    ("2027-03-04", "the-grandmothers-on-the-bench", (0, 3), 1),
+    ("2027-03-11", "love-that-showed-up-as-food", (0, 1), 1),
+    ("2027-03-18", "the-village-that-forgot-what-time-it-was", (2, 0), 1),
+    ("2027-03-25", "the-watcher-in-your-pocket", (3, 1), 2),
+    ("2027-04-01", "who-gets-measured-and-who-does-the-measuring", (0, 3), 2),
+    ("2027-04-08", "when-watching-students-becomes-the-lesson", (5, 7), 2),
+    ("2027-04-15", "privilege-is-everything-you-never-had-to-think-about", (1, 0), 2),
+]
+
+
+def weekly_all():
+    shown = {p["slug"] for p in listed()}
+    dates, slugs = [w[0] for w in WEEKLY_READING], [w[1] for w in WEEKLY_READING]
+    if dates != sorted(set(dates)) or len(set(slugs)) != len(slugs):
+        raise SystemExit("WEEKLY_READING needs unique dates in order and a different article each week")
+    out = []
+    for n, (d, slug, (a, b), q) in enumerate(WEEKLY_READING, 1):
+        src = sources_of(slug) if slug in shown else []
+        if slug not in shown or a == b or max(a, b) >= len(src) or not 0 <= q < len(QUESTIONS):
+            raise SystemExit(f"WEEKLY_READING {d}: needs a listed article, two different sources it cites, and a question")
+        out.append({"n": n, "date": d, "slug": slug, "sources": [src[a], src[b]], "q": QUESTIONS[q][0]})
+    return out
+
+
+def weekly_released():
+    return [w for w in weekly_all() if w["date"] <= TODAY]
+
+
+def weekly_path(w):
+    return f'/weekly-reading/{w["date"]}/'
+
+
+def weekly_block(w, h="h2"):
+    p = post(w["slug"])
+    return (f'<p class="wr-q"><a href="/questions/#q-{slugify(w["q"])}">{esc(w["q"])}</a></p>'
+            f'<{h} class="wr-h">From the archive</{h}>'
+            f'<p class="wr-art"><a href="/blog/{w["slug"]}/">{esc(p["title"])}</a></p>'
+            f'<p class="wr-link"><a href="/blog/{w["slug"]}/">Read the original article<span class="sr-only">: {esc(p["title"])}</span></a></p>'
+            f'<{h} class="wr-h">Cited reading</{h}>'
+            f'<ol class="wr-src">{"".join(f"<li>{x}</li>" for x in w["sources"])}</ol>'
+            '<p class="wr-note">Both entries are copied from the article\'s own source list.</p>')
+
+
+def weekly_page(w):
+    prev = [o for o in reversed(weekly_released()) if o["date"] < w["date"]]
+    older = ("<h2 class=\"wr-h\">Previous selections</h2><ul class=\"wr-prev\">" + "".join(
+        f'<li><a href="{weekly_path(o)}">{esc(post(o["slug"])["title"])}</a> <time datetime="{o["date"]}">{nice(o["date"])}</time></li>'
+        for o in prev) + "</ul>") if prev else ""
+    return simple("Weekly reading", post(w["slug"])["title"],
+                  f'Weekly reading, selection {w["n"]}. One article and two of the sources it cites.',
+                  f'<p class="wr-date"><time datetime="{w["date"]}">{nice(w["date"])}</time></p>' + weekly_block(w)
+                  + older + '<p class="wr-all"><a href="/weekly-reading/">All weekly reading</a></p>').replace(
+                      '<div class="page">', '<div class="page wrp">', 1)
+
+
+def weekly_index():
+    rel = list(reversed(weekly_released()))
+    rows = "".join(
+        f'<li><time datetime="{w["date"]}">{nice(w["date"])}</time>'
+        f'<a class="wr-t" href="{weekly_path(w)}">{esc(post(w["slug"])["title"])}</a>'
+        f'<span class="wr-qs">{esc(w["q"])}</span></li>' for w in rel)
+    return simple("Weekly reading", "Weekly reading",
+                  "One article from the archive and two of the sources it cites, every Thursday.",
+                  f'<ul class="wr-index">{rows}</ul>').replace('<div class="page">', '<div class="page wrp">', 1)
+
+
 def updates_entries():
     """Everything the site has published, newest first: listed articles and released zine issues.
     Dates are publication dates only; redesigns and deploys are not publications (loop round 31)."""
     rows = [(p["date"], 0, "Article", f'/blog/{p["slug"]}/', p["title"]) for p in listed()]
     rows += [(z["date"], 1, "Zine issue", zine_path(z), f'Issue {z["no"]}: {z["title"]}') for z in zine_issues()]
+    rows += [(w["date"], 2, "Weekly reading", weekly_path(w), post(w["slug"])["title"]) for w in weekly_released()]
     return sorted(rows, key=lambda r: (r[0], r[1], r[3]), reverse=True)
 
 
@@ -2322,6 +2408,12 @@ def build():
           "Every article and zine issue hoto.lol has published, newest first, with an RSS feed to follow along.",
           simple("Updates", "Updates", "Keep up with new writing and editions from hoto.lol.",
                  updates_page()).replace('<div class="page">', '<div class="page upp">', 1)))
+    if weekly_released():
+        write("weekly-reading/index.html", page("/weekly-reading/", "Weekly reading",
+              "One article from the hoto.lol archive and two of the sources it cites, released every Thursday.", weekly_index()))
+    for w in weekly_released():
+        write(f"weekly-reading/{w['date']}/index.html", page(weekly_path(w), f"Weekly reading: {post(w['slug'])['title']}",
+              f"Weekly reading, selection {w['n']}: one article and two of the sources it cites.", weekly_page(w)))
     write("sources/index.html", page("/sources/", "Sources",
           "Every source the articles on hoto.lol cite, listed by subject and article so you can check the originals.",
           simple("Reference", "Sources", "The research, books and records the articles cite, in one place, so you can go to the originals.",
@@ -2473,6 +2565,8 @@ def write_sitemap():
     rows = [(path, newest if path == "/blog/" else None) for path in SITEMAP_PAGES]
     rows += [(subject_path(t), None) for t in THEMES]
     rows += [(zine_path(z), z["date"]) for z in zine_issues()]
+    if weekly_released():
+        rows += [("/weekly-reading/", weekly_released()[-1]["date"])] + [(weekly_path(w), w["date"]) for w in weekly_released()]
     rows += [(f"/blog/{p['slug']}/", p["date"]) for p in listed()]
     urls = "".join(f"<url><loc>{SITE_URL}{html.escape(path)}</loc>" + (f"<lastmod>{d}</lastmod>" if d else "") + "</url>\n"
                    for path, d in rows)
@@ -2521,6 +2615,16 @@ def write_feed():
             f"<link>{SITE_URL}{zine_path(z)}</link><guid>{SITE_URL}{zine_path(z)}</guid>"
             f"<pubDate>{rfc822(z['date'])}</pubDate><description>{html.escape(desc)}</description>"
             f"<content:encoded>{html.escape('<p>' + html.escape(desc) + '</p><ul>' + inside + '</ul>')}</content:encoded></item>\n"))
+    for w in weekly_released():
+        p = by_slug[w["slug"]]
+        desc = f'Weekly reading: {p["title"]}, with two of the sources it cites.'
+        inner = (f'<p><a href="{SITE_URL}/blog/{w["slug"]}/">{html.escape(p["title"])}</a></p><ol>'
+                 + "".join(f"<li>{x}</li>" for x in w["sources"]) + "</ol>")
+        rows.append((w["date"], 2, weekly_path(w),
+            f"<item><title>{html.escape('Weekly reading: ' + p['title'])}</title>"
+            f"<link>{SITE_URL}{weekly_path(w)}</link><guid>{SITE_URL}{weekly_path(w)}</guid>"
+            f"<pubDate>{rfc822(w['date'])}</pubDate><description>{html.escape(desc)}</description>"
+            f"<content:encoded>{html.escape(inner)}</content:encoded></item>\n"))
     items = "".join(r[3] for r in sorted(rows, key=lambda r: r[:3], reverse=True))
     (OUT / "feed.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n'
