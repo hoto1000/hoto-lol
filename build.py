@@ -1155,29 +1155,32 @@ def latest_row(p):
             f'<p class="row-sum">{esc(p["summary"])}</p></li>')
 
 
-def archive_row(p):
-    f = frame(p["slug"])
-    return (f'<li class="arow"><a href="/blog/{p["slug"]}/">{esc(p["title"])}</a>'
-            f'<span class="row-meta">{kind_badge(f["kind"])}<time datetime="{p["date"]}">{nice(p["date"])}</time></span></li>')
-
-
 def subject_path(theme):
     return f"/topics/{slugify(theme)}/"
 
 
+def archive_entry(p):
+    f = frame(p["slug"])
+    return (f'<li class="ax {THEME_CLASS[f["theme"]]}"><span class="ax-tab">{esc(f["theme"])}</span>'
+            f'<a class="ax-title" href="/blog/{p["slug"]}/">{esc(p["title"])}</a>'
+            f'<span class="ax-meta">{kind_badge(f["kind"])}<time datetime="{p["date"]}">{nice(p["date"])}</time></span></li>')
+
+
 def archive_page():
-    """Every post on one page, newest first, grouped by year, like the archive on most blogs."""
+    """The back catalog: every listed post once, newest first, grouped by year, with a jump link per year."""
     by_year = {}
     for p in sorted(listed(), key=lambda p: p["date"], reverse=True):
         by_year.setdefault(p["date"][:4], []).append(p)
-    years = "".join(f'<section class="section" aria-labelledby="y{y}"><h2 id="y{y}">{y}</h2>'
-                    f'<ul class="alist">{"".join(archive_row(p) for p in ps)}</ul></section>'
+    years = "".join(f'<section class="ax-year" aria-labelledby="y{y}"><h2 id="y{y}" class="ax-y">{y}'
+                    f' <span class="ax-count">{len(ps)} post{"s" if len(ps) != 1 else ""}</span></h2>'
+                    f'<ul class="ax-list">{"".join(archive_entry(p) for p in ps)}</ul></section>'
                     for y, ps in by_year.items())
-    chips = [(subject_path(t), t) for t in THEMES]
-    chips += [(f"#y{y}", y) for y in by_year] if len(by_year) > 1 else []
-    jump = ('<nav class="btn-grid archive-jump" aria-label="Jump to a subject">'
-            + "".join(f'<a class="btn" href="{h}">{esc(t)}</a>' for h, t in chips) + '</nav>')
-    return simple(None, "Archive", f"All {len(listed())} posts, newest first.", jump + years)
+    jump_years = ('<nav class="ax-jump" aria-label="Jump to a year"><span class="ax-jump-h">Years</span>'
+                  + "".join(f'<a href="#y{y}">{y}</a>' for y in by_year) + '</nav>') if by_year else ""
+    subjects = ('<nav class="ax-jump ax-subjects" aria-label="Browse by subject"><span class="ax-jump-h">Subjects</span>'
+                + "".join(f'<a class="{THEME_CLASS[t]}" href="{subject_path(t)}">{esc(t)}</a>' for t in THEMES) + '</nav>')
+    return simple(None, "Archive", f"All {len(listed())} posts, newest first.",
+                  f'<div class="ax">{jump_years}{subjects}{years}</div>')
 
 
 # A series: posts meant to be read in order. Each part shows "Part X of Y" and Next / Previous,
