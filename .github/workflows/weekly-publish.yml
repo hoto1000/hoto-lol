@@ -1,0 +1,39 @@
+# Rebuilds the site once a week so a queued zine issue goes live on its date.
+# Issues are queued in ZINE_ISSUES in build.py; nothing is published that is not already queued there.
+name: Weekly publish
+
+on:
+  schedule:
+    - cron: "17 11 * * 4"   # Thursdays 11:17 UTC, early morning in the U.S.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-publish
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build
+        run: python3 build.py
+      - name: Check the built site
+        run: python3 scripts/check_site.py
+      - name: Commit the rebuilt site if it changed
+        run: |
+          git add docs
+          if git diff --cached --quiet; then
+            echo "Nothing new to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Weekly publish: rebuild site for $(date -u +%F)"
+          git push
