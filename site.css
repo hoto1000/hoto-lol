@@ -1500,3 +1500,71 @@ footer .foot-mark { font-family: var(--editorial); font-weight: 700; font-size: 
   background: #111014; color: #f4ff3a; box-shadow: 6px 6px 0 #ff4fa0; transform: rotate(-0.5deg); }
 .cd-btn:hover { transform: translate(-2px, -2px) rotate(0); box-shadow: 8px 8px 0 #ff4fa0; }
 @media (prefers-reduced-motion: reduce) { .cd-kick, .cd-head, .cd-cards a, .cd-btn { transform: none !important; transition: none; } }
+
+/* Loop round 16 (Dec 2026): the homepage noticeboard. Six flyers, six different compositions, on a DIY-venue wall. */
+.nb { margin: var(--s7) 0 0; padding: var(--s6) var(--s4) var(--s7); border: 3px solid var(--text); background-color: var(--surface);
+  background-image: radial-gradient(rgb(127 127 127 / 0.28) 1px, transparent 1.3px), repeating-linear-gradient(90deg, transparent 0 46px, rgb(127 127 127 / 0.08) 46px 48px);
+  background-size: 5px 5px, auto; }
+.nb-h { display: inline-block; margin: 0 0 var(--s5); padding: 2px 10px; background: var(--text); color: var(--canvas); transform: rotate(-1.5deg);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.9rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
+.nb-wall { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s6) var(--s5); }
+@media (min-width: 34rem) { .nb-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 60rem) { .nb-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.fl { position: relative; }
+.fl > a { position: relative; display: flex; flex-direction: column; justify-content: center; gap: var(--s2); height: 100%; min-height: 11rem; padding: var(--s5) var(--s4);
+  text-decoration: none; transition: transform 160ms ease; }
+.fl > a:hover { transform: rotate(0) scale(1.02) !important; z-index: 2; }
+.fl > a:focus-visible { outline: 4px solid var(--ring); outline-offset: 5px; z-index: 3; }
+.fl > a span { display: block; }
+/* tape: sits on the top edge, above the padding, never over text or taking clicks */
+.fl::before { content: ""; position: absolute; z-index: 1; top: -10px; left: calc(50% - 40px); width: 80px; height: 22px; pointer-events: none;
+  background: rgb(240 236 220 / 0.82); box-shadow: 0 1px 2px rgb(0 0 0 / 0.25); transform: rotate(-3deg); }
+/* 1. Culture: photocopied punk poster */
+.fl-culture > a { background-color: #0d0d0d; color: #fff; transform: rotate(-2deg);
+  background-image: radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1.4px), linear-gradient(115deg, transparent 60%, rgb(255 255 255 / 0.07) 60% 70%, transparent 70%);
+  background-size: 4px 4px, auto; box-shadow: 6px 6px 0 #ff4fa0; }
+.fl-culture .fl-a { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; }
+.fl-culture .fl-big { font-family: Impact, "Arial Narrow Bold", "Helvetica Neue", var(--interface); font-weight: 900; font-size: clamp(2.6rem, 2rem + 3vw, 3.6rem);
+  line-height: 0.85; text-transform: uppercase; letter-spacing: -0.01em; }
+.fl-culture .fl-strip { align-self: flex-start; padding: 3px 8px; background: #ff4fa0; color: #0d0d0d; font-family: var(--interface); font-weight: 900; transform: rotate(1.5deg); }
+/* 2. Rabbit holes: handwritten note on lined paper */
+.fl-rabbit > a { background-color: #fffdf3; color: #1a1a5c; transform: rotate(1.6deg); border-left: 3px solid #e2585e; padding-left: var(--s5);
+  background-image: repeating-linear-gradient(#fffdf3 0 27px, #9ec3ea 27px 28px); box-shadow: 2px 4px 10px rgb(0 0 0 / 0.3); }
+.fl-rabbit .fl-big, .fl-rabbit .fl-note { font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", "Marker Felt", cursive; }
+.fl-rabbit .fl-big { font-size: 1.9rem; line-height: 1.05; font-weight: 700; }
+.fl-rabbit .fl-note { font-size: 1.05rem; line-height: 1.6; color: #2a2a6e; }
+/* 3. Zine: torn sheet of copy paper */
+.fl-zine > a { background-color: #f4f4f1; color: #111; transform: rotate(-1deg); padding-bottom: var(--s6);
+  clip-path: polygon(0 2%, 8% 0, 22% 3%, 37% 0, 55% 2%, 70% 0, 86% 3%, 100% 1%, 100% 94%, 92% 100%, 80% 95%, 66% 99%, 51% 94%, 38% 100%, 24% 95%, 11% 99%, 0 95%);
+  background-image: radial-gradient(rgb(0 0 0 / 0.12) 1px, transparent 1.3px); background-size: 3px 3px; }
+.fl-zine .fl-a { align-self: flex-start; padding: 2px 8px; background: #f4ff3a; color: #111; font-family: var(--interface); font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; }
+.fl-zine .fl-big { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 2.6rem; line-height: 1; }
+.fl-zine .fl-note { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.9rem; }
+.fl-zine::before { left: auto; right: 12%; transform: rotate(6deg); }
+/* 4. Podcast: typewriter clippings glued down */
+.fl-pod > a { background: #1d1d1d; color: #111; transform: rotate(2.2deg); align-items: flex-start; box-shadow: 4px 4px 0 rgb(0 0 0 / 0.35); }
+.fl-pod > a span { padding: 2px 8px; background: #efe6cf; font-family: "Courier New", Courier, ui-monospace, monospace; }
+.fl-pod .fl-a { font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; transform: rotate(-2deg); }
+.fl-pod .fl-big { font-size: 1.9rem; font-weight: 700; transform: rotate(1deg); }
+.fl-pod .fl-note { font-size: 0.95rem; transform: rotate(-0.8deg); }
+/* 5. Civic guide: rubber stamp on manila */
+.fl-civic > a { background-color: #e6cf9a; color: #8c1230; transform: rotate(-1.4deg); align-items: center; text-align: center;
+  background-image: radial-gradient(rgb(90 60 10 / 0.16) 1px, transparent 1.4px); background-size: 6px 6px; }
+.fl-civic .fl-big { padding: 6px 14px; border: 5px double #8c1230; border-radius: 6px; transform: rotate(-7deg);
+  font-family: var(--interface); font-weight: 900; font-size: 2rem; text-transform: uppercase; letter-spacing: 0.08em; line-height: 1; }
+.fl-civic .fl-note { margin-top: var(--s3); max-width: 16rem; color: #3b2a0a; font-family: Georgia, serif; font-size: 1rem; line-height: 1.35; }
+.fl-civic::before { display: none; }
+.fl-civic > a::after { content: ""; position: absolute; top: 10px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+  background: #d12f2f; box-shadow: inset -2px -2px 0 rgb(0 0 0 / 0.3); pointer-events: none; }
+/* 6. Reading circle: tear-off tabs flyer */
+.fl-circle > a { background: #fff; color: #111; transform: rotate(0.8deg); border: 2px solid #111; padding-bottom: 0; }
+.fl-circle .fl-a { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.8rem; color: #4d4d4d; }
+.fl-circle .fl-big { font-family: var(--interface); font-weight: 900; font-size: 1.7rem; line-height: 1; text-transform: uppercase;
+  background: linear-gradient(transparent 55%, #7dff6a 55% 90%, transparent 90%); }
+.fl-circle .fl-note { font-size: 1rem; }
+.fl-circle .fl-tabs { display: flex; margin: var(--s3) calc(-1 * var(--s4)) 0; border-top: 2px dashed #111; }
+.fl-circle .fl-tabs i { flex: 1; padding: 8px 0; border-left: 2px dashed #111; writing-mode: vertical-rl; text-align: center; font-style: normal;
+  font-family: ui-monospace, monospace; font-size: 0.65rem; color: #333; height: 6.5rem; overflow: hidden; }
+.fl-circle .fl-tabs i:first-child { border-left: 0; }
+.fl-circle .fl-tabs i:nth-child(2) { transform: translateY(4px) rotate(2deg); }
+@media (prefers-reduced-motion: reduce) { .fl > a, .fl > a span, .fl::before, .nb-h { transform: none !important; transition: none; } }
