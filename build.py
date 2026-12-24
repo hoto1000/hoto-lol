@@ -1672,6 +1672,26 @@ def noticeboard():
             f'<ul class="nb-wall">{items}</ul></nav>')
 
 
+# Reading list as an underground library (build loop round 18). Wraps each existing book entry
+# (h3 + two paragraphs) in a library card with a CSS-made cover; the words themselves are untouched.
+def library(html_):
+    n = [0]
+
+    def card(m):
+        title, body = m.group(2), m.group(3)
+        who = re.search(r"<strong>([^<]*?)(?:,| \d)", body)
+        k = n[0]
+        n[0] += 1
+        cover = (f'<div class="bk-cover" aria-hidden="true"><span class="bk-t">{title}</span>'
+                 f'<span class="bk-a">{who.group(1).strip() if who else ""}</span></div>')
+        return f'<article class="book bk-{k % 7}">{cover}<div class="bk-card">{m.group(1)}{body}</div></article>'
+
+    out = re.sub(r'(<h3 id="[^"]+">(.*?)</h3>)\n((?:<p>.*?</p>\n?){2})', card, html_)
+    out = out.replace('<div class="page">', '<div class="page lib">', 1)
+    return out.replace('<header class="page-head">',
+                       '<header class="page-head"><p class="lib-stamp" aria-hidden="true">hoto.lol free library</p>', 1)
+
+
 # Rabbit holes: four hand-picked reading paths across subjects (build loop round 13).
 # Each needs 3 to 5 different listed posts; build.py stops otherwise.
 RABBIT_HOLES = [
@@ -2034,7 +2054,7 @@ def build():
     write("culture/index.html", page("/culture/", "Culture",
           "The hoto.lol culture desk: stories on identity, everyday social rules, and institutions and the people who pushed back.",
           culture_page()))
-    write("reading-list/index.html", page("/reading-list/", "Reading list", "Seven books I'm reading to understand capitalism and what people have done about it, with what each one argues and one strong view from the other side.", simple(
+    write("reading-list/index.html", page("/reading-list/", "Reading list", "Seven books I'm reading to understand capitalism and what people have done about it, with what each one argues and one strong view from the other side.", library(simple(
         "Get organized", "Reading list",
         "These are the books I'm reading to understand how our economy got this way, and what people have done to change it. I'm still learning, so read them with me and argue with them too.",
         """<p>I grouped them so you can pick a place to start. Six of them are also the six weeks of the <a href="/reading-circle/">reading circle</a>, and there's a <a href="/handouts/reading-circle-packet.pdf">printable packet</a> with a page for each week. Most of them are at the public library.</p>
@@ -2068,7 +2088,7 @@ def build():
 <h2 id="sources">Sources</h2>
 <ul class="sources"><li>Encyclopaedia Britannica, <a href="https://www.britannica.com/topic/The-Communist-Manifesto">The Communist Manifesto</a>.</li><li>Grove Atlantic, <a href="https://groveatlantic.com/book/toward-the-african-revolution/">Toward the African Revolution</a> (publisher's description).</li><li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Toward_the_African_Revolution">Toward the African Revolution</a> (French edition of 1964, and the 1956 speech).</li><li>Penguin Random House, <a href="https://www.penguinrandomhouse.com/books/552622/the-quiet-before-by-gal-beckerman/9781524759186">The Quiet Before</a> (publisher's description).</li><li>Verso, How Europe Underdeveloped Africa (publisher's description, via <a href="https://www.harvard.com/book/9781788731188">Harvard Book Store</a>).</li><li>UNC Press, <a href="https://uncpress.org/book/9781469653440/the-young-lords">The Young Lords: A Radical History</a> (publisher's description).</li><li>Basic Books, Intellectuals and Society, revised and expanded edition (publisher's description, via <a href="https://www.harvard.com/book/9780465025220">Harvard Book Store</a>).</li><li>Encyclopaedia Britannica, <a href="https://www.britannica.com/topic/Slaughterhouse-Five">Slaughterhouse-Five</a>.</li><li>Open Culture, <a href="https://openculture.com/2017/05/kurt-vonnegut-ponders-why-poor-americans-are-taught-to-hate-themselves.html">the Slaughterhouse-Five passage on poor Americans</a>.</li></ul>
 <p class="actions"><a class="cta" href="/reading-circle/">Start a reading circle</a></p>
-<p><a class="more" href="/blog/">← Back to the blog</a></p>""")))
+<p><a class="more" href="/blog/">← Back to the blog</a></p>"""))))
 
     # Map your social location: a reflection page built on Hays' ADDRESSING framework, Crenshaw's
     # intersectionality and Bronfenbrenner's circles. Nothing is typed in or saved; no script, no form.
