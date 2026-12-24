@@ -253,8 +253,12 @@ def main():
         if rel not in pages:
             err("sitemap.xml", f"lists a page that does not exist: {loc}")
     feed_links = [e.text for e in ET.parse(DOCS / "feed.xml").iter("link")]
-    if len(feed_links) != len(build.listed()) + 1:
-        err("feed.xml", f"{len(feed_links) - 1} items, expected {len(build.listed())}")
+    want = len(build.listed()) + len(build.zine_issues())  # posts plus released zine issues
+    if len(feed_links) != want + 1:
+        err("feed.xml", f"{len(feed_links) - 1} items, expected {want}")
+    for z in build.ZINE_ISSUES:  # a queued issue must not be reachable before its date
+        if z["date"] > build.TODAY and (DOCS / "zine" / f"issue-{z['no']}").exists():
+            err("zine", f"issue {z['no']} is published before its date {z['date']}")
 
     for w in warns:
         print("WARN", w)
