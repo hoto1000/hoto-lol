@@ -16,7 +16,7 @@ import shutil
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / "docs"  # GitHub Pages serves main:/docs
 
-SITE = "otohay blog"
+SITE = "hoto.lol"
 # Versioned stylesheet link. Cloudflare tells browsers to keep site.css for 4 hours,
 # while pages are kept for 10 minutes. Putting a hash of the CSS in the link means a
 # new page always loads the matching styles, and an unchanged stylesheet stays cached.
@@ -807,7 +807,7 @@ IDEALS = [
 ]
 
 IDEALS_CREDIT = ('These ideals borrow from <a href="https://hoto.org/" rel="noopener">Heart of the Ozarks</a>, a community nonprofit '
-                 "in Springfield, Missouri, that pairs emergency help with tools for the long run. otohay blog is not affiliated with them.")
+                 "in Springfield, Missouri, that pairs emergency help with tools for the long run. hoto.lol is not affiliated with them.")
 
 # My background: taken only from Nick's own resume (shared 2026-11-09). Plain and humble, no hour counts or titles stacked up.
 BACKGROUND = """<h2 id="background">My background</h2>
@@ -837,13 +837,13 @@ MENU = [("/start-here/", "Start here, 7 steps"), ("/where-do-you-stand/", "Where
         ("/reading-circle/", "Start a reading circle"), ("/reading-list/", "Reading list"), ("/podcasts/", "Podcast"), ("/civic/", "Civic guide"),
         ("/how-i-argue/", "About")]
 
-UNOFFICIAL = ("<strong>Independent and unofficial.</strong> otohay blog is a personal project. It is not affiliated with, "
+UNOFFICIAL = ("<strong>Independent and unofficial.</strong> hoto.lol is a personal project. It is not affiliated with, "
               "endorsed by, or paid for by any politician, campaign, party, or political committee. "
               "Essays are opinion. Sourced claims are linked where they appear.")
 
 # The site's stand, said plainly on every page (Nick, 2026-11-11: a dissident blog, no single politician).
 BANNER = "Against the rich running everything. For people sharing what they have."
-STAND_FOOT = "otohay blog is a dissident blog by Nick. Unpaid commentary. No donations, no sponsors, and no politician to follow. I speak only for myself, not for any group I belong to or link to."
+STAND_FOOT = "hoto.lol is a dissident blog by Nick. Unpaid commentary. No donations, no sponsors, and no politician to follow. I speak only for myself, not for any group I belong to or link to."
 # Nick's stance (2026-11-11 wording), shown inside the author card at the end of each post.
 STAND_LINES = ("<p class=\"author-stand\">I side with workers, renters and neighbors over the people who profit from them, and I write from there. "
                "I don't follow any one politician. I'm against antisemitism, and against AIPAC's money in our elections. "
@@ -994,7 +994,7 @@ def site_header(path):
     links = "".join(f'<a href="{href}"{cur(href)}>{label}</a>' for href, label in NAV)
     menu_links = "".join(f'<a href="{href}"{cur(href)}>{label}</a>' for href, label in MENU)
     return (f'<header class="top">\n'
-            f'<a class="wordmark" href="/">{LOGO}<span class="wm-text"><span class="wm-name">otohay <span>blog</span></span><small class="stamp">a dissident blog</small></span></a>\n'
+            f'<a class="wordmark" href="/">{LOGO}<span class="wm-text"><span class="wm-name">hoto<span>.lol</span></span><small class="stamp">a dissident blog</small></span></a>\n'
             f'<nav class="main nav-wide" aria-label="Main">{links}</nav>\n'
             f'<details class="menu"><summary>Menu</summary><nav class="nav-menu" aria-label="Main">{menu_links}</nav></details>\n'
             f'</header>')
@@ -1012,7 +1012,7 @@ def canonical(path):
 
 
 SHARE_IMAGE = "/share.png"  # made by scripts/make_share_image.py, 1200 x 630
-SHARE_ALT = "otohay blog, hoto.lol, next to Nick's hand-drawn ink logo, in black and white"
+SHARE_ALT = "hoto.lol, next to Nick's hand-drawn ink logo, in black and white"
 
 
 def share_tags(path, title, description, published=None):
@@ -1041,7 +1041,7 @@ def page(path, title, description, body, script="", published=None):
     hidden = path in NOINDEX_PATHS
     robots = "noindex, nofollow" if hidden else "index, follow"
     canon = "" if hidden else f'<link rel="canonical" href="{canonical(path)}">\n' + share_tags(path, title, description, published)
-    full_title = "otohay blog" if title is None else f"{title} · {SITE}"
+    full_title = SITE if title is None else f"{title} · {SITE}"
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -1357,7 +1357,7 @@ def front_page():
     return f"""<div class="frame home">
 <div class="home-hero">
 <p class="home-by">By Nick, a therapy student in San Diego.</p>
-<h1 class="sr-only">otohay blog</h1>
+<h1 class="sr-only">hoto.lol</h1>
 <div class="ft-grid">{feature(feats[0], lead=True)}<div class="ft-side">{"".join(feature(p) for p in feats[1:])}</div></div>
 </div>
 <nav class="tiles" aria-label="Subjects"><ul>{tiles}</ul></nav>
@@ -1606,14 +1606,14 @@ def build():
         write(f"blog/{p['slug']}/index.html", page(f"/blog/{p['slug']}/", p["title"], p["summary"], essay_page(p), published=p["date"]))
     assert all(any(p["slug"] == x for p in POSTS) for x in SERIES["parts"]), "series lists an unknown post"
     write(SERIES_PATH.lstrip("/") + "index.html", page(SERIES_PATH, SERIES["title"], SERIES["lede"], series_page()))
-    write("blog/archive/index.html", page("/blog/archive/", "Archive", f"Every post on otohay blog, newest first, grouped by year.", archive_page()))
+    write("blog/archive/index.html", page("/blog/archive/", "Archive", f"Every post on hoto.lol, newest first, grouped by year.", archive_page()))
     for t in THEMES:
         write(subject_path(t).lstrip("/") + "index.html",
-              page(subject_path(t), t, f"Every otohay blog post about {t.lower()}, newest first.", subject_page(t)))
+              page(subject_path(t), t, f"Every hoto.lol post about {t.lower()}, newest first.", subject_page(t)))
 
     cards = "".join(episode_card(e) for e in EPISODES)
     write("podcasts/index.html", page("/podcasts/", "Podcast", "Podcast episodes: thinking out loud about hard questions.", simple(
-        "otohay blog podcast", "Podcast",
+        "hoto.lol podcast", "Podcast",
         "Audio on the same questions I write about. It's my opinion, and it isn't therapy.",
         cards)))
 
