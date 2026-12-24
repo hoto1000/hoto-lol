@@ -1,4 +1,4 @@
-/* otohay blog. Bold color redesign (Dec 2026): highlighter yellow, a deep purple for links, and one color per subject.
+/* hoto.lol. Bold color redesign (Dec 2026): highlighter yellow, a deep purple for links, and one color per subject.
    Earlier note: black and white, like the ink drawing in the logo.
    Dark (black) is the primary look; light is a pale "daylight" version of the same identity, from prefers-color-scheme: light.
    Body text is off-white (dark) or ink (light).
@@ -690,6 +690,7 @@ main > * { animation: rise 450ms ease-out both; }
 .wordmark .stamp { margin-left: 0; }
 .wordmark .wm-text, .wordmark .wm-name { margin-left: 0; }
 .wm-name { white-space: nowrap; }
+.wm-name > span { margin-left: 0; }
 .stand-banner { display: block; margin: 0; padding: var(--s2) var(--gutter); background: var(--text); color: var(--canvas); text-align: center;
   font-family: var(--interface); font-size: 0.8125rem; font-weight: 800; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; max-width: none; }
 ol.path { list-style: none; counter-reset: step; padding: 0; margin: var(--s4) 0; }
