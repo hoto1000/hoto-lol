@@ -1612,3 +1612,61 @@ footer .foot-mark { font-family: var(--editorial); font-weight: 700; font-size: 
 .radio :focus-visible { outline: 3px solid var(--rd-pink) !important; }
 @media (max-width: 30rem) { .tape-reels { display: none; } .radio .ep-q { padding-right: 0; } }
 @media (prefers-reduced-motion: reduce) { .radio .episode { transform: none !important; } }
+
+/* Loop round 18 (Dec 2026): the reading list as an underground library. Aged paper, rubber stamps, CSS-made covers. */
+.lib { --lb-paper: #f1e7cf; --lb-ink: #23170c; --lb-red: #a3242c; max-width: 60rem; }
+.lib .page-head { position: relative; padding: var(--s6) var(--s5) var(--s5); background-color: var(--lb-paper); color: var(--lb-ink); border: 2px solid var(--lb-ink);
+  background-image: radial-gradient(circle at 20% 30%, rgb(140 90 30 / 0.14), transparent 40%), radial-gradient(circle at 85% 80%, rgb(140 90 30 / 0.16), transparent 35%),
+    radial-gradient(rgb(60 40 10 / 0.12) 1px, transparent 1.3px);
+  background-size: auto, auto, 5px 5px; box-shadow: 6px 6px 0 var(--lb-ink); }
+.lib .page-head .kicker { color: var(--lb-red); }
+.lib .page-head h1 { display: inline-block; margin: var(--s2) 0 var(--s3); padding: 4px 16px; color: var(--lb-red); border: 6px double var(--lb-red); border-radius: 6px;
+  transform: rotate(-2deg); font-family: var(--interface); font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; line-height: 1;
+  font-size: clamp(2.2rem, 1rem + 6vw, 5rem); mix-blend-mode: multiply; }
+.lib .page-head .lede { color: var(--lb-ink); font-family: Georgia, "Times New Roman", serif; }
+.lib-stamp { position: absolute; top: var(--s3); right: var(--s3); margin: 0; padding: 4px 10px; border: 2px solid #1f3b73; color: #1f3b73; border-radius: 50%/40%;
+  transform: rotate(8deg); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.lib .page-body > h2 { display: inline-block; margin: var(--s7) 0 var(--s4); padding: 4px 12px; background: var(--lb-ink); color: var(--lb-paper);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1.05rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; box-shadow: 4px 4px 0 var(--lb-red); }
+.book { display: grid; gap: var(--s4); margin: 0 0 var(--s6); }
+@media (min-width: 40rem) { .book { grid-template-columns: 9.5rem minmax(0, 1fr); align-items: start; gap: var(--s5); } }
+.bk-cover { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s3); width: 9.5rem; max-width: 100%; aspect-ratio: 2 / 3; padding: var(--s3) var(--s3) var(--s3) 1.1rem;
+  border-radius: 2px 6px 6px 2px; box-shadow: inset 6px 0 0 rgb(0 0 0 / 0.25), inset 8px 0 0 rgb(255 255 255 / 0.15), 4px 5px 0 rgb(0 0 0 / 0.35); overflow: hidden; }
+.bk-t { font-weight: 800; line-height: 1.05; font-size: 0.95rem; overflow-wrap: anywhere; }
+.bk-a { font-size: 0.72rem; line-height: 1.25; letter-spacing: 0.04em; }
+.bk-0 .bk-cover { background: #b3202a; color: #fff; font-family: var(--interface); text-transform: uppercase; }
+.bk-0 .bk-t { font-size: 1.15rem; font-weight: 900; }
+.bk-1 .bk-cover { background: #1c1c1c; color: #f1c232; font-family: Georgia, serif; background-image: linear-gradient(transparent 70%, #2e7d32 70% 74%, transparent 74%); }
+.bk-1 .bk-t { font-style: italic; }
+.bk-2 .bk-cover { background: #e9e4d8; color: #222; font-family: Georgia, serif; border: 1px solid #222;
+  background-image: repeating-linear-gradient(90deg, transparent 0 10px, rgb(0 0 0 / 0.05) 10px 11px); }
+.bk-2 .bk-t { font-weight: 400; font-size: 0.9rem; }
+.bk-3 .bk-cover { background: #d9822b; color: #1a1a1a; font-family: var(--interface); background-image: linear-gradient(#1a1a1a 0 18%, transparent 18% 82%, #1a1a1a 82%); justify-content: center; }
+.bk-3 .bk-t { padding: 6px 0; border-top: 2px solid #1a1a1a; border-bottom: 2px solid #1a1a1a; }
+.bk-3 .bk-a { color: #1a1a1a; }
+.bk-4 .bk-cover { background: #6a1b4d; color: #fff; font-family: Impact, "Arial Narrow Bold", var(--interface); text-transform: uppercase;
+  background-image: radial-gradient(circle at 75% 25%, #f4c430 0 22%, transparent 22.5%); }
+.bk-4 .bk-t { font-weight: 400; font-size: 1.05rem; letter-spacing: 0.02em; }
+.bk-5 .bk-cover { background: #24408e; color: #fff; font-family: Georgia, serif; text-align: center; align-items: center; justify-content: center;
+  background-image: linear-gradient(90deg, transparent 12%, rgb(255 255 255 / 0.5) 12% 13%, transparent 13% 87%, rgb(255 255 255 / 0.5) 87% 88%, transparent 88%); }
+.bk-6 .bk-cover { background: #f4f1e8; color: #0d0d0d; font-family: "Courier New", Courier, monospace; border: 1px solid #0d0d0d;
+  background-image: radial-gradient(circle at 50% 60%, transparent 0 28%, rgb(0 0 0 / 0.85) 28.5% 30%, transparent 30.5%); }
+.bk-card { position: relative; padding: var(--s4) var(--s4) var(--s3); background: var(--lb-paper); color: var(--lb-ink); border: 1px solid #b9a77f;
+  background-image: repeating-linear-gradient(transparent 0 calc(1.6em - 1px), rgb(70 120 190 / 0.18) calc(1.6em - 1px) 1.6em); }
+.bk-card::before { content: ""; position: absolute; top: 0; bottom: 0; left: 1.6rem; width: 1px; background: rgb(200 40 50 / 0.35); pointer-events: none; }
+.bk-card > * { position: relative; padding-left: 1.4rem; }
+.page .bk-card h3 { margin: 0 0 var(--s2); color: var(--lb-ink); font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 1.45rem; line-height: 1.2; }
+.bk-card p { color: var(--lb-ink); font-family: Georgia, "Times New Roman", serif; line-height: 1.6; }
+.bk-card p strong { color: var(--lb-ink); }
+.bk-card p + p { margin-top: var(--s3); padding-top: var(--s3); border-top: 1px dashed #b9a77f; }
+.bk-card p + p strong:first-child { font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", "Marker Felt", cursive; font-weight: 700; color: #1f3b73;
+  font-size: 1.05rem; text-decoration: underline wavy rgb(31 59 115 / 0.5); text-underline-offset: 4px; }
+.bk-card a { color: #1f3b73; text-decoration-thickness: 2px; }
+.bk-card a:focus-visible { outline: 3px solid #1f3b73; outline-offset: 2px; }
+.book:nth-of-type(odd) .bk-cover { transform: rotate(-2deg); }
+.book:nth-of-type(even) .bk-cover { transform: rotate(1.5deg); }
+@media (max-width: 39.99rem) { .bk-cover { width: 100%; aspect-ratio: auto; min-height: 6rem; } .bk-t { overflow-wrap: normal; }
+  .lib-stamp { position: static; display: inline-block; margin-bottom: var(--s3); } }
+.lib .page-body { max-width: 52rem; }
+.lib .page-body > h2 { outline: 2px solid var(--text); outline-offset: 0; }
+@media (prefers-reduced-motion: reduce) { .bk-cover, .lib .page-head h1, .lib-stamp { transform: none !important; } }
