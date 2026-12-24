@@ -25,6 +25,7 @@ spec.loader.exec_module(build)  # build() only runs under __main__, so this just
 CRISIS = 'In crisis? Call or text <a href="tel:988">988</a> (U.S.) or call <a href="tel:911">911</a> for an emergency.'
 STANDALONE = "civic/index.html"  # copied from civic/quiz.html: own CSP, own styles, no site.css
 STANDALONES = {STANDALONE, "vote/index.html", "footnote/index.html"}  # vote/ is the voting demo and footnote/ the daily game: same pattern, static h1
+HIDDEN = {"404.html", "press-kit/index.html"}  # built by build.py but kept out of search and the sitemap
 SCRIPTS_ALLOWED = {STANDALONE: 1, "vote/index.html": 1, "footnote/index.html": 1}  # script tags that already exist; anything else fails
 VOID = {"meta", "link", "br", "img", "hr", "input", "source", "area", "base", "col", "embed", "wbr", "track", "param"}
 
@@ -103,7 +104,7 @@ def main():
             err(rel, "crisis strip text missing or not byte-exact")
         # meta
         # Standalone pages (civic guide, voting demo) and the 404 stay out of search; the rest may be listed.
-        want_robots = "noindex, nofollow" if rel in STANDALONES or rel == "404.html" else "index, follow"
+        want_robots = "noindex, nofollow" if rel in STANDALONES or rel in HIDDEN else "index, follow"
         if want_robots not in p.meta("robots"):
             err(rel, f'robots meta "{want_robots}" missing')
         if not p.meta("referrer"):
@@ -163,8 +164,9 @@ def main():
                     err(rel, f"{key} meta missing")
             if canon != [og.get("og:url")] or not og.get("og:url", "").startswith(build.SITE_URL + "/"):
                 err(rel, f"canonical {canon} and og:url {og.get('og:url')!r} should be the same full hoto.lol address")
-            if og.get("og:image") != build.SITE_URL + build.SHARE_IMAGE or not (DOCS / build.SHARE_IMAGE.lstrip("/")).is_file():
-                err(rel, f"og:image should be {build.SITE_URL + build.SHARE_IMAGE} and exist in docs/")
+            want_img = build.SITE_URL + build.article_image("/" + rel[:-len("index.html")])[0]
+            if og.get("og:image") != want_img or not (DOCS / want_img[len(build.SITE_URL) + 1:]).is_file():
+                err(rel, f"og:image should be {want_img} and exist in docs/")
             if p.meta("twitter:card") != ["summary_large_image"]:
                 err(rel, "twitter:card meta missing")
             if rel in {f"blog/{x['slug']}/index.html" for x in build.POSTS} and og.get("og:type") != "article":
@@ -256,6 +258,22 @@ def main():
     want = len(build.listed()) + len(build.zine_issues())  # posts plus released zine issues
     if len(feed_links) != want + 1:
         err("feed.xml", f"{len(feed_links) - 1} items, expected {want}")
+    # distribution kit: two images per listed post, exact sizes, none for unlisted posts; press kit stays unlisted
+    import struct
+    want_imgs = {f"{x['slug']}{sfx}.png": dim for x in build.listed() for sfx, dim in (("", (1200, 630)), ("-tall", (1080, 1350)))}
+    have = {f.name for f in (DOCS / "share").glob("*.png")}
+    if have != set(want_imgs):
+        err("share/", f"images do not match the listed posts: {sorted(have ^ set(want_imgs))[:4]}")
+    for name, dim in want_imgs.items():
+        f = DOCS / "share" / name
+        if f.is_file() and struct.unpack(">II", f.read_bytes()[16:24]) != dim:
+            err("share/" + name, f"should be {dim[0]} x {dim[1]}")
+    if any("press-kit" in loc for loc in locs):
+        err("sitemap.xml", "lists the press kit")
+    kit = (DOCS / "press-kit" / "index.html").read_text(encoding="utf-8")
+    for x in build.listed():
+        if f"{build.SITE_URL}/blog/{x['slug']}/" not in kit:
+            err("press-kit/index.html", f"missing {x['slug']}")
     for z in build.ZINE_ISSUES:  # a queued issue must not be reachable before its date
         if z["date"] > build.TODAY and (DOCS / "zine" / f"issue-{z['no']}").exists():
             err("zine", f"issue {z['no']} is published before its date {z['date']}")

@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 W, H, S = 1200, 630, 2          # draw at 2x, then shrink, for smooth edges
-PAPER, INK, MUTED, LINE = (255, 255, 255), (17, 17, 17), (85, 85, 85), (212, 212, 212)
+PAPER, INK, MUTED, LINE = (244, 236, 220), (110, 18, 38), (92, 70, 64), (214, 198, 168)
 SERIF = "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf"
 SERIF_BOLD = "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf"
 LOGO = ROOT / "scripts" / "assets" / "hoto-logo-512.png"
