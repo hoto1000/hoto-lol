@@ -1069,3 +1069,32 @@ header.top { border-bottom: 4px solid var(--pop); }
 @media (prefers-reduced-motion: reduce) {
   .home .card, .home .tile, .home .shelf-head h2 { transform: none !important; }
 }
+
+/* Loop round 5 (Dec 2026): the zine reading page. Expressive head, calm body.
+   The essay text sits on a paper panel with an ink border and a subject-color offset; a faint dot screen
+   fills the margins around it. Text column stays about 65 characters wide (the panel padding is added on top). */
+.essay { --tc: var(--pop); --pad: clamp(1rem, 3.2vw, 2.25rem); --col: calc(var(--read) + 2 * var(--pad));
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+.essay.t-mh { --tc: var(--t-mh); } .essay.t-mind { --tc: var(--t-mind); }
+.essay.t-school { --tc: var(--t-school); } .essay.t-pol { --tc: var(--t-pol); }
+.essay-head { border-bottom: 10px solid var(--tc); padding-bottom: var(--s5); margin-bottom: var(--s6); }
+.essay-head h1 { font-family: var(--editorial); font-weight: 700; font-size: clamp(2.2rem, 1.4rem + 3.6vw, 3.8rem);
+  line-height: 1.04; letter-spacing: -0.012em; }
+.essay-kind > a { padding: 2px 10px; background: var(--tc); color: #fff; text-decoration: none; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.08em; transform: rotate(-2deg); box-shadow: 3px 3px 0 var(--text); }
+.essay-kind > a:hover { color: #fff; text-decoration: underline; }
+.essay.t-mh .essay-kind > a, .essay.t-mind .essay-kind > a, .essay.t-school .essay-kind > a, .essay.t-pol .essay-kind > a { color: #fff; }
+.essay-meta { font-family: var(--mono); letter-spacing: 0.02em; }
+.byline { border-block: 2px dashed var(--border); }
+
+.essay-body { padding: var(--s3) 0; background-image: radial-gradient(rgb(127 127 127 / 0.16) 1px, transparent 1.2px); background-size: 7px 7px; }
+.essay .prose { border-top: 0; padding: var(--pad); background: var(--canvas); border: 2px solid var(--text);
+  box-shadow: 8px 8px 0 var(--tc); }
+.prose h2 { font-weight: 700; }
+.prose h2::after { content: ""; display: block; width: 3.5rem; height: 6px; margin-top: 0.35em; background: var(--tc); }
+.prose blockquote { border-left: 8px solid var(--pop); padding-left: var(--s4); font-family: var(--editorial); }
+.prose a { text-decoration-color: var(--pop); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose a:hover { text-decoration-thickness: 4px; }
+@media (min-width: 64rem) {
+  .essay .toc-wide { position: sticky; top: var(--s5); }
+}
