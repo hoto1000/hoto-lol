@@ -1046,7 +1046,7 @@ def _foot_group(label, links):
 def foot_nav():
     """Back-cover footer link groups (round 10 of the build loop)."""
     return ('<div class="foot-groups">'
-            + _foot_group("Explore", [("/start-here/", "Start here", ""), ("/blog/archive/", "Archive", "")]
+            + _foot_group("Browse", [("/start-here/", "Start here", ""), ("/blog/archive/", "Archive", "")]
                           + [(subject_path(t), esc(t), "") for t in THEMES])
             + _foot_group("About", [("/how-i-argue/", "About this blog", ""), ("/podcasts/", "Podcast", ""),
                                     ("/civic/", "Civic guide", ""), ("/privacy/", "Privacy", "")])
@@ -1085,7 +1085,6 @@ def page(path, title, description, body, script="", published=None):
 {body}
 </main>
 <footer>
-<p class="foot-big" aria-hidden="true">hoto<span>.lol</span></p>
 {foot_nav()}
 <div class="foot-top">
 <p class="foot-mark">Thanks for reading.</p>
@@ -1379,42 +1378,51 @@ def video_cover(p):
 
 
 def front_page():
+    """House style (loop round 23): an editorial feed. Lead and four features, six recent pieces,
+    the newest zine issue, four subject shelves of three, videos, then a plain Explore directory.
+    No post appears twice."""
     posts = sorted(listed(), key=lambda p: p["date"], reverse=True)
     feats = featured_posts(posts)
     videos = sorted([p for p in POSTS if frame(p["slug"])["kind"] == "Video script" and p["slug"] not in AI_DRAFTED],
                     key=lambda p: p["date"], reverse=True)
     rest = [p for p in posts if p not in feats]
-    tiles = "".join(f'<li><a class="tile {THEME_CLASS[t]}" href="{subject_path(t)}"><span class="tile-name">{esc(t)}</span>'
-                    f'<span class="tile-count">{sum(frame(p["slug"])["theme"] == t for p in posts)} posts</span></a></li>'
-                    for t in FRONT_ORDER)
+    recent = rest[:6]
+    rest = rest[6:]
     shelves = ""
     for t in FRONT_ORDER:
-        items = [p for p in rest if frame(p["slug"])["theme"] == t][:6]
-        if not items:
-            continue
+        items = [p for p in rest if frame(p["slug"])["theme"] == t][:3]
         sid = slugify(t)
-        extra = " shelf-apart" if t == "Politics and civic life" else ""
-        shelves += (f'<section class="shelf {THEME_CLASS[t]}{extra}" aria-labelledby="shelf-{sid}">'
+        n = sum(frame(p["slug"])["theme"] == t for p in posts)
+        inner = (f'<div class="cards">{"".join(card(p) for p in items)}</div>' if items else "")
+        shelves += (f'<section class="shelf {THEME_CLASS[t]}" aria-labelledby="shelf-{sid}">'
                     f'<div class="shelf-head"><h2 id="shelf-{sid}">{esc(t)}</h2>'
-                    f'<a class="shelf-all" href="{subject_path(t)}">See all</a></div>'
-                    f'<div class="cards">{"".join(card(p) for p in items)}</div></section>\n')
+                    f'<a class="shelf-all" href="{subject_path(t)}">All {n}<span class="sr-only"> in {esc(t)}</span></a></div>'
+                    f'{inner}</section>\n')
     vids = "".join(video_cover(p) for p in videos[:VIDEOS_ON_HOME])
+    z = ZINE_ISSUES[-1]
     return f"""<div class="frame home">
 <div class="home-hero">
-<p class="home-by">By a therapy student in San Diego.</p>
 <h1 class="sr-only">hoto.lol</h1>
 <div class="ft-grid">{feature(feats[0], lead=True)}<div class="ft-side">{"".join(feature(p) for p in feats[1:])}</div></div>
 </div>
-<nav class="tiles" aria-label="Subjects"><ul>{tiles}</ul></nav>
-{noticeboard()}
-{"".join(x for x in shelves.split("\n") if 'class="shelf t-pol' not in x)}
+<section class="recent" aria-labelledby="recent-h">
+<div class="shelf-head"><h2 id="recent-h">Recent writing</h2><a class="shelf-all" href="/blog/archive/">All {len(posts)} posts</a></div>
+<div class="cards">{"".join(card(p) for p in recent)}</div>
+</section>
+<section class="home-zine" aria-labelledby="hz-h">
+<div class="hz-cover">{zine_cover(z, link=False)}</div>
+<div class="hz-text"><p class="hz-no">Zine, issue {z["no"]}</p>
+<h2 id="hz-h"><a href="{zine_path(z)}">{esc(z["title"])}</a></h2>
+<p class="hz-line">{esc(z["line"])}</p>
+<p class="hz-links"><a href="{zine_path(z)}">Read or print this issue</a><a href="/zine/">All issues</a></p></div>
+</section>
+{shelves}
 <section class="videos" aria-labelledby="videos-h">
-<div class="shelf-head"><h2 id="videos-h">Watch the videos</h2><a class="shelf-all" href="{TIKTOK_URL}" rel="noopener">Follow on TikTok</a></div>
+<div class="shelf-head"><h2 id="videos-h">Videos</h2><a class="shelf-all" href="{TIKTOK_URL}" rel="noopener">Follow on TikTok</a></div>
 <p class="videos-sub">Each one opens the script with its sources. The videos themselves are on TikTok.</p>
 <ul class="vcs">{vids}</ul>
 </section>
-{"".join(x for x in shelves.split("\n") if 'class="shelf t-pol' in x)}
-<p class="news-more"><a class="btn-big" href="/blog/archive/">See all {len(posts)} posts</a></p>
+{noticeboard()}
 </div>
 """
 
@@ -1652,24 +1660,16 @@ def start_extras():
 
 # Homepage noticeboard: six hand-made flyers, each its own composition (build loop round 16).
 def noticeboard():
-    fl = [
-        ("culture", "/culture/", '<span class="fl-a">hoto.lol presents</span><span class="fl-big">Culture</span>'
-         '<span class="fl-strip">The culture desk &middot; 3 collections</span>'),
-        ("rabbit", "/rabbit-holes/", '<span class="fl-big">down the rabbit hole</span>'
-         '<span class="fl-note">4 reading paths, picked by hand. start anywhere.</span>'),
-        ("zine", zine_path(ZINE_ISSUES[-1]), f'<span class="fl-a">Free zine &middot; new issue</span><span class="fl-big">Issue {ZINE_ISSUES[-1]["no"]}</span>'
-         '<span class="fl-note">print it, fold it, pass it on</span>'),
-        ("pod", "/podcasts/", '<span class="fl-a">Now playing</span><span class="fl-big">The podcast</span>'
-         '<span class="fl-note">two episodes on happiness. headphones on.</span>'),
-        ("civic", "/civic/", '<span class="fl-big">Civic guide</span>'
-         '<span class="fl-note">Where do your political views sit? Take the quiz.</span>'),
-        ("circle", "/reading-circle/", '<span class="fl-a">Wanted: readers</span><span class="fl-big">Start a reading circle</span>'
-         '<span class="fl-note">six weeks. a few friends. one book list.</span>'
-         '<span class="fl-tabs" aria-hidden="true"><i>read with us</i><i>read with us</i><i>read with us</i><i>read with us</i></span>'),
-    ]
-    items = "".join(f'<li class="fl fl-{k}"><a href="{href}">{inner}</a></li>' for k, href, inner in fl)
-    return (f'<nav class="nb" aria-labelledby="nb-h"><h2 id="nb-h" class="nb-h">Noticeboard</h2>'
-            f'<ul class="nb-wall">{items}</ul></nav>')
+    """The Explore directory: six standing destinations as plain links (replaced the flyer wall)."""
+    rows = [("/culture/", "Culture", "Three collections of stories, picked by hand."),
+            ("/rabbit-holes/", "Rabbit holes", "Four reading paths. Start anywhere."),
+            ("/zine/", "Zine rack", "Every issue, free to read and print."),
+            ("/podcasts/", "Podcast", "Two episodes on happiness."),
+            ("/philly/", "Philadelphia", "Where to get organized in the city."),
+            ("/reading-circle/", "Reading circle", "Six weeks, a few friends, one book list.")]
+    items = "".join(f'<li><a href="{h}">{esc(n)}</a><span>{esc(d)}</span></li>' for h, n, d in rows)
+    return (f'<nav class="explore" aria-labelledby="ex-h"><h2 id="ex-h">Explore</h2>'
+            f'<ul>{items}</ul></nav>')
 
 
 # Reading list as an underground library (build loop round 18). Wraps each existing book entry
@@ -1962,10 +1962,6 @@ def build():
         "About", "About this blog",
         "This is my personal blog, where I share what I care about in social justice and what I've learned in school. Most of it is my opinion.",
         f"""{BACKGROUND}
-<h2 id="ideals">Where I start from</h2>
-<p>These are a few beliefs I keep coming back to. I borrowed them from a community nonprofit I look up to.</p>
-<div class="rules-page">{ideals}</div>
-<p>{IDEALS_CREDIT}</p>
 <h2>A few things I try to do</h2>
 <div class="rules-page">{rules}</div>
 <h2>Try it yourself</h2>
