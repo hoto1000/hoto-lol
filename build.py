@@ -1657,7 +1657,7 @@ def noticeboard():
          '<span class="fl-strip">The culture desk &middot; 3 collections</span>'),
         ("rabbit", "/rabbit-holes/", '<span class="fl-big">down the rabbit hole</span>'
          '<span class="fl-note">4 reading paths, picked by hand. start anywhere.</span>'),
-        ("zine", "/zine/", '<span class="fl-a">Free zine</span><span class="fl-big">Issue 01</span>'
+        ("zine", zine_path(ZINE_ISSUES[-1]), f'<span class="fl-a">Free zine &middot; new issue</span><span class="fl-big">Issue {ZINE_ISSUES[-1]["no"]}</span>'
          '<span class="fl-note">print it, fold it, pass it on</span>'),
         ("pod", "/podcasts/", '<span class="fl-a">Now playing</span><span class="fl-big">The podcast</span>'
          '<span class="fl-note">two episodes on happiness. headphones on.</span>'),
@@ -1773,19 +1773,59 @@ def rabbit_holes_page():
     return f'<div class="rhs">{out}</div><p><a class="more" href="/blog/archive/">See every post in the archive</a></p>'
 
 
-# The printable zine: issue 1, one listed post from each subject (build loop round 14).
-# Change ZINE_PICKS to make a new issue; build.py stops unless it is one listed post per subject.
-ZINE_ISSUE = "01"
-ZINE_PICKS = ["the-grandmothers-on-the-bench", "a-school-should-be-a-harbor",
-              "what-arendt-meant-by-the-banality-of-evil", "what-im-learning-about-third-parties"]
+# The printable zine as a periodical (build loop rounds 14 and 22). Each issue is one entry here:
+# number, title, one-line theme, release date, cover style and four different listed posts.
+# Add an issue by adding an entry; build.py stops on bad picks or a repeated number. Newest issue goes last.
+ZINE_ISSUES = [
+    {"no": "01", "title": "One from each corner", "line": "Four stories, one from each corner of the site.",
+     "date": "2026-12-24", "cover": "zc-a",
+     "picks": ["the-grandmothers-on-the-bench", "a-school-should-be-a-harbor",
+               "what-arendt-meant-by-the-banality-of-evil", "what-im-learning-about-third-parties"]},
+    {"no": "02", "title": "Who's watching?", "line": "Four stories about being watched, measured and named, and the people who looked back.",
+     "date": "2026-12-24", "cover": "zc-b",
+     "picks": ["the-man-in-the-nixon-mask", "when-watching-students-becomes-the-lesson",
+               "the-watcher-in-your-pocket", "who-gets-measured-and-who-does-the-measuring"]},
+]
 
 
-def zine_page():
+def zine_issues():
     shown = {p["slug"] for p in listed()}
-    picks = [post(x) for x in ZINE_PICKS if x in shown]
+    nos = [z["no"] for z in ZINE_ISSUES]
+    if len(set(nos)) != len(nos):
+        raise SystemExit(f"ZINE_ISSUES has a repeated issue number: {nos}")
+    for z in ZINE_ISSUES:
+        bad = [x for x in z["picks"] if x not in shown]
+        if bad or len(z["picks"]) != 4 or len(set(z["picks"])) != 4 or not z["title"] or not re.fullmatch(r"\d{4}-\d\d-\d\d", z["date"]):
+            raise SystemExit(f"Zine issue {z['no']} needs a title, a date and four different listed posts; problem: {bad or z}")
+    return ZINE_ISSUES
+
+
+def zine_path(z):
+    return f"/zine/issue-{z['no']}/"
+
+
+def zine_cover(z, link=True):
+    inner = (f'<span class="zc-no">Issue {z["no"]}</span><span class="zc-mast" aria-hidden="true">hoto<i>.lol</i></span>'
+             f'<span class="zc-title">{esc(z["title"])}</span><span class="zc-line">{esc(z["line"])}</span>'
+             f'<span class="zc-date"><time datetime="{z["date"]}">{nice(z["date"])}</time> &middot; free</span>')
+    return f'<a class="zc {z["cover"]}" href="{zine_path(z)}">{inner}</a>' if link else f'<div class="zc {z["cover"]}">{inner}</div>'
+
+
+def zine_catalog():
+    covers = "".join(f"<li>{zine_cover(z)}</li>" for z in reversed(zine_issues()))
+    return f"""<div class="page zn znc">
+<header class="znc-head"><p class="zn-issue">The printable zine &middot; free &middot; print it, fold it, pass it on</p>
+<h1>The zine rack</h1>
+<p class="zn-lede">Every issue of the hoto.lol zine. Each one is four stories on letter paper. Pick one, print it, and hand it to somebody.</p></header>
+<ul class="zc-rack">{covers}</ul>
+<p class="zn-back"><a class="more" href="/blog/archive/">See every post in the archive</a></p>
+</div>
+"""
+
+
+def zine_page(z):
+    picks = [post(x) for x in z["picks"]]
     themes = [frame(p["slug"])["theme"] for p in picks]
-    if len(picks) != 4 or len(set(ZINE_PICKS)) != 4 or sorted(themes) != sorted(THEMES):
-        raise SystemExit(f"ZINE_PICKS needs four different listed posts, one per subject; got {ZINE_PICKS}")
     contents = "".join(f'<li><span class="zn-pg" aria-hidden="true">p. {i + 2}</span>'
                        f'<a href="#zn-{i + 1}">{esc(p["title"])}</a></li>' for i, p in enumerate(picks))
     spreads = ""
@@ -1797,18 +1837,20 @@ def zine_page():
                     f'<h2 id="zn-h{i + 1}"><a href="/blog/{p["slug"]}/">{esc(p["title"])}</a></h2>'
                     f'<p class="zn-sum">{esc(p["summary"])}</p>'
                     f'<p class="zn-url">Read it all at <a href="/blog/{p["slug"]}/">{esc(url.removeprefix("https://"))}</a></p>'
-                    f'<p class="zn-folio" aria-hidden="true">hoto.lol &middot; issue {ZINE_ISSUE} &middot; p. {i + 2}</p></section>')
-    return f"""<div class="page zn">
+                    f'<p class="zn-folio" aria-hidden="true">hoto.lol &middot; issue {z["no"]} &middot; p. {i + 2}</p></section>')
+    others = [o for o in zine_issues() if o["no"] != z["no"]]
+    more = "".join(f'<li><a href="{zine_path(o)}">Issue {o["no"]}: {esc(o["title"])}</a></li>' for o in reversed(others))
+    return f"""<div class="page zn {z["cover"]}-page">
 <section class="zn-cover" aria-labelledby="zn-title">
-<p class="zn-issue">Issue {ZINE_ISSUE} &middot; free &middot; print it, fold it, pass it on</p>
-<h1 id="zn-title"><span class="zn-mast">hoto<span>.lol</span></span> <span class="zn-kick">the printable zine</span></h1>
-<p class="zn-lede">Four stories, one from each corner of the site. Print this page on letter paper, black and white is fine, and bring it to a friend or a reading circle.</p>
+<p class="zn-issue">Issue {z["no"]} &middot; <time datetime="{z["date"]}">{nice(z["date"])}</time> &middot; free &middot; print it, fold it, pass it on</p>
+<h1 id="zn-title"><span class="zn-mast" aria-hidden="true">hoto<span>.lol</span></span> <span class="zn-kick">{esc(z["title"])}</span></h1>
+<p class="zn-lede">{esc(z["line"])} Print this page on letter paper, black and white is fine, and bring it to a friend or a reading circle.</p>
 <h2 class="zn-in">In this issue</h2>
 <ol class="zn-toc">{contents}</ol>
 <p class="zn-how">To print: use your browser's Print button, or save as PDF. The menu and buttons stay off the paper.</p>
 </section>
 {spreads}
-<p class="zn-back"><a class="more" href="/blog/archive/">See every post in the archive</a></p>
+<nav class="zn-more" aria-labelledby="zn-more-h"><h2 id="zn-more-h" class="zn-in">More issues</h2><ul>{more}<li><a href="/zine/">The whole zine rack</a></li></ul></nav>
 </div>
 """
 
@@ -2093,9 +2135,11 @@ def build():
           "Four reading paths through hoto.lol, a few posts each, picked by hand.",
           simple("Reading paths", "Down the rabbit hole", "Four reading paths through the site. Each is a few posts that talk to each other, picked by hand. Start anywhere.",
                  rabbit_holes_page()).replace('<div class="page">', '<div class="page rhp">', 1)))
-    write("zine/index.html", page("/zine/", "The printable zine, issue " + ZINE_ISSUE,
-          "A free, printable mini-issue of hoto.lol: four stories, one from each subject, made for letter paper.",
-          zine_page()))
+    write("zine/index.html", page("/zine/", "The zine rack",
+          "Every issue of the free, printable hoto.lol zine. Four stories each, made for letter paper.", zine_catalog()))
+    for z in zine_issues():
+        write(f"zine/issue-{z['no']}/index.html", page(zine_path(z), f"Zine issue {z['no']}: {z['title']}",
+              f"Issue {z['no']} of the free, printable hoto.lol zine. {z['line']}", zine_page(z)))
     write("culture/index.html", page("/culture/", "Culture",
           "The hoto.lol culture desk: stories on identity, everyday social rules, and institutions and the people who pushed back.",
           culture_page()))
@@ -2238,6 +2282,7 @@ def write_sitemap():
     newest = max(p["date"] for p in listed())
     rows = [(path, newest if path == "/blog/" else None) for path in SITEMAP_PAGES]
     rows += [(subject_path(t), None) for t in THEMES]
+    rows += [(zine_path(z), z["date"]) for z in zine_issues()]
     rows += [(f"/blog/{p['slug']}/", p["date"]) for p in listed()]
     urls = "".join(f"<url><loc>{SITE_URL}{html.escape(path)}</loc>" + (f"<lastmod>{d}</lastmod>" if d else "") + "</url>\n"
                    for path, d in rows)
