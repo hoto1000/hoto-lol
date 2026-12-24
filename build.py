@@ -1406,6 +1406,7 @@ def front_page():
 <div class="ft-grid">{feature(feats[0], lead=True)}<div class="ft-side">{"".join(feature(p) for p in feats[1:])}</div></div>
 </div>
 <nav class="tiles" aria-label="Subjects"><ul>{tiles}</ul></nav>
+<p class="rh-cta"><a class="btn-big rh-btn" href="/rabbit-holes/">Down the rabbit hole <span aria-hidden="true">→</span></a></p>
 {"".join(x for x in shelves.split("\n") if 'class="shelf t-pol' not in x)}
 <section class="videos" aria-labelledby="videos-h">
 <div class="shelf-head"><h2 id="videos-h">Watch the videos</h2><a class="shelf-all" href="{TIKTOK_URL}" rel="noopener">Follow on TikTok</a></div>
@@ -1647,6 +1648,42 @@ def start_extras():
             f'<ul class="keep-list sh-picks">{picks}</ul></section>')
 
 
+# Rabbit holes: four hand-picked reading paths across subjects (build loop round 13).
+# Each needs 3 to 5 different listed posts; build.py stops otherwise.
+RABBIT_HOLES = [
+    ("Mental health and society", "Care that happened outside the clinic, and what it says about the care we have.",
+     ["the-grandmothers-on-the-bench", "the-town-that-opened-its-doors", "the-blue-horse-of-trieste",
+      "sane-in-insane-places", "what-we-teach-men-about-pain"]),
+    ("Power, politics and institutions", "Who gets to name what is normal, and what happens to the people they name.",
+     ["the-disease-of-wanting-to-be-free", "the-man-in-the-nixon-mask", "you-are-not-the-problem-but-the-label-might-be",
+      "who-gets-measured-and-who-does-the-measuring", "what-arendt-meant-by-the-banality-of-evil"]),
+    ("Identity and belonging", "Where you stand, what you were handed, and who you say you are.",
+     ["social-location-where-you-stand", "privilege-is-everything-you-never-had-to-think-about",
+      "we-didnt-all-start-at-the-same-line", "the-i-am-poem-who-we-say-we-are", "love-that-showed-up-as-food"]),
+    ("Psychology of everyday life", "The small, ordinary rules and habits running in the background of a day.",
+     ["the-rules-nobody-said-out-loud", "what-a-freudian-slip-can-and-cannot-tell-us", "the-watcher-in-your-pocket",
+      "a-rest-from-happiness", "is-there-a-perfect-income"]),
+]
+RH_CLASS = ["t-mh", "t-pol", "t-mind", "t-school"]
+
+
+def rabbit_holes_page():
+    shown = {p["slug"] for p in listed()}
+    out = ""
+    for n, (name, line, slugs) in enumerate(RABBIT_HOLES):
+        bad = [x for x in slugs if x not in shown]
+        if bad or not 3 <= len(slugs) <= 5 or len(set(slugs)) != len(slugs):
+            raise SystemExit(f"RABBIT_HOLES '{name}' needs 3 to 5 different listed posts; problem: {bad or slugs}")
+        hid = f"rh-{slugify(name)}"
+        items = "".join(f'<li><a href="/blog/{x}/"><span class="rh-n" aria-hidden="true">{i + 1:02d}</span>'
+                        f'<span class="rh-t">{esc(post(x)["title"])}</span></a></li>' for i, x in enumerate(slugs))
+        out += (f'<section class="rh {RH_CLASS[n % 4]}" aria-labelledby="{hid}"><div class="rh-cover">'
+                f'<p class="rh-side" aria-hidden="true">Side {"ABCD"[n % 4]}</p><h2 id="{hid}">{esc(name)}</h2>'
+                f'<p class="rh-line">{esc(line)}</p><p class="rh-count">{len(slugs)} tracks</p></div>'
+                f'<ol class="rh-list">{items}</ol></section>')
+    return f'<div class="rhs">{out}</div><p><a class="more" href="/blog/archive/">See every post in the archive</a></p>'
+
+
 def build():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -1872,6 +1909,10 @@ def build():
 
     # Reading list: Nick's books, grouped, with what each argues and why it's on the path.
     # No buy or affiliate links; sources are plain links to publishers and reference pages.
+    write("rabbit-holes/index.html", page("/rabbit-holes/", "Down the rabbit hole",
+          "Four reading paths through hoto.lol, a few posts each, picked by hand.",
+          simple("Reading paths", "Down the rabbit hole", "Four reading paths through the site. Each is a few posts that talk to each other, picked by hand. Start anywhere.",
+                 rabbit_holes_page()).replace('<div class="page">', '<div class="page rhp">', 1)))
     write("reading-list/index.html", page("/reading-list/", "Reading list", "Seven books I'm reading to understand capitalism and what people have done about it, with what each one argues and one strong view from the other side.", simple(
         "Get organized", "Reading list",
         "These are the books I'm reading to understand how our economy got this way, and what people have done to change it. I'm still learning, so read them with me and argue with them too.",
@@ -2003,7 +2044,7 @@ def build():
         + '<p class="actions"><a class="cta" href="/blog/">Back to the blog</a></p>')))
 
 
-SITEMAP_PAGES = ["/blog/", "/blog/archive/", "/start-here/", "/where-do-you-stand/", "/social-location/", "/podcasts/", "/how-i-argue/", "/philly/", "/reading-circle/", "/reading-list/", "/privacy/"]
+SITEMAP_PAGES = ["/blog/", "/blog/archive/", "/start-here/", "/rabbit-holes/", "/where-do-you-stand/", "/social-location/", "/podcasts/", "/how-i-argue/", "/philly/", "/reading-circle/", "/reading-list/", "/privacy/"]
 
 
 def write_sitemap():
