@@ -2231,7 +2231,7 @@ def build():
         assert f["theme"] in THEMES, f"unknown theme for {slug}"
         assert not f.get("related") or any(p["slug"] == f["related"] for p in POSTS), f"bad related link in {slug}"
 
-    desc = "A blog about mental health, family, and fairness, from a therapy student who's still learning."
+    desc = "A dissident blog about mental health, culture and power. Sourced articles, reading collections and free printable zines."
     # The home page and /blog/ are the same front page. hoto.lol/ currently redirects to /blog/.
     write("index.html", page("/", None, desc, front_page()))
     write("blog/index.html", page("/blog/", "Writing", desc, front_page()))
@@ -2656,7 +2656,7 @@ def write_feed():
         '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n'
         f"<title>{SITE}</title><link>{SITE_URL}/blog/</link>"
         f'<atom:link href="{SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>'
-        "<description>A blog about mental health, family, and fairness, from a therapy student who's still learning. Education and opinion, not therapy or advice.</description>"
+        "<description>A dissident blog about mental health, culture and power. Sourced articles, reading collections and free printable zines. Education and opinion, not therapy or advice.</description>"
         "<language>en-us</language>\n" + items + "</channel></rss>\n", encoding="utf-8")
 
 
