@@ -1353,3 +1353,37 @@ footer .foot-mark { font-family: var(--editorial); font-weight: 700; font-size: 
 @media (max-width: 47.99rem) { .ab .page-body { padding: var(--s4); } .ab .page-body > h2 { margin-inline: calc(-1 * var(--s4)); padding-inline: var(--s4); } }
 @media (prefers-reduced-motion: reduce) { .ab .page-head .lede, .ab .page-body > h2 { transform: none !important; } }
 @media (max-width: 47.99rem) { .ab .page-head h1 { text-shadow: 2px 2px 0 var(--t-pol); } }
+
+/* Loop round 13 (Dec 2026): Down the rabbit hole. Four reading paths styled as mixtape covers with track lists. */
+.rhp .page-body, .rhp .page-head { max-width: 60rem; }
+.rhp .page-head h1 { font-family: var(--interface); font-weight: 900; text-transform: uppercase; letter-spacing: -0.03em;
+  font-size: clamp(2.4rem, 1.3rem + 5vw, 5rem); line-height: 0.92; }
+.rhs { display: grid; gap: var(--s7); margin-bottom: var(--s7); }
+.rh { display: grid; gap: var(--s4); }
+.rh-cover { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--s2); min-height: 15rem;
+  padding: var(--s5); background-color: var(--tc); color: #fff; border: 3px solid var(--text); box-shadow: 9px 9px 0 var(--pop);
+  background-image: radial-gradient(circle at 82% 28%, rgb(0 0 0 / 0.28) 0 2.4rem, transparent 2.5rem 3.6rem, rgb(0 0 0 / 0.2) 3.7rem 3.9rem, transparent 4rem),
+    radial-gradient(rgb(0 0 0 / 0.2) 1.3px, transparent 1.5px);
+  background-size: auto, 8px 8px; }
+.rh:nth-child(odd) .rh-cover { transform: rotate(-1deg); }
+.rh:nth-child(even) .rh-cover { transform: rotate(0.9deg); }
+.rh-side { position: absolute; top: var(--s4); left: var(--s4); margin: 0; padding: 2px 8px; background: #fff; color: #14111c;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.page-body .rh-cover h2 { margin: 0; color: #fff; font-family: var(--interface); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(1.6rem, 1.1rem + 2vw, 2.4rem); line-height: 0.98; letter-spacing: -0.02em; text-shadow: 2px 2px 0 rgb(0 0 0 / 0.35); }
+.rh-line { margin: 0; font-size: 1.05rem; line-height: 1.4; color: #fff; }
+.rh-count { margin: 0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.8125rem; font-weight: 700; color: #fff; }
+.rh-list { list-style: none; margin: 0; padding: 0; border-top: 6px double var(--text); }
+.rh-list li { border-bottom: 1px dashed var(--border); }
+.rh-list a { display: flex; align-items: baseline; gap: var(--s3); min-height: 48px; padding: var(--s2) var(--s1); color: var(--text); text-decoration: none; }
+.rh-list a:hover { background: var(--surface); }
+.rh-list a:hover .rh-t { text-decoration: underline; text-decoration-color: var(--pop); text-decoration-thickness: 3px; }
+.rh-n { flex: none; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 800; color: var(--muted); }
+.rh-t { font-family: var(--editorial); font-weight: 700; font-size: 1.15rem; line-height: 1.25; }
+@media (min-width: 52rem) { .rh { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: var(--s6); }
+  .rh:nth-child(even) .rh-cover { order: 2; } }
+.home .rh-cta { margin: var(--s6) 0 0; }
+.rh-btn { font-size: 1.25rem; min-height: 60px; text-transform: uppercase; letter-spacing: 0.02em; border: 3px solid var(--text);
+  box-shadow: 6px 6px 0 var(--t-pol); transform: rotate(-1deg); }
+.rh-btn:hover { transform: translate(-2px, -2px) rotate(0); box-shadow: 8px 8px 0 var(--t-pol); }
+@media (prefers-reduced-motion: reduce) { .rh-cover, .rh-btn { transform: none !important; } }
