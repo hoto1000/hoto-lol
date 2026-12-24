@@ -1224,3 +1224,42 @@ nav.main a[aria-current="page"] { background: var(--pop); color: var(--on-pop); 
   .sz-grid > li:nth-child(5n+1), .sz-grid > li:nth-child(5n+2) { grid-column: span 3; }
 }
 @media (prefers-reduced-motion: reduce) { .sz-card, .sz-kind, .sz-issue { transform: none !important; } }
+
+/* Loop round 9 (Dec 2026): the archive as a back catalog. Dense index rows with a subject-color tab,
+   bold title and typewriter date; huge year headings with a stamped count; jump links by year and subject. */
+.page-body:has(.ax) { max-width: 56rem; }
+.ax { --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+.ax-jump { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: 0 0 var(--s4); }
+.ax-jump-h { margin-right: var(--s2); font-family: var(--mono); font-size: 0.8125rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.12em; color: var(--muted); }
+.ax-jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s3); border: 2px solid var(--text);
+  background: var(--surface); color: var(--text); text-decoration: none; font-family: var(--interface); font-weight: 800;
+  box-shadow: 3px 3px 0 var(--pop); }
+.ax-subjects a { box-shadow: 3px 3px 0 var(--tc); }
+.ax-jump a:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--pop); }
+.ax-subjects a:hover { box-shadow: 5px 5px 0 var(--tc); }
+.ax-year { margin-top: var(--s7); }
+.page-body .ax-y { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin: 0 0 var(--s4); padding-bottom: var(--s2);
+  border-bottom: 6px double var(--text); font-family: var(--interface); font-weight: 900; font-size: clamp(3rem, 2rem + 6vw, 6rem);
+  line-height: 0.9; letter-spacing: -0.04em; scroll-margin-top: var(--s5); }
+.ax-count { display: inline-block; padding: 2px 10px; border: 3px solid var(--text); font-family: var(--mono); font-size: 0.875rem;
+  font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; transform: rotate(-4deg); box-shadow: 3px 3px 0 var(--t-pol); }
+.ax-list { list-style: none; margin: 0; padding: 0; }
+.ax { counter-reset: ax; }
+.ax-list > li { position: relative; display: grid; grid-template-columns: 1fr; gap: 2px var(--s4); padding: var(--s3) 0 var(--s3) var(--s4);
+  border-bottom: 1px dashed var(--border); border-left: 8px solid var(--tc); }
+.ax-tab { font-family: var(--interface); font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.ax-title { align-self: center; font-family: var(--editorial); font-weight: 700; font-size: 1.2rem; line-height: 1.25; color: var(--text);
+  text-decoration: none; }
+.ax-title::after { content: ""; position: absolute; inset: 0; }
+.ax-title:focus-visible { outline: none; }
+.ax-list > li:focus-within { outline: 3px solid var(--ring); outline-offset: 2px; }
+.ax-list > li:hover { background: var(--surface); }
+.ax-list > li:hover .ax-title { text-decoration: underline; text-decoration-color: var(--pop); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.ax-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); font-family: var(--mono); font-size: 0.8125rem; color: var(--muted); }
+.ax-meta .kind { margin: 0; }
+@media (min-width: 48rem) {
+  .ax-list > li { grid-template-columns: 10rem minmax(0, 1fr) auto; align-items: center; }
+  .ax-meta { justify-content: flex-end; }
+}
+@media (prefers-reduced-motion: reduce) { .ax-count { transform: none; } .ax-jump a:hover { transform: none; } }
