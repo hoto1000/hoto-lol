@@ -255,7 +255,7 @@ def main():
         if rel not in pages:
             err("sitemap.xml", f"lists a page that does not exist: {loc}")
     feed_links = [e.text for e in ET.parse(DOCS / "feed.xml").iter("link")]
-    want = len(build.listed()) + len(build.zine_issues())  # posts plus released zine issues
+    want = len(build.listed()) + len(build.zine_issues()) + len(build.weekly_released())  # everything released
     if len(feed_links) != want + 1:
         err("feed.xml", f"{len(feed_links) - 1} items, expected {want}")
     # updates page and feed: every published item once, newest first, real dates, nothing queued
@@ -264,6 +264,23 @@ def main():
                   for i in ET.parse(DOCS / "feed.xml").iter("item")]
     expect = {f"/blog/{p['slug']}/": p["date"] for p in build.listed()}
     expect.update({build.zine_path(z): z["date"] for z in build.zine_issues()})
+    expect.update({build.weekly_path(w): w["date"] for w in build.weekly_released()})
+    # weekly reading: only due selections exist; each cites two sources that are in its article
+    due = {w["date"] for w in build.weekly_released()}
+    built = {p.parent.name for p in (DOCS / "weekly-reading").glob("*/index.html")} if (DOCS / "weekly-reading").exists() else set()
+    if built != due or (DOCS / "weekly-reading/index.html").exists() != bool(due):
+        err("weekly-reading", f"built selections {sorted(built)} differ from the due ones {sorted(due)}")
+    sm = (DOCS / "sitemap.xml").read_text(encoding="utf-8")
+    for w in build.weekly_all():
+        if w["date"] not in due and (w["date"] in sm or f'weekly-reading/{w["date"]}' in (DOCS / "feed.xml").read_text(encoding="utf-8")):
+            err("weekly-reading", f"queued selection {w['date']} leaked into the sitemap or feed")
+        art = (DOCS / "blog" / w["slug"] / "index.html").read_text(encoding="utf-8")
+        for x in w["sources"]:
+            for href in re.findall(r'href="([^"]+)"', x):
+                if f'href="{href}"' not in art:
+                    err("weekly-reading", f"{w['date']}: {href} is not in {w['slug']}")
+    if len(build.WEEKLY_READING) != 12:
+        err("weekly-reading", "expected twelve selections")
     if any(g != l for g, l, _ in feed_items) or len({g for g, _, _ in feed_items}) != len(feed_items):
         err("feed.xml", "guids must be unique and equal the item link")
     if {g.replace("https://hoto.lol", ""): d for g, _, d in feed_items} != expect:

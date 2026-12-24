@@ -1539,3 +1539,16 @@ li.ax { display: grid; grid-template-columns: 1fr; gap: 2px var(--s4); padding: 
 .sx-sub h3 { font-size: 1.1rem; margin: 1.75rem 0 .4rem; }
 .sx-list { margin: 0; padding-left: 1.1rem; font-size: .92rem; line-height: 1.5; }
 .sx-list li { margin: .45rem 0; overflow-wrap: anywhere; }
+/* Weekly reading (loop round 34) */
+.wrp .wr-date, .wr-q, .wr-h, .wr-note, .wr-all, .wr-index time, .wr-prev time, .wr-qs { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.wr-q { margin: 1.5rem 0 0; }
+.wr-h { margin: 2.25rem 0 .5rem; border-bottom: 2px solid var(--rule); padding-bottom: .3rem; font-weight: 600; max-width: 44rem; }
+.wr-art { font-family: var(--editorial); font-size: clamp(1.4rem, 1.2rem + 1vw, 2rem); line-height: 1.15; margin: .75rem 0 .4rem; max-width: 44rem; }
+.wr-src { max-width: 44rem; padding-left: 1.2rem; line-height: 1.5; }
+.wr-src li { margin: .7rem 0; overflow-wrap: anywhere; }
+.wr-note, .wr-all { text-transform: none; letter-spacing: 0; font-size: .8rem; margin-top: 1.5rem; }
+.wr-index, .wr-prev { list-style: none; padding: 0; margin: 0; max-width: 44rem; }
+.wr-index li, .wr-prev li { display: grid; gap: .2rem; padding: .8rem 0; border-bottom: 1px solid var(--border); }
+.wr-t { font-weight: 600; font-size: 1.1rem; }
+.home-wr { grid-template-columns: 1fr !important; }
+.wrp h2.wr-h { font-size: .8rem; }
