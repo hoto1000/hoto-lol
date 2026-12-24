@@ -1591,7 +1591,7 @@ def essay_page(p):
 """
 
 
-def episode_card(e, full=True):
+def episode_card(e, full=True, tape=None):
     overview = ""
     if full and e["overview"]:
         paras = "".join(f"<p>{esc(x)}</p>" for x in e["overview"])
@@ -1602,12 +1602,14 @@ def episode_card(e, full=True):
     note = f'<p class="meta">{esc(e["note"])}</p>' if e.get("note") else ""
     question = EPISODE_QUESTIONS.get(e["slug"])
     asks = f'<p class="label">The question</p><p class="ep-q">{q(question)}</p>' if question else ""
+    sleeve = (f'<p class="tape-no" aria-hidden="true">Tape {tape:02d} &middot; Side A</p>'
+              f'<div class="tape-reels" aria-hidden="true"><i></i><i></i></div>') if tape else ""
     return f"""<section class="episode" id="{e['slug']}" aria-labelledby="{e['slug']}-h">
-{asks}
+{sleeve}{asks}
 <h2 id="{e['slug']}-h">{esc(e['title'])}</h2>
 <p class="meta"><time datetime="{e['date']}">{nice(e['date'])}</time>{' · ' + e['length'] if e.get('length') else ''}</p>
 <p>{esc(e['summary'])}</p>
-{player}{note}
+{'<p class="ep-listen">Listen</p>' if tape else ''}{player}{note}
 {overview}
 </section>"""
 
@@ -1839,11 +1841,13 @@ def build():
         write(subject_path(t).lstrip("/") + "index.html",
               page(subject_path(t), t, f"Every hoto.lol post about {t.lower()}, newest first.", subject_page(t)))
 
-    cards = "".join(episode_card(e) for e in EPISODES)
+    cards = "".join(episode_card(e, tape=i + 1) for i, e in enumerate(EPISODES))
     write("podcasts/index.html", page("/podcasts/", "Podcast", "Podcast episodes: thinking out loud about hard questions.", simple(
         "hoto.lol podcast", "Podcast",
         "Audio on the same questions I write about. It's my opinion, and it isn't therapy.",
-        cards)))
+        cards).replace('<div class="page">', '<div class="page radio">', 1)
+        .replace('<header class="page-head">', '<header class="page-head"><p class="on-air" aria-hidden="true">On air</p>'
+                 '<div class="waves" aria-hidden="true"></div>', 1)))
 
     rules = "".join(f"<h3>{esc(a)}</h3><p>{esc(b)}</p>" for a, b in RULES)
     ideals = "".join(f"<h3>{esc(a)}</h3><p>{esc(b)}</p>" for a, b in IDEALS)

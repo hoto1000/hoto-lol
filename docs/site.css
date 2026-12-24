@@ -1568,3 +1568,47 @@ footer .foot-mark { font-family: var(--editorial); font-weight: 700; font-size: 
 .fl-circle .fl-tabs i:first-child { border-left: 0; }
 .fl-circle .fl-tabs i:nth-child(2) { transform: translateY(4px) rotate(2deg); }
 @media (prefers-reduced-motion: reduce) { .fl > a, .fl > a span, .fl::before, .nb-h { transform: none !important; transition: none; } }
+
+/* Loop round 17 (Dec 2026): the podcast page as an underground radio room. Fixed black, fluorescent green and pink in both themes. */
+.radio { --rd-ink: #0b0b0d; --rd-green: #39ff6a; --rd-pink: #ff4fa0; --rd-paper: #f3eedf; position: relative; padding: var(--s5) var(--s4) var(--s7);
+  background-color: var(--rd-ink); color: #fff; border: 3px solid var(--text);
+  background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1.3px); background-size: 4px 4px; }
+.radio .page-head { position: relative; padding-top: var(--s6); }
+.radio .page-head .kicker { color: var(--rd-green); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0.2em; }
+.radio .page-head h1 { position: relative; z-index: 1; color: #fff; font-family: Impact, "Arial Narrow Bold", var(--interface); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(2.6rem, 0.6rem + 12vw, 9rem); line-height: 0.85; letter-spacing: 0.01em; text-shadow: 4px 0 0 var(--rd-pink), -3px 2px 0 var(--rd-green); overflow-wrap: normal; }
+.radio .page-head .lede { position: relative; z-index: 1; color: #fff; max-width: 34rem; }
+.on-air { position: absolute; top: 0; left: 0; margin: 0; padding: 3px 10px; border: 2px solid var(--rd-pink); color: var(--rd-pink); border-radius: 4px;
+  font-family: var(--interface); font-weight: 900; font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; box-shadow: 0 0 12px rgb(255 79 160 / 0.6); }
+.waves { position: absolute; top: 0; right: 0; width: min(46%, 20rem); aspect-ratio: 1; pointer-events: none; opacity: 0.55;
+  background: repeating-radial-gradient(circle at 100% 0, transparent 0 14px, var(--rd-green) 14px 16px, transparent 16px 30px); }
+.radio .page-body { gap: var(--s6) !important; }
+.radio .episode { position: relative; padding: var(--s5) var(--s4) var(--s5) calc(var(--s4) + 26px); border: 0; border-radius: 4px; background: var(--rd-paper); color: #111;
+  box-shadow: 7px 7px 0 var(--rd-green); transform: rotate(-0.8deg); }
+.radio .episode:nth-child(even) { transform: rotate(0.7deg); box-shadow: 7px 7px 0 var(--rd-pink); }
+.radio .episode::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 26px; border-radius: 4px 0 0 4px; pointer-events: none;
+  background: repeating-linear-gradient(0deg, #111 0 6px, var(--rd-pink) 6px 12px); }
+.radio .episode:nth-child(even)::before { background: repeating-linear-gradient(0deg, #111 0 6px, var(--rd-green) 6px 12px); }
+.radio .episode p, .radio .episode .meta { color: #222; }
+.tape-no { display: table; margin: 0 0 var(--s3); padding: 2px 8px; background: #111; color: var(--rd-green) !important;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.tape-reels { position: absolute; top: var(--s4); right: var(--s4); display: flex; gap: 10px; padding: 6px 10px; border: 2px solid #111; border-radius: 6px; pointer-events: none; }
+.tape-reels i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #111; background: repeating-conic-gradient(#111 0 30deg, transparent 30deg 60deg); }
+.radio .episode .label { color: #6b1a3e; }
+.radio .episode h2 { color: #111; font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", "Marker Felt", cursive; font-weight: 700;
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); line-height: 1.15;
+  background: linear-gradient(transparent 62%, rgb(57 255 106 / 0.55) 62% 92%, transparent 92%); display: inline; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.radio .episode h2 + .meta { margin-top: var(--s3); }
+.radio .ep-q { font-family: Georgia, serif; font-style: italic; color: #111 !important; padding-right: 5.5rem; }
+.ep-listen { display: inline-block; margin: var(--s4) 0 0; padding: 2px 10px; background: var(--rd-pink); color: #111 !important;
+  font-family: var(--interface); font-weight: 900; text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.85rem; }
+.radio .player { margin-top: var(--s2); padding: var(--s2); border: 2px solid #111; background: #fff; }
+.radio .episode details { margin-top: var(--s4); border: 2px dashed #111; background: #fffdf3; padding: var(--s2) var(--s3); }
+.radio .episode summary { min-height: 44px; display: block; padding: 10px 0; line-height: 1.5; font-family: "Courier New", Courier, ui-monospace, monospace; font-weight: 700; color: #111; cursor: pointer; }
+.radio .episode summary::before { content: "SCRIPT"; margin-right: var(--s2); padding: 1px 6px; background: #111; color: #fffdf3; font-size: 0.75rem; letter-spacing: 0.12em; }
+.radio .episode details p { font-family: "Courier New", Courier, ui-monospace, monospace; font-size: 0.95rem; }
+.radio .episode:target { outline-color: var(--rd-pink); }
+.radio a, .radio summary { outline-offset: 3px; }
+.radio :focus-visible { outline: 3px solid var(--rd-pink) !important; }
+@media (max-width: 30rem) { .tape-reels { display: none; } .radio .ep-q { padding-right: 0; } }
+@media (prefers-reduced-motion: reduce) { .radio .episode { transform: none !important; } }
