@@ -1623,6 +1623,30 @@ def simple(kicker, h1, lede, inner):
 """
 
 
+# Start here: one hand-picked story per subject, shown under the seven steps. Swap slugs to change them.
+# build.py stops if a slug is not a listed post or two picks share a subject.
+START_PICKS = ["the-rules-nobody-said-out-loud", "what-arendt-meant-by-the-banality-of-evil",
+               "a-school-should-be-a-harbor", "what-im-learning-about-third-parties"]
+
+
+def start_extras():
+    shown = {p["slug"] for p in listed()}
+    bad = [x for x in START_PICKS if x not in shown]
+    themes = [frame(x)["theme"] for x in START_PICKS]
+    if bad or len(set(START_PICKS)) != len(START_PICKS) or len(set(themes)) != len(themes) or len(START_PICKS) > 4:
+        raise SystemExit(f"START_PICKS needs up to 4 listed posts, one per subject; problem: {bad or themes}")
+    ways = "".join(f'<li><a class="sh-way {THEME_CLASS[t]}" href="{subject_path(t)}"><span class="sh-way-name">{esc(t)}</span>'
+                   f'<span class="sh-way-n">{sum(frame(p["slug"])["theme"] == t for p in listed())} posts</span></a></li>' for t in FRONT_ORDER)
+    picks = "".join(f'<li class="kp {THEME_CLASS[frame(x)["theme"]]}"><p class="kp-kicker">{esc(frame(x)["theme"])}</p>'
+                    f'<a class="kp-title" href="/blog/{x}/">{esc(post(x)["title"])}</a>'
+                    f'<p class="kp-meta"><time datetime="{post(x)["date"]}">{nice(post(x)["date"])}</time> · {minutes(x)} min read</p></li>'
+                    for x in START_PICKS)
+    return (f'<section class="sh-sec" aria-labelledby="sh-ways"><h2 id="sh-ways" class="sh-h">Four ways in</h2>'
+            f'<ul class="sh-ways">{ways}</ul></section>'
+            f'<section class="sh-sec" aria-labelledby="sh-picks"><h2 id="sh-picks" class="sh-h">Editor\'s picks</h2>'
+            f'<ul class="keep-list sh-picks">{picks}</ul></section>')
+
+
 def build():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -1940,8 +1964,9 @@ def build():
 <li><h2 id="step-6">Read with friends</h2><p>A few people, one short reading a week, four questions. Week six is a writer who disagrees with most of this, on purpose.</p><p><a href="/reading-circle/">Start a reading circle</a></p></li>
 <li><h2 id="step-7">Do one thing</h2><p>Talk with a coworker. Knock on a neighbor's door. Stock a fridge. Picking one is enough.</p><p class="actions"><a class="cta" href="/philly/">Get organized in Philly</a></p></li>
 </ol>
+""" + start_extras() + """
 <p>If you think I've got something wrong, that's okay. Read the other side's best case and decide for yourself.</p>
-<p><a class="more" href="/blog/">← Back to the blog</a></p>""")))
+<p><a class="more" href="/blog/">← Back to the blog</a></p>""").replace('<div class="page">', '<div class="page sh">', 1)))
     # Where do you stand?: thirty statements, no script, no form, no score. Nothing is typed, saved or sent.
     write("where-do-you-stand/index.html", page("/where-do-you-stand/", "Where do you stand?", "Thirty questions about sharing, work, home, care, power and hope. No score, no label, and nothing is saved or sent.", simple(
         "Questions", "Where do you stand?",
