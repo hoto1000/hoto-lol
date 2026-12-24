@@ -1037,6 +1037,23 @@ def share_tags(path, title, description, published=None):
     return "".join(f'<meta {k}="{v}" content="{esc(c)}">\n' for k, v, c in tags)
 
 
+def _foot_group(label, links):
+    items = "".join(f'<li><a{" class=" + chr(34) + c + chr(34) if c else ""} href="{h}"{" rel=" + chr(34) + "noopener" + chr(34) if h.startswith("http") else ""}>{t}</a></li>'
+                    for h, t, c in links)
+    return f'<nav class="foot-group" aria-label="{label}"><p class="foot-h">{label}</p><ul>{items}</ul></nav>'
+
+
+def foot_nav():
+    """Back-cover footer link groups (round 10 of the build loop)."""
+    return ('<div class="foot-groups">'
+            + _foot_group("Explore", [("/start-here/", "Start here", ""), ("/blog/archive/", "Archive", "")]
+                          + [(subject_path(t), esc(t), "") for t in THEMES])
+            + _foot_group("About", [("/how-i-argue/", "About this blog", ""), ("/podcasts/", "Podcast", ""),
+                                    ("/civic/", "Civic guide", ""), ("/privacy/", "Privacy", "")])
+            + _foot_group("Elsewhere", [(TIKTOK_URL, "TikTok", ""), ("/feed.xml", "RSS feed", "rss-sticker")])
+            + '</div>')
+
+
 def page(path, title, description, body, script="", published=None):
     hidden = path in NOINDEX_PATHS
     robots = "noindex, nofollow" if hidden else "index, follow"
@@ -1068,6 +1085,8 @@ def page(path, title, description, body, script="", published=None):
 {body}
 </main>
 <footer>
+<p class="foot-big" aria-hidden="true">hoto<span>.lol</span></p>
+{foot_nav()}
 <div class="foot-top">
 <p class="foot-mark">Thanks for reading. Nick</p>
 <p class="foot-follow">Follow along on {TIKTOK_LINK} or the <a href="/feed.xml">RSS feed</a>.</p>

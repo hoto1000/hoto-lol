@@ -1263,3 +1263,32 @@ nav.main a[aria-current="page"] { background: var(--pop); color: var(--on-pop); 
   .ax-meta { justify-content: flex-end; }
 }
 @media (prefers-reduced-motion: reduce) { .ax-count { transform: none; } .ax-jump a:hover { transform: none; } }
+
+/* Loop round 10 (Dec 2026): back-cover footer. A huge photocopied wordmark, three link groups with ink rules,
+   and the RSS link as a round yellow sticker. Small print stays as written. */
+footer { border-top: 0; margin-top: var(--s7); padding: var(--s6) var(--s5) var(--s6); background: var(--surface);
+  border: 3px solid var(--text); box-shadow: 10px 10px 0 var(--pop); width: min(var(--wide), 100% - 2 * var(--gutter) - 10px);
+  margin-bottom: var(--s7);
+  background-image: radial-gradient(rgb(127 127 127 / 0.16) 1px, transparent 1.2px); background-size: 6px 6px; }
+.foot-big { margin: 0 0 var(--s5); max-width: none; font-family: var(--interface); font-weight: 900; color: var(--text);
+  font-size: clamp(3rem, 1.5rem + 9vw, 9rem); line-height: 0.85; letter-spacing: -0.055em; overflow-wrap: anywhere;
+  text-shadow: 4px 4px 0 var(--t-mind), 8px 8px 0 var(--t-pol); }
+.foot-big span { color: var(--accent); }
+.foot-groups { display: grid; gap: var(--s5); margin: 0 0 var(--s6); padding: var(--s4) 0; border-block: 6px double var(--text); }
+.foot-h { margin: 0 0 var(--s2); font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-weight: 800;
+  font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--text); }
+.foot-group ul { list-style: none; margin: 0; padding: 0; }
+.foot-group li a { display: inline-flex; align-items: center; min-height: 40px; color: var(--text); font-weight: 700; text-decoration: none; }
+.foot-group li a:hover { text-decoration: underline; text-decoration-color: var(--pop); text-decoration-thickness: 3px; }
+.foot-group:nth-child(1) .foot-h { box-shadow: inset 0 -6px 0 var(--t-mh); display: inline-block; }
+.foot-group:nth-child(2) .foot-h { box-shadow: inset 0 -6px 0 var(--t-school); display: inline-block; }
+.foot-group:nth-child(3) .foot-h { box-shadow: inset 0 -6px 0 var(--t-pol); display: inline-block; }
+.foot-group li a.rss-sticker { justify-content: center; width: 6.5rem; height: 6.5rem; margin-top: var(--s3); border-radius: 50%;
+  background: var(--pop); color: var(--on-pop); border: 3px solid var(--text); text-align: center; line-height: 1.1;
+  font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; transform: rotate(-12deg); box-shadow: 4px 4px 0 var(--text); }
+.foot-group li a.rss-sticker:hover { transform: rotate(-4deg) scale(1.05); text-decoration: none; }
+footer .foot-top { border-bottom: 2px dashed var(--border); }
+footer .foot-mark { font-family: var(--editorial); font-weight: 700; font-size: 1.35rem; }
+@media (min-width: 48rem) { .foot-groups { grid-template-columns: 2fr 1.2fr 1fr; } .foot-group:first-child ul { columns: 2; } }
+@media (prefers-reduced-motion: reduce) { .rss-sticker { transform: none !important; } }
+@media (max-width: 47.99rem) { footer { padding: var(--s5) var(--s4); } .foot-big { text-shadow: 2px 2px 0 var(--t-mind), 4px 4px 0 var(--t-pol); } }
