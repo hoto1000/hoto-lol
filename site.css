@@ -1513,3 +1513,11 @@ li.ax { display: grid; grid-template-columns: 1fr; gap: 2px var(--s4); padding: 
 .qp .page-body > .qn:first-child { border-top: 0; padding-top: 0; }
 /* Navigation (loop round 29): four links everywhere; four footer groups */
 @media (min-width: 48rem) { .foot-groups { grid-template-columns: repeat(4, 1fr); } }
+/* Print (loop round 30): black on white whatever the screen theme; the crisis line stays readable on paper */
+@media print {
+  :root { --canvas: #fff; --surface: #fff; --text: #000; --muted: #333; --border: #999; --link: #000; --accent: #000; --rule: #000;
+    --mh: #000; --mind: #000; --school: #000; --pol: #000; --pop: #fff; --on-pop: #000; }
+  .crisis, .crisis a { background: none; color: #000; }
+  .crisis { border-bottom: 1px solid #000; }
+  .stand-banner, header.top nav, .menu, footer .foot-groups, .keep, .explore { display: none; }
+}
