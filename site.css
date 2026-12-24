@@ -1098,3 +1098,39 @@ header.top { border-bottom: 4px solid var(--pop); }
 @media (min-width: 64rem) {
   .essay .toc-wide { position: sticky; top: var(--s5); }
 }
+
+/* Loop round 6 (Dec 2026): zine masthead on every page. Heavy oversized wordmark, an angled ink stamp,
+   a yellow paper strip for the slogan with torn edges, and a section-index nav with subject-color tabs. */
+header.top { border-bottom: 6px double var(--text); padding: var(--s2) 0; }
+.wordmark { font-family: var(--interface); font-weight: 900; font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.1rem);
+  letter-spacing: -0.045em; line-height: 0.95; font-stretch: condensed; }
+.wordmark .wm-name > span { color: var(--accent); }
+.wordmark:hover { text-decoration: none; }
+.wordmark:hover .wm-name { text-decoration: underline; text-decoration-color: var(--pop); text-decoration-thickness: 4px; }
+.wordmark .logo { width: 1.1em; height: 1.1em; margin-right: 0.3em; }
+.wordmark .stamp { margin-top: 0.45em; padding: 0.2em 0.55em; border: 3px solid var(--text); border-radius: 0; letter-spacing: 0.14em;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.6875rem; font-weight: 800;
+  transform: rotate(-4deg); box-shadow: 3px 3px 0 var(--t-pol); }
+
+.stand-banner { background: var(--pop); color: var(--on-pop); letter-spacing: 0.12em; padding-block: var(--s3);
+  clip-path: polygon(0 12%, 4% 0, 11% 10%, 19% 2%, 27% 11%, 36% 1%, 45% 9%, 54% 0, 63% 10%, 72% 2%, 81% 11%, 90% 1%, 100% 9%,
+    100% 90%, 94% 100%, 85% 89%, 76% 99%, 67% 90%, 58% 100%, 49% 91%, 40% 99%, 31% 89%, 22% 98%, 13% 90%, 5% 100%, 0 89%); }
+.stand-banner a { color: var(--on-pop); }
+
+nav.main a { position: relative; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.875rem;
+  border-top: 5px solid var(--t-mh); }
+nav.main a:nth-child(5n+2) { border-top-color: var(--t-mind); }
+nav.main a:nth-child(5n+3) { border-top-color: var(--t-school); }
+nav.main a:nth-child(5n+4) { border-top-color: var(--t-pol); }
+nav.main a:nth-child(5n) { border-top-color: var(--pop); }
+nav.main a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+nav.main a[aria-current="page"] { background: var(--pop); color: var(--on-pop); text-decoration: none; border-top-color: var(--text); }
+.menu summary { border: 2px solid var(--text); border-radius: 0; box-shadow: 3px 3px 0 var(--pop); text-transform: uppercase;
+  letter-spacing: 0.06em; font-weight: 800; }
+.menu nav a { text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; border-top: 2px dashed var(--border); }
+.menu nav a[aria-current="page"] { background: var(--pop); color: var(--on-pop); text-decoration: none; padding-left: var(--s3); }
+@media (max-width: 26rem) {
+  .wordmark { font-size: 1.6rem; }
+  .wordmark .stamp { font-size: 0.5625rem; letter-spacing: 0.1em; padding: 0.15em 0.4em; }
+  .menu summary { padding: 0 var(--s3); }
+}
