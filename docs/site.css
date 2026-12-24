@@ -1327,3 +1327,29 @@ footer .foot-mark { font-family: var(--editorial); font-weight: 700; font-size: 
 .sh-way-n { align-self: flex-start; padding: 1px 8px; background: #fff; color: #14111c; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 700; font-size: 0.8125rem; }
 @media (min-width: 48rem) { .sh-ways { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sh-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .sh .page-head .lede, .sh-way, .sh-h, .sh ol.path > li::before { transform: none !important; } }
+
+/* Loop round 12 (Dec 2026): About as a protest-era pamphlet manifesto. Poster title, the intro on taped paper,
+   section headings as bold pink and purple strips, the commitments as yellow highlighter chips. */
+.ab .page-head, .ab .page-body { max-width: 50rem; }
+.ab .page-head h1 { font-family: var(--interface); font-weight: 900; text-transform: uppercase; letter-spacing: -0.035em;
+  font-size: clamp(2.6rem, 1.4rem + 6vw, 6rem); line-height: 0.88; text-shadow: 3px 3px 0 var(--t-pol), 6px 6px 0 var(--t-mind); }
+.ab .page-head .lede { position: relative; margin-top: var(--s6); padding: var(--s6) var(--s5) var(--s5); background: var(--surface);
+  border: 2px solid var(--text); box-shadow: 7px 7px 0 var(--t-pol); transform: rotate(0.5deg); }
+.ab .page-head .lede::before, .ab .page-head .lede::after { content: ""; position: absolute; top: -12px; width: 90px; height: 24px;
+  background: rgb(255 225 77 / 0.75); pointer-events: none; }
+.ab .page-head .lede::before { left: 24px; transform: rotate(-5deg); }
+.ab .page-head .lede::after { right: 24px; transform: rotate(6deg); }
+.ab .page-body { padding: var(--s5); background-color: var(--canvas); border: 2px dashed var(--border);
+  background-image: radial-gradient(rgb(127 127 127 / 0.14) 1px, transparent 1.2px); background-size: 7px 7px; }
+.ab .page-body > h2 { margin: var(--s7) calc(-1 * var(--s5)) var(--s4); padding: var(--s3) var(--s5); background: var(--t-pol); color: #fff;
+  font-family: var(--interface); font-weight: 900; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.05;
+  font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.3rem); box-shadow: 0 6px 0 var(--text); }
+.ab .page-body > h2:first-child { margin-top: 0; }
+.ab .page-body > h2:nth-of-type(even) { background: var(--t-mind); transform: rotate(-0.6deg); }
+.ab .page-body > h2:nth-of-type(3n) { transform: rotate(0.5deg); }
+.ab .rules-page h3 { display: inline-block; margin: var(--s5) 0 var(--s2); padding: 1px 8px; background: var(--pop); color: var(--on-pop);
+  font-family: var(--interface); font-weight: 800; box-shadow: 3px 3px 0 var(--text); }
+.ab .page-body a:not(.more) { text-decoration-color: var(--pop); text-decoration-thickness: 2px; }
+@media (max-width: 47.99rem) { .ab .page-body { padding: var(--s4); } .ab .page-body > h2 { margin-inline: calc(-1 * var(--s4)); padding-inline: var(--s4); } }
+@media (prefers-reduced-motion: reduce) { .ab .page-head .lede, .ab .page-body > h2 { transform: none !important; } }
+@media (max-width: 47.99rem) { .ab .page-head h1 { text-shadow: 2px 2px 0 var(--t-pol); } }
