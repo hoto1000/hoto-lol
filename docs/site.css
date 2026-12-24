@@ -1028,3 +1028,44 @@ header.top { border-bottom: 4px solid var(--pop); }
   .vc-cover { padding: var(--s4); }
 }
 @media (prefers-reduced-motion: reduce) { .vc .vc-cover { transform: none; } }
+
+/* Loop round 4 (Dec 2026): cut-and-paste zine look for the front page below the featured grid.
+   Square paper scraps with an offset color block, a strip of tape, stamp labels and typewriter dates.
+   Only some pieces tilt. Decorations never take clicks (pointer-events: none) and sit behind no text. */
+.home { --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+.home .card { border-radius: 0; border-top: 0; border: 2px solid var(--text); padding: var(--s5) var(--s4) var(--s4);
+  background-color: var(--surface);
+  background-image: radial-gradient(rgb(127 127 127 / 0.14) 1px, transparent 1.2px); background-size: 6px 6px;
+  box-shadow: 7px 7px 0 var(--tc); }
+.home .card::before { content: ""; position: absolute; top: -12px; left: 50%; width: 84px; height: 24px; margin-left: -42px;
+  background: rgb(255 225 77 / 0.72); transform: rotate(-3deg); pointer-events: none;
+  clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 50%); }
+.home .card :is(h2, h3) a::after { border-radius: 0; }
+.home .card h3 { font-size: 1.45rem; line-height: 1.12; }
+.home .card .card-kicker { border-radius: 0; padding: 1px 8px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 800;
+  transform: rotate(-2deg); box-shadow: 2px 2px 0 var(--text); }
+.home .card-meta { font-family: var(--mono); font-size: 0.8125rem; letter-spacing: 0.02em; }
+.home .cards > .card:nth-child(3n+2) { transform: rotate(0.7deg); }
+.home .cards > .card:nth-child(4n) { transform: rotate(-0.6deg); }
+.home .cards > .card:nth-child(3n+2)::before { left: 18%; transform: rotate(4deg); }
+.home .card:hover, .home .card:focus-within { transform: translate(-2px, -2px) rotate(0deg); box-shadow: 10px 10px 0 var(--tc); }
+
+.home .shelf-head { border-bottom: 0; align-items: center; }
+.home .shelf-head h2 { display: inline-block; margin: 0; padding: 2px 12px 4px; background: var(--pop); color: var(--on-pop);
+  text-transform: uppercase; letter-spacing: 0.02em; transform: rotate(-1.2deg); box-shadow: 4px 4px 0 var(--tc, var(--text)); }
+.home .shelf-head { margin-bottom: var(--s6); border-bottom: 3px dashed var(--border); padding-bottom: var(--s3); }
+.home .shelf-apart { border-radius: 0; border: 3px dashed var(--muted); background: var(--surface); }
+.home .shelf-apart .card { background-color: var(--canvas); }
+
+.home .tiles ul { gap: var(--s4); }
+.home .tile { position: relative; border-radius: 0; min-height: 112px; border: 2px solid var(--text);
+  background-image: radial-gradient(rgb(0 0 0 / 0.22) 1.3px, transparent 1.5px); background-size: 8px 8px;
+  box-shadow: 5px 5px 0 var(--text); }
+.home .tiles li:nth-child(odd) .tile { transform: rotate(-1deg); }
+.home .tiles li:nth-child(even) .tile { transform: rotate(0.8deg); }
+.home .tile:hover, .home .tile:focus-visible { transform: translate(-2px, -2px) rotate(0deg); box-shadow: 8px 8px 0 var(--text); }
+.home .tile-name { font-size: 1.25rem; text-transform: uppercase; letter-spacing: 0.01em; text-shadow: 2px 2px 0 rgb(0 0 0 / 0.35); }
+.home .tile-count { align-self: flex-start; padding: 1px 8px; background: #fff; color: #14111c; font-family: var(--mono); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) {
+  .home .card, .home .tile, .home .shelf-head h2 { transform: none !important; }
+}
