@@ -1864,3 +1864,51 @@ footer .foot-mark { font-family: var(--editorial); font-weight: 700; font-size: 
   .fn .alist .arow::after { content: ""; display: block; height: 0.6in; margin-top: 0.08in;
     background: repeating-linear-gradient(transparent 0 0.29in, #777 0.29in 0.3in); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* Loop round 22 (Dec 2026): the zine becomes a periodical. /zine/ is a rack of collectible covers; each issue has its own page. */
+.znc { max-width: 60rem; }
+.znc-head { margin-bottom: var(--s6); }
+.znc-head h1 { margin: var(--s3) 0; font-family: var(--interface); font-weight: 900; text-transform: uppercase; letter-spacing: -0.04em; line-height: 0.88;
+  font-size: clamp(2.8rem, 1.2rem + 8vw, 6.5rem); text-shadow: 4px 4px 0 var(--pop); }
+.zc-rack { list-style: none; margin: 0 0 var(--s7); padding: var(--s5) var(--s4) 0; display: grid; gap: var(--s6) var(--s5); grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  border-bottom: 14px solid var(--text); }
+.zc-rack li { display: flex; justify-content: center; align-items: flex-end; }
+.zc { position: relative; display: flex; flex-direction: column; gap: var(--s2); width: 100%; max-width: 17rem; aspect-ratio: 17 / 22; padding: var(--s4); overflow: hidden;
+  border: 3px solid #111; text-decoration: none; box-shadow: 5px 0 0 rgb(0 0 0 / 0.25), 9px 0 0 rgb(0 0 0 / 0.12); transition: transform 160ms ease; }
+a.zc:hover { transform: translateY(-8px) rotate(-1.5deg); }
+a.zc:focus-visible { outline: 4px solid var(--ring); outline-offset: 5px; }
+.zc span { display: block; }
+.zc-no { align-self: flex-start; padding: 2px 8px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.zc-mast { font-family: var(--interface); font-weight: 900; font-size: 2.2rem; letter-spacing: -0.04em; line-height: 0.9; }
+.zc-mast i { font-style: normal; }
+.zc-title { margin-top: auto; font-weight: 900; line-height: 0.95; font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.3rem); overflow-wrap: normal; }
+.zc-line { font-size: 0.9rem; line-height: 1.35; }
+.zc-date { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
+/* cover A: yellow photocopy with halftone sun */
+.zc-a { background-color: #ffd23f; color: #111; font-family: var(--interface);
+  background-image: radial-gradient(circle at 76% 36%, #111 0 12%, transparent 13.5%), radial-gradient(rgb(0 0 0 / 0.22) 1.2px, transparent 1.4px); background-size: auto, 6px 6px; }
+.zc-a .zc-no { background: #111; color: #ffd23f; }
+.zc-a .zc-title { text-transform: uppercase; }
+/* cover B: black with fluorescent eye rings */
+.zc-b { background-color: #0d0d0d; color: #fff; font-family: Georgia, "Times New Roman", serif;
+  background-image: radial-gradient(ellipse 34% 15% at 66% 37%, transparent 0 56%, #39ff6a 58% 66%, transparent 68%), radial-gradient(circle at 66% 37%, #ff4fa0 0 4.5%, #0d0d0d 5% 6.5%, #fff 7% 8%, transparent 8.5%); }
+.zc-b .zc-no { background: #39ff6a; color: #0d0d0d; }
+.zc-b .zc-mast i { color: #ff4fa0; }
+.zc-b .zc-title { font-style: italic; }
+/* spare cover styles for future issues */
+.zc-c { background: #b8235a; color: #fff; font-family: var(--interface); background-image: repeating-linear-gradient(135deg, transparent 0 18px, rgb(0 0 0 / 0.18) 18px 36px); }
+.zc-c .zc-no { background: #fff; color: #111; }
+.zc-d { background: #f4f1e8; color: #111; font-family: "Courier New", Courier, monospace; background-image: linear-gradient(#111 0 12%, transparent 12% 88%, #111 88%); }
+.zc-d .zc-no, .zc-d .zc-date { color: #f4f1e8; background: none; }
+.zc-b-page .zn-cover { background-color: #0d0d0d; color: #fff; background-image: radial-gradient(rgb(57 255 106 / 0.25) 1px, transparent 1.3px); box-shadow: 10px 10px 0 #39ff6a; }
+.zc-b-page .zn-cover .zn-toc a, .zc-b-page .zn-cover .zn-lede, .zc-b-page .zn-cover .zn-in { color: #fff; }
+.zc-b-page .zn-cover .zn-pg, .zc-b-page .zn-cover .zn-how { color: #cfcfcf; }
+.zc-b-page .zn-cover .zn-issue { background: #39ff6a; color: #0d0d0d; }
+.zc-b-page .zn-cover .zn-mast > span { color: #ff4fa0; }
+.zn-kick { text-wrap: balance; }
+.zn-more { margin: 0 0 var(--s6); }
+.zn-more ul { list-style: none; margin: 0; padding: 0; border-top: 6px double var(--text); }
+.zn-more a { display: flex; align-items: center; min-height: 44px; border-bottom: 1px dashed var(--border); color: var(--text); font-family: var(--interface); font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { a.zc { transition: none; } a.zc:hover { transform: none; } }
+@media print { .zn-more { display: none !important; } .zc-b-page .zn-cover, .zc-b-page .zn-cover * { background: #fff !important; color: #000 !important; }
+  .zc-b-page .zn-cover .zn-issue, .zc-b-page .zn-cover .zn-kick { background: #000 !important; color: #fff !important; } }
