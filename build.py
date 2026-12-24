@@ -1237,11 +1237,34 @@ def subject_links(current=None):
             f'<p><a href="/blog/archive/">See every post in the archive</a></p></nav>')
 
 
+def subject_story(p, lead=False):
+    f = frame(p["slug"])
+    cls = "sz-lead" if lead else "sz-card"
+    return (f'<article class="{cls}"><p class="sz-kind">{esc(f["kind"])}</p>'
+            f'<h2 class="sz-title"><a href="/blog/{p["slug"]}/">{esc(p["title"])}</a></h2>'
+            f'<p class="sz-sum">{esc(p["summary"])}</p>'
+            f'<p class="sz-meta"><time datetime="{p["date"]}">{nice(p["date"])}</time> · {minutes(p["slug"])} min read</p></article>')
+
+
 def subject_page(theme):
+    """Each subject as its own mini-zine: a big masthead in the subject color, the newest story as the lead,
+    then every other listed story on that subject once, in a cut-and-paste grid."""
     items = sorted((p for p in listed() if frame(p["slug"])["theme"] == theme), key=lambda p: p["date"], reverse=True)
     n = len(items)
-    return simple("Subject", esc(theme), f"{n} post{'s' if n != 1 else ''}, newest first.",
-                  f'<ul class="alist">{"".join(archive_row(p) for p in items)}</ul>' + subject_links(theme))
+    if items:
+        rest = "".join(f"<li>{subject_story(p)}</li>" for p in items[1:])
+        stories = subject_story(items[0], lead=True) + (f'<ul class="sz-grid">{rest}</ul>' if rest else "")
+    else:
+        stories = '<p class="sz-empty">Nothing here yet. <a href="/blog/archive/">See every post in the archive</a>.</p>'
+    return f"""<div class="page sz {THEME_CLASS[theme]}">
+<header class="sz-head"><p class="sz-issue">A hoto.lol zine</p><h1>{esc(theme)}</h1>
+<p class="sz-count">{n} post{'s' if n != 1 else ''}, newest first.</p></header>
+<div class="page-body">
+{stories}
+{subject_links(theme)}
+</div>
+</div>
+"""
 
 
 LATEST_ON_HOME = 8
