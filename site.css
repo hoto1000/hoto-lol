@@ -1387,3 +1387,65 @@ footer .foot-mark { font-family: var(--editorial); font-weight: 700; font-size: 
   box-shadow: 6px 6px 0 var(--t-pol); transform: rotate(-1deg); }
 .rh-btn:hover { transform: translate(-2px, -2px) rotate(0); box-shadow: 8px 8px 0 var(--t-pol); }
 @media (prefers-reduced-motion: reduce) { .rh-cover, .rh-btn { transform: none !important; } }
+
+/* Loop round 14 (Dec 2026): the printable zine at /zine/. A photocopied mini-issue: cover, contents, four spreads. */
+.zn { max-width: 52rem; }
+.zn-cover, .zn-spread { position: relative; margin: 0 0 var(--s7); padding: var(--s6) var(--s5); border: 3px solid var(--text);
+  background-color: var(--canvas); background-image: radial-gradient(rgb(127 127 127 / 0.16) 1px, transparent 1.2px); background-size: 6px 6px; }
+.zn-cover { box-shadow: 10px 10px 0 var(--pop); transform: rotate(-0.6deg); }
+.zn-issue { display: inline-block; margin: 0 0 var(--s4); padding: 2px 8px; background: var(--text); color: var(--canvas);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.zn-cover h1 { margin: 0 0 var(--s4); font-family: var(--interface); font-weight: 900; line-height: 0.88; letter-spacing: -0.04em; }
+.zn-mast { display: block; font-size: clamp(3rem, 1.2rem + 9vw, 7.5rem); text-transform: lowercase; }
+.zn-mast > span { color: var(--pop); }
+.zn-kick { display: inline-block; margin-top: var(--s3); padding: 4px 10px; background: var(--t-pol); color: #fff; transform: rotate(-2deg);
+  font-size: clamp(1.1rem, 0.9rem + 1vw, 1.6rem); text-transform: uppercase; letter-spacing: 0.02em; }
+.zn-lede { max-width: 36rem; font-size: 1.15rem; line-height: 1.45; }
+.zn-in { margin: var(--s5) 0 var(--s2); font-family: var(--interface); font-size: 1rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; }
+.zn-toc { list-style: none; margin: 0; padding: 0; border-top: 6px double var(--text); }
+.zn-toc li { display: flex; gap: var(--s3); align-items: baseline; border-bottom: 1px dashed var(--border); }
+.zn-toc a { display: flex; align-items: center; min-height: 44px; color: var(--text); font-family: var(--editorial); font-weight: 700; font-size: 1.1rem; line-height: 1.25; }
+.zn-pg { flex: none; min-width: 3em; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 800; color: var(--muted); }
+.zn-how { margin: var(--s4) 0 0; font-family: var(--interface); font-size: var(--fs-meta); color: var(--muted); }
+.zn-spread { border-top: 18px solid var(--tc); box-shadow: 8px 8px 0 var(--text); }
+.zn-spread:nth-of-type(odd) { transform: rotate(0.5deg); }
+.zn-spread:nth-of-type(even) { transform: rotate(-0.5deg); }
+.zn-num { position: absolute; top: var(--s3); right: var(--s4); margin: 0; font-family: var(--interface); font-weight: 900; line-height: 1;
+  font-size: clamp(3rem, 2rem + 5vw, 6rem); color: var(--tc); opacity: 0.9; }
+.zn-sub { display: inline-block; margin: 0 0 var(--s3); padding: 2px 8px; background: var(--tc); color: #fff;
+  font-family: var(--interface); font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.page .zn-spread h2 { margin: 0 0 var(--s4); padding-right: 4.5rem; font-family: var(--interface); font-weight: 900; line-height: 1;
+  font-size: clamp(1.7rem, 1.1rem + 2.6vw, 3rem); letter-spacing: -0.02em; text-wrap: balance; }
+.zn-spread h2 a { color: var(--text); text-decoration: none; }
+.zn-spread h2 a:hover { text-decoration: underline; text-decoration-color: var(--tc); text-decoration-thickness: 4px; }
+.zn-sum { margin: 0 0 var(--s5); padding-left: var(--s4); border-left: 6px solid var(--tc); font-family: var(--editorial); font-size: 1.2rem; line-height: 1.45; }
+.zn-url { margin: 0; padding: var(--s3); border: 2px dashed var(--text); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.9375rem; overflow-wrap: anywhere; }
+.zn-url a { color: var(--text); font-weight: 700; }
+.zn-folio { margin: var(--s4) 0 0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.75rem; color: var(--muted); text-align: right; }
+.home .rh-cta { display: flex; flex-wrap: wrap; gap: var(--s4); }
+.zn-btn { font-size: 1.25rem; min-height: 60px; text-transform: uppercase; letter-spacing: 0.02em; border: 3px solid var(--text);
+  background: var(--canvas); color: var(--text); box-shadow: 6px 6px 0 var(--t-mh); transform: rotate(1deg); }
+.zn-btn:hover { transform: translate(-2px, -2px) rotate(0); box-shadow: 8px 8px 0 var(--t-mh); }
+@media (max-width: 47.99rem) { .zn-cover, .zn-spread { padding: var(--s5) var(--s4); } .zn-cover { box-shadow: 6px 6px 0 var(--pop); } }
+@media (max-width: 30rem) { .zn-num { position: static; font-size: 2.75rem; margin-bottom: var(--s2); } .page .zn-spread h2 { padding-right: 0; } }
+.page .zn-spread h2 { overflow-wrap: normal; word-break: normal; }
+@media (prefers-reduced-motion: reduce) { .zn-cover, .zn-spread, .zn-kick, .zn-btn { transform: none !important; } }
+/* Zine on paper: US Letter, black and white, cover and each story on its own page. Only the zine page is affected. */
+@media print {
+  body:has(.zn) header.top, body:has(.zn) footer, body:has(.zn) .zn-back, body:has(.zn) .zn-how { display: none !important; }
+  body:has(.zn) main, body:has(.zn) .zn { max-width: none !important; width: auto; margin: 0; padding: 0; }
+  .zn-cover, .zn-spread { transform: none !important; box-shadow: none; background-image: none; border: 2px solid #000; margin: 0;
+    break-inside: avoid; break-after: page; color: #000; }
+  .zn-spread { border-top: 10px solid #000; }
+  .zn-spread:last-of-type { break-after: auto; }
+  .zn-issue, .zn-kick, .zn-sub { background: #000 !important; color: #fff !important; transform: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .zn-mast > span, .zn-num { color: #000; }
+  .zn-sum { border-left-color: #000; }
+  .zn-url a::after { content: none !important; }
+  .zn-cover, .zn-spread { padding: 0.4in; }
+  .page .zn-spread h2 { font-size: 2.6rem; }
+  .zn-sum { font-size: 1.35rem; }
+  .zn-url { font-size: 1rem; }
+  .zn a { color: #000; text-decoration: none; }
+}

@@ -1406,7 +1406,7 @@ def front_page():
 <div class="ft-grid">{feature(feats[0], lead=True)}<div class="ft-side">{"".join(feature(p) for p in feats[1:])}</div></div>
 </div>
 <nav class="tiles" aria-label="Subjects"><ul>{tiles}</ul></nav>
-<p class="rh-cta"><a class="btn-big rh-btn" href="/rabbit-holes/">Down the rabbit hole <span aria-hidden="true">→</span></a></p>
+<p class="rh-cta"><a class="btn-big rh-btn" href="/rabbit-holes/">Down the rabbit hole <span aria-hidden="true">→</span></a> <a class="btn-big zn-btn" href="/zine/">Print the zine <span aria-hidden="true">→</span></a></p>
 {"".join(x for x in shelves.split("\n") if 'class="shelf t-pol' not in x)}
 <section class="videos" aria-labelledby="videos-h">
 <div class="shelf-head"><h2 id="videos-h">Watch the videos</h2><a class="shelf-all" href="{TIKTOK_URL}" rel="noopener">Follow on TikTok</a></div>
@@ -1684,6 +1684,46 @@ def rabbit_holes_page():
     return f'<div class="rhs">{out}</div><p><a class="more" href="/blog/archive/">See every post in the archive</a></p>'
 
 
+# The printable zine: issue 1, one listed post from each subject (build loop round 14).
+# Change ZINE_PICKS to make a new issue; build.py stops unless it is one listed post per subject.
+ZINE_ISSUE = "01"
+ZINE_PICKS = ["the-grandmothers-on-the-bench", "a-school-should-be-a-harbor",
+              "what-arendt-meant-by-the-banality-of-evil", "what-im-learning-about-third-parties"]
+
+
+def zine_page():
+    shown = {p["slug"] for p in listed()}
+    picks = [post(x) for x in ZINE_PICKS if x in shown]
+    themes = [frame(p["slug"])["theme"] for p in picks]
+    if len(picks) != 4 or len(set(ZINE_PICKS)) != 4 or sorted(themes) != sorted(THEMES):
+        raise SystemExit(f"ZINE_PICKS needs four different listed posts, one per subject; got {ZINE_PICKS}")
+    contents = "".join(f'<li><span class="zn-pg" aria-hidden="true">p. {i + 2}</span>'
+                       f'<a href="#zn-{i + 1}">{esc(p["title"])}</a></li>' for i, p in enumerate(picks))
+    spreads = ""
+    for i, (p, t) in enumerate(zip(picks, themes)):
+        url = f"{SITE_URL}/blog/{p['slug']}/"
+        spreads += (f'<section class="zn-spread {THEME_CLASS[t]}" id="zn-{i + 1}" aria-labelledby="zn-h{i + 1}">'
+                    f'<p class="zn-num" aria-hidden="true">{i + 1:02d}</p>'
+                    f'<p class="zn-sub">{esc(t)}</p>'
+                    f'<h2 id="zn-h{i + 1}"><a href="/blog/{p["slug"]}/">{esc(p["title"])}</a></h2>'
+                    f'<p class="zn-sum">{esc(p["summary"])}</p>'
+                    f'<p class="zn-url">Read it all at <a href="/blog/{p["slug"]}/">{esc(url.removeprefix("https://"))}</a></p>'
+                    f'<p class="zn-folio" aria-hidden="true">hoto.lol &middot; issue {ZINE_ISSUE} &middot; p. {i + 2}</p></section>')
+    return f"""<div class="page zn">
+<section class="zn-cover" aria-labelledby="zn-title">
+<p class="zn-issue">Issue {ZINE_ISSUE} &middot; free &middot; print it, fold it, pass it on</p>
+<h1 id="zn-title"><span class="zn-mast">hoto<span>.lol</span></span> <span class="zn-kick">the printable zine</span></h1>
+<p class="zn-lede">Four stories, one from each corner of the site. Print this page on letter paper, black and white is fine, and bring it to a friend or a reading circle.</p>
+<h2 class="zn-in">In this issue</h2>
+<ol class="zn-toc">{contents}</ol>
+<p class="zn-how">To print: use your browser's Print button, or save as PDF. The menu and buttons stay off the paper.</p>
+</section>
+{spreads}
+<p class="zn-back"><a class="more" href="/blog/archive/">See every post in the archive</a></p>
+</div>
+"""
+
+
 def build():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -1913,6 +1953,9 @@ def build():
           "Four reading paths through hoto.lol, a few posts each, picked by hand.",
           simple("Reading paths", "Down the rabbit hole", "Four reading paths through the site. Each is a few posts that talk to each other, picked by hand. Start anywhere.",
                  rabbit_holes_page()).replace('<div class="page">', '<div class="page rhp">', 1)))
+    write("zine/index.html", page("/zine/", "The printable zine, issue " + ZINE_ISSUE,
+          "A free, printable mini-issue of hoto.lol: four stories, one from each subject, made for letter paper.",
+          zine_page()))
     write("reading-list/index.html", page("/reading-list/", "Reading list", "Seven books I'm reading to understand capitalism and what people have done about it, with what each one argues and one strong view from the other side.", simple(
         "Get organized", "Reading list",
         "These are the books I'm reading to understand how our economy got this way, and what people have done to change it. I'm still learning, so read them with me and argue with them too.",
@@ -2044,7 +2087,7 @@ def build():
         + '<p class="actions"><a class="cta" href="/blog/">Back to the blog</a></p>')))
 
 
-SITEMAP_PAGES = ["/blog/", "/blog/archive/", "/start-here/", "/rabbit-holes/", "/where-do-you-stand/", "/social-location/", "/podcasts/", "/how-i-argue/", "/philly/", "/reading-circle/", "/reading-list/", "/privacy/"]
+SITEMAP_PAGES = ["/blog/", "/blog/archive/", "/start-here/", "/rabbit-holes/", "/zine/", "/where-do-you-stand/", "/social-location/", "/podcasts/", "/how-i-argue/", "/philly/", "/reading-circle/", "/reading-list/", "/privacy/"]
 
 
 def write_sitemap():
