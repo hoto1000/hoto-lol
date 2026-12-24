@@ -1280,12 +1280,38 @@ def card(p, cls="card", h="h3"):
             f'<p class="card-meta"><time datetime="{p["date"]}">{nice(p["date"])}</time> · {minutes(p["slug"])} min read</p></article>')
 
 
+# Front-page featured grid: one big lead story plus four smaller ones. Swap slugs here to rotate them;
+# the first must be a Mental health post. build.py refuses to build if a slug is not a listed post.
+FEATURED = ["love-that-showed-up-as-food", "fearless-speech-for-regular-people", "a-school-should-be-a-harbor",
+            "the-grandmothers-on-the-bench", "the-watcher-in-your-pocket"]
+
+
+def featured_posts(posts):
+    by_slug = {p["slug"]: p for p in posts}
+    missing = [s for s in FEATURED if s not in by_slug]
+    if missing or len(FEATURED) != 5 or len(set(FEATURED)) != 5:
+        raise SystemExit(f"FEATURED needs 5 different listed post slugs; not listed: {missing}")
+    if frame(FEATURED[0])["theme"] != "Mental health":
+        raise SystemExit("FEATURED[0] must be a Mental health post")
+    return [by_slug[s] for s in FEATURED]
+
+
+def feature(p, lead=False):
+    f = frame(p["slug"])
+    h = "h2" if lead else "h3"
+    sum_ = f'<p class="ft-sum">{esc(p["summary"])}</p>'
+    return (f'<article class="ft {"ft-lead " if lead else ""}{THEME_CLASS[f["theme"]]}">'
+            f'<p class="ft-kicker">{esc(f["theme"])}</p>'
+            f'<{h} class="ft-title"><a href="/blog/{p["slug"]}/">{esc(p["title"])}</a></{h}>{sum_}'
+            f'<p class="ft-meta"><time datetime="{p["date"]}">{nice(p["date"])}</time> · {minutes(p["slug"])} min read</p></article>')
+
+
 def front_page():
     posts = sorted(listed(), key=lambda p: p["date"], reverse=True)
+    feats = featured_posts(posts)
     videos = sorted([p for p in POSTS if frame(p["slug"])["kind"] == "Video script" and p["slug"] not in AI_DRAFTED],
                     key=lambda p: p["date"], reverse=True)
-    lead = next((p for p in posts if frame(p["slug"])["theme"] == "Mental health"), posts[0])
-    rest = [p for p in posts if p is not lead]
+    rest = [p for p in posts if p not in feats]
     tiles = "".join(f'<li><a class="tile {THEME_CLASS[t]}" href="{subject_path(t)}"><span class="tile-name">{esc(t)}</span>'
                     f'<span class="tile-count">{sum(frame(p["slug"])["theme"] == t for p in posts)} posts</span></a></li>'
                     for t in FRONT_ORDER)
@@ -1306,7 +1332,7 @@ def front_page():
 <div class="home-hero">
 <p class="home-by">By Nick, a therapy student in San Diego.</p>
 <h1 class="sr-only">otohay blog</h1>
-{card(lead, "card card-lead", "h2")}
+<div class="ft-grid">{feature(feats[0], lead=True)}<div class="ft-side">{"".join(feature(p) for p in feats[1:])}</div></div>
 </div>
 <nav class="tiles" aria-label="Subjects"><ul>{tiles}</ul></nav>
 {"".join(x for x in shelves.split("\n") if 'class="shelf t-pol' not in x)}

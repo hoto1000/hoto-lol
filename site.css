@@ -965,3 +965,35 @@ header.top { border-bottom: 4px solid var(--pop); }
   .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .vids { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* Loop round 1 (Dec 2026): magazine featured grid on the front page. One big lead story and four smaller ones,
+   picked in FEATURED in build.py. Square edges, big type, a thick subject-color rule. Each story is one big link. */
+.ft-grid { display: grid; gap: var(--s5); margin-bottom: var(--s5); }
+.ft { position: relative; display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4) 0 var(--s4);
+  border-top: 6px solid var(--tc); }
+.ft-kicker { margin: 0; align-self: flex-start; padding: 2px 8px; background: var(--tc); color: #fff;
+  font-family: var(--interface); font-size: var(--fs-meta); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+.ft-title { margin: 0; font-family: var(--editorial); font-weight: 700; font-size: clamp(1.35rem, 1.1rem + 1vw, 1.7rem); line-height: 1.12; }
+.ft-title a { color: var(--text); text-decoration: none; }
+.ft-title a::after { content: ""; position: absolute; inset: 0; }
+.ft-title a:focus-visible { outline: none; }
+.ft:focus-within { outline: 3px solid var(--ring); outline-offset: 4px; }
+.ft:hover .ft-title a { text-decoration: underline; text-decoration-color: var(--pop); text-decoration-thickness: 4px; text-underline-offset: 6px; }
+.ft-sum { margin: 0; color: var(--muted); line-height: 1.5; font-size: 1rem; }
+.ft-meta { margin: auto 0 0; font-family: var(--interface); font-size: var(--fs-meta); color: var(--muted); }
+.ft-lead { border-top: 0; padding: var(--s6) var(--s5); background: var(--tc); }
+.ft-lead .ft-kicker { background: var(--pop); color: var(--on-pop); }
+.ft-lead .ft-title { font-size: clamp(2.1rem, 1.4rem + 3.6vw, 4rem); line-height: 1.02; letter-spacing: -0.01em; }
+.ft-lead .ft-title a, .ft-lead .ft-sum, .ft-lead .ft-meta { color: #fff; }
+.ft-lead .ft-sum { font-size: 1.2rem; max-width: 32em; }
+.ft-side { display: grid; gap: var(--s4); }
+@media (min-width: 48rem) {
+  .ft-side { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s5); }
+}
+@media (min-width: 64rem) {
+  .ft-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: stretch; }
+  .ft-lead { justify-content: flex-end; min-height: 30rem; }
+  .ft-side { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .ft-side .ft { padding: var(--s3) 0 var(--s4); border-top-width: 5px; }
+  .ft-side .ft-sum { display: none; }
+}
