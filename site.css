@@ -1292,3 +1292,38 @@ footer .foot-mark { font-family: var(--editorial); font-weight: 700; font-size: 
 @media (min-width: 48rem) { .foot-groups { grid-template-columns: 2fr 1.2fr 1fr; } .foot-group:first-child ul { columns: 2; } }
 @media (prefers-reduced-motion: reduce) { .rss-sticker { transform: none !important; } }
 @media (max-width: 47.99rem) { footer { padding: var(--s5) var(--s4); } .foot-big { text-shadow: 2px 2px 0 var(--t-mind), 4px 4px 0 var(--t-pol); } }
+
+/* Loop round 11 (Dec 2026): Start here as a zine's opening spread. The intro is an editor's note on lined,
+   taped paper; the steps get stamped numbers; then four colored ways in and one pick per subject. */
+.sh .page-body { max-width: 52rem; }
+.sh .page-head { max-width: 52rem; }
+.sh .page-head h1 { font-family: var(--interface); font-weight: 900; text-transform: uppercase; letter-spacing: -0.03em;
+  font-size: clamp(2.4rem, 1.4rem + 4.5vw, 4.8rem); line-height: 0.92; }
+.sh .page-head .lede { position: relative; margin-top: var(--s6); padding: var(--s6) var(--s5) var(--s5); background-color: var(--surface);
+  background-image: repeating-linear-gradient(180deg, transparent 0 calc(1.5em - 1px), rgb(127 127 127 / 0.25) calc(1.5em - 1px) 1.5em);
+  background-position: 0 var(--s6); border: 2px solid var(--text); box-shadow: 7px 7px 0 var(--pop); transform: rotate(-0.4deg);
+  line-height: 1.5; }
+.sh .page-head .lede::before { content: "Editor's note"; position: absolute; top: -14px; left: var(--s4); padding: 2px 10px;
+  background: var(--text); color: var(--canvas); font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; transform: rotate(-2deg); }
+.sh .page-head .lede::after { content: ""; position: absolute; top: -12px; right: 32px; width: 90px; height: 24px; background: rgb(255 225 77 / 0.75);
+  transform: rotate(5deg); pointer-events: none; }
+.sh ol.path > li::before { border-radius: 0; background: var(--pop); color: var(--on-pop); border: 2px solid var(--text); transform: rotate(-4deg);
+  font-weight: 900; box-shadow: 2px 2px 0 var(--text); }
+.sh ol.path > li { border-top: 2px dashed var(--border); }
+.sh ol.path h2 { font-family: var(--editorial); font-weight: 700; }
+.sh-sec { margin: var(--s7) 0; }
+.page-body .sh-h { display: inline-block; margin: 0 0 var(--s5); padding: 2px 12px 4px; background: var(--pop); color: var(--on-pop);
+  font-family: var(--interface); font-weight: 900; font-size: var(--step-2); text-transform: uppercase; transform: rotate(-1.2deg);
+  box-shadow: 4px 4px 0 var(--text); }
+.sh-ways { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
+.sh-way { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s3); min-height: 120px; padding: var(--s4);
+  background-color: var(--tc); color: #fff; text-decoration: none; border: 2px solid var(--text); box-shadow: 5px 5px 0 var(--text);
+  background-image: radial-gradient(rgb(0 0 0 / 0.22) 1.3px, transparent 1.5px); background-size: 8px 8px; }
+.sh-ways li:nth-child(odd) .sh-way { transform: rotate(-0.8deg); }
+.sh-ways li:nth-child(even) .sh-way { transform: rotate(0.8deg); }
+.sh-way:hover, .sh-way:focus-visible { transform: translate(-2px, -2px) rotate(0); box-shadow: 8px 8px 0 var(--text); text-decoration: none; color: #fff; }
+.sh-way-name { font-family: var(--interface); font-weight: 900; font-size: 1.25rem; line-height: 1.1; text-transform: uppercase; }
+.sh-way-n { align-self: flex-start; padding: 1px 8px; background: #fff; color: #14111c; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 700; font-size: 0.8125rem; }
+@media (min-width: 48rem) { .sh-ways { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sh-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .sh .page-head .lede, .sh-way, .sh-h, .sh ol.path > li::before { transform: none !important; } }
