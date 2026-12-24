@@ -1692,6 +1692,28 @@ def library(html_):
                        '<header class="page-head"><p class="lib-stamp" aria-hidden="true">hoto.lol free library</p>', 1)
 
 
+# Reading circle as a clubhouse (build loop round 19). Wraps each existing section (h2 to the next h2)
+# in a sheet on the folding table; the words and links are untouched. Print styles live in site.css.
+RC_SHEETS = {"start": "rc-clip", "questions": "rc-notebook", "list": "rc-books", "rules": "rc-card", "next": "rc-note"}
+
+
+def clubhouse(html_):
+    head, sep, rest = html_.partition('<h2 id="start">')
+    body, tail_sep, tail = (sep + rest).rpartition("</div>\n</div>")
+    parts = re.split(r'(?=<h2 id=")', body)
+    out = ""
+    for part in parts:
+        m = re.match(r'<h2 id="([^"]+)">', part)
+        if not m:
+            out += part
+            continue
+        out += f'<section class="rc-sheet {RC_SHEETS.get(m.group(1), "rc-note")}">{part.rstrip()}</section>\n'
+    html_ = head + out + tail_sep + tail
+    html_ = html_.replace('<div class="page">', '<div class="page rc">', 1)
+    return html_.replace('<header class="page-head">',
+                         '<header class="page-head"><p class="rc-pin" aria-hidden="true">Reading circle &middot; free &middot; DIY</p>', 1)
+
+
 # Rabbit holes: four hand-picked reading paths across subjects (build loop round 13).
 # Each needs 3 to 5 different listed posts; build.py stops otherwise.
 RABBIT_HOLES = [
@@ -2000,7 +2022,7 @@ def build():
 <p><a class="more" href="/blog/">← Back to the blog</a></p>""")))
 
     # Start a reading circle: a plain how-to for a small study group (no sign-up, no asks for money).
-    write("reading-circle/index.html", page("/reading-circle/", "Start a reading circle", "A simple way to start a small reading group with friends: five steps, four questions for every meeting, and a six-week reading list.", simple(
+    write("reading-circle/index.html", page("/reading-circle/", "Start a reading circle", "A simple way to start a small reading group with friends: five steps, four questions for every meeting, and a six-week reading list.", clubhouse(simple(
         "Get organized", "Start a reading circle",
         "A lot of big movements started small, with a few people reading and talking at a kitchen table. You can start one with your friends this week. You don't need to be an expert. I'm still learning too.",
         """<p class="actions"><a class="cta" href="/handouts/reading-circle-packet.pdf">Print the reading circle packet (PDF, 7 pages)</a></p>
@@ -2040,7 +2062,7 @@ def build():
 <p>When your circle is ready to act, the <a href="/philly/">Philly organizing list</a> has places to plug in, from block captains to tenant groups.</p>
 <p>There's a <a href="/handouts/reading-circle-packet.pdf">printable packet</a> with a one-page handout for each week. Change anything to fit your group.</p>
 <p class="actions"><a class="cta" href="/philly/">Get organized in Philly</a></p>
-<p><a class="more" href="/blog/">← Back to the blog</a></p>""")))
+<p><a class="more" href="/blog/">← Back to the blog</a></p>"""))))
 
     # Reading list: Nick's books, grouped, with what each argues and why it's on the path.
     # No buy or affiliate links; sources are plain links to publishers and reference pages.

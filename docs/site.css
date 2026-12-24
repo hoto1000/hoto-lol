@@ -1670,3 +1670,82 @@ footer .foot-mark { font-family: var(--editorial); font-weight: 700; font-size: 
 .lib .page-body { max-width: 52rem; }
 .lib .page-body > h2 { outline: 2px solid var(--text); outline-offset: 0; }
 @media (prefers-reduced-motion: reduce) { .bk-cover, .lib .page-head h1, .lib-stamp { transform: none !important; } }
+
+/* Loop round 19 (Dec 2026): the reading circle as a basement clubhouse. Folding-table sheets, notebook prompts, print-ready. */
+.rc { --rc-paper: #fbf8ef; --rc-ink: #1d1a16; --rc-blue: #1f3b73; --rc-hl: #ffe45c; max-width: 56rem; }
+.rc .page-head { position: relative; padding: var(--s6) var(--s5) var(--s5); background: #ffd23f; color: var(--rc-ink); border: 3px solid var(--rc-ink);
+  box-shadow: 8px 8px 0 var(--rc-ink); transform: rotate(-0.6deg);
+  background-image: radial-gradient(rgb(0 0 0 / 0.13) 1px, transparent 1.3px); background-size: 5px 5px; }
+.rc .page-head::before { content: ""; position: absolute; top: -12px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%;
+  background: #d12f2f; box-shadow: inset -3px -3px 0 rgb(0 0 0 / 0.3), 0 2px 3px rgb(0 0 0 / 0.4); pointer-events: none; }
+.rc-pin { display: inline-block; margin: 0 0 var(--s3); padding: 2px 8px; border: 2px dashed var(--rc-ink); color: var(--rc-ink);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.rc .page-head .kicker { color: var(--rc-ink); }
+.rc .page-head h1 { margin: var(--s1) 0 var(--s3); color: var(--rc-ink); font-family: var(--interface); font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em;
+  line-height: 0.92; font-size: clamp(2.2rem, 1rem + 5.5vw, 4.6rem); overflow-wrap: normal; }
+.rc .page-head .lede { color: var(--rc-ink); max-width: 38rem; }
+.rc .page-body { max-width: none; }
+.rc .page-body > .actions { margin: var(--s6) 0; }
+.rc-sheet { position: relative; margin: 0 0 var(--s7); padding: var(--s5); background: var(--rc-paper); color: var(--rc-ink); border: 1px solid #b9b09a;
+  box-shadow: 3px 4px 0 rgb(0 0 0 / 0.25); }
+.rc-sheet > h2 { margin-top: 0; color: var(--rc-ink); }
+.rc-sheet p, .rc-sheet li, .rc-sheet strong, .rc-sheet cite { color: var(--rc-ink); }
+.rc-sheet a:not(.cta) { color: var(--rc-blue); text-decoration-thickness: 2px; }
+.rc-sheet a:focus-visible { outline: 3px solid var(--rc-blue); outline-offset: 3px; }
+.rc-sheet .more { color: var(--rc-blue); }
+/* clipped sheet: a binder clip on top */
+.rc-clip { transform: rotate(0.5deg); padding-top: var(--s6); }
+.rc-clip::before { content: ""; position: absolute; top: -14px; left: var(--s5); width: 64px; height: 26px; border: 4px solid #2b2b2b; border-bottom-width: 10px; border-radius: 4px 4px 2px 2px; pointer-events: none; }
+.rc-clip > h2 { font-family: var(--interface); font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; }
+.rc-clip li { margin-bottom: var(--s2); }
+/* notebook paper: the four questions */
+.rc-notebook { padding-left: calc(var(--s5) + 2rem); transform: rotate(-0.7deg); line-height: 2rem; border-color: #9fb7d4;
+  background-color: #fffef8; background-image: linear-gradient(90deg, transparent calc(var(--s5) + 1.2rem), rgb(209 47 47 / 0.45) calc(var(--s5) + 1.2rem) calc(var(--s5) + 1.3rem), transparent calc(var(--s5) + 1.3rem)),
+    repeating-linear-gradient(transparent 0 calc(2rem - 1px), rgb(70 120 190 / 0.3) calc(2rem - 1px) 2rem); }
+.rc-notebook::after { content: ""; position: absolute; top: var(--s5); bottom: var(--s5); left: 10px; width: 14px; pointer-events: none;
+  background: radial-gradient(circle, var(--canvas) 0 5px, transparent 5.5px) 0 0 / 14px 3rem repeat-y; }
+.rc-notebook > h2 { font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", "Marker Felt", cursive; font-weight: 700; color: var(--rc-blue);
+  font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.2rem); line-height: 2rem; margin-bottom: 0; }
+.rc-notebook ol { margin: 0; padding-left: 1.4rem; }
+.rc-notebook li { font-family: Georgia, "Times New Roman", serif; font-size: 1.2rem; line-height: 2rem; color: var(--rc-ink); }
+.rc-notebook li::marker { font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; color: var(--rc-blue); font-weight: 700; }
+/* taped book notes: the six-week list */
+.rc-books { transform: rotate(0.4deg); }
+.rc-books > h2 { display: inline-block; padding: 2px 10px; background: var(--rc-ink); color: var(--rc-paper); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 1.05rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.rc-books ol { list-style: none; padding: 0; display: grid; gap: var(--s4); }
+@media (min-width: 46rem) { .rc-books ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rc-books li { position: relative; padding: var(--s4) var(--s3) var(--s3); background: #fff; border: 1px solid #c9c1ad; box-shadow: 2px 3px 0 rgb(0 0 0 / 0.18); }
+.rc-books li:nth-child(odd) { transform: rotate(-1deg); }
+.rc-books li:nth-child(even) { transform: rotate(0.8deg); }
+.rc-books li::before { content: ""; position: absolute; top: -9px; left: calc(50% - 30px); width: 60px; height: 18px; background: rgb(230 222 190 / 0.85); transform: rotate(-3deg); pointer-events: none; }
+.rc-books li strong { background: var(--rc-hl); padding: 0 3px; }
+/* discussion card: ground rules */
+.rc-card { border: 2px solid var(--rc-ink); border-radius: 10px; background: #fff; transform: rotate(-0.4deg);
+  background-image: linear-gradient(var(--rc-ink) 0 6px, transparent 6px); }
+.rc-card > h2 { font-family: var(--interface); font-weight: 900; }
+.rc-card ul { list-style: none; padding: 0; }
+.rc-card li { padding: var(--s2) 0 var(--s2) 1.8rem; border-bottom: 1px dashed #b9b09a; position: relative; }
+.rc-card li::before { content: "\2713"; position: absolute; left: 0; top: var(--s2); color: var(--rc-blue); font-weight: 900; }
+/* note: then do something together */
+.rc-note { background: #e9f3ff; border-color: #9fb7d4; transform: rotate(0.3deg); }
+@media (max-width: 47.99rem) { .rc .page-head, .rc-sheet { padding-inline: var(--s4); } .rc-notebook { padding-left: calc(var(--s4) + 2rem); } }
+@media (prefers-reduced-motion: reduce) { .rc .page-head, .rc-sheet, .rc-books li { transform: none !important; } }
+/* Bring it to the meeting: print only the reading circle page's materials. Crisis strip stays. */
+@media print {
+  body:has(.rc) header.top, body:has(.rc) footer, .rc .actions, .rc .more, .rc-pin { display: none !important; }
+  body:has(.rc) main, .rc { max-width: none !important; margin: 0; padding: 0; }
+  .rc .page-head, .rc-sheet, .rc-books li { transform: none !important; box-shadow: none !important; background: #fff !important; color: #000; }
+  .rc .page-head { border: 2px solid #000; }
+  .rc .page-head::before, .rc-clip::before, .rc-books li::before, .rc-notebook::after { display: none; }
+  .rc-sheet { border: 1px solid #000; margin: 0 0 0.3in; break-inside: avoid; }
+  .rc-notebook { break-before: page; padding-left: 0.4in; background-image: repeating-linear-gradient(transparent 0 calc(2rem - 1px), #999 calc(2rem - 1px) 2rem) !important; }
+  .rc-books { break-before: page; }
+  .rc-books ol { grid-template-columns: 1fr 1fr; }
+  .rc-books li { break-inside: avoid; border: 1px solid #000; }
+  .rc-books li strong { background: none; text-decoration: underline; }
+  .rc-sheet a { color: #000; }
+  .rc-books > h2 { background: none !important; color: #000 !important; border: 2px solid #000; }
+  .rc-notebook { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .rc-notebook li { font-size: 1.3rem; line-height: 2rem; }
+}
