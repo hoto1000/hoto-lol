@@ -1289,7 +1289,7 @@ def subject_page(theme):
     else:
         stories = '<p class="sz-empty">Nothing here yet. <a href="/blog/archive/">See every post in the archive</a>.</p>'
     return f"""<div class="page sz {THEME_CLASS[theme]}">
-<header class="sz-head"><p class="sz-issue">A hoto.lol zine</p><h1>{esc(theme)}</h1>
+<header class="sz-head"><h1>{esc(theme)}</h1>
 <p class="sz-count">{n} post{'s' if n != 1 else ''}, newest first.</p></header>
 <div class="page-body">
 {stories}
@@ -1602,7 +1602,7 @@ def essay_page(p):
         corrections = f'<div class="corrections"><p class="label">Corrections</p><ul>{items}</ul></div>'
     after = []
     if f["sit"]:
-        after.append(f'<aside class="sit-with" aria-labelledby="sit-h"><svg class="bulb" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="label sc" id="sit-h">Sit with this</p>'
+        after.append(f'<aside class="sit-with" aria-labelledby="sit-h"><p class="label sc" id="sit-h">Sit with this</p>'
                      f'<p class="sit-q">{q(f["sit"])}</p></aside>')
     shelf = keep_reading(slug)
     if shelf:
@@ -1662,8 +1662,7 @@ def episode_card(e, full=True, tape=None):
     note = f'<p class="meta">{esc(e["note"])}</p>' if e.get("note") else ""
     question = EPISODE_QUESTIONS.get(e["slug"])
     asks = f'<p class="label">The question</p><p class="ep-q">{q(question)}</p>' if question else ""
-    sleeve = (f'<p class="tape-no" aria-hidden="true">Tape {tape:02d} &middot; Side A</p>'
-              f'<div class="tape-reels" aria-hidden="true"><i></i><i></i></div>') if tape else ""
+    sleeve = ""
     return f"""<section class="episode" id="{e['slug']}" aria-labelledby="{e['slug']}-h">
 {sleeve}{asks}
 <h2 id="{e['slug']}-h">{esc(e['title'])}</h2>
@@ -1734,14 +1733,12 @@ def library(html_):
         who = re.search(r"<strong>([^<]*?)(?:,| \d)", body)
         k = n[0]
         n[0] += 1
-        cover = (f'<div class="bk-cover" aria-hidden="true"><span class="bk-t">{title}</span>'
-                 f'<span class="bk-a">{who.group(1).strip() if who else ""}</span></div>')
-        return f'<article class="book bk-{k % 7}">{cover}<div class="bk-card">{m.group(1)}{body}</div></article>'
+        return f'<article class="book bk-{k % 7}"><div class="bk-card">{m.group(1)}{body}</div></article>'
 
     out = re.sub(r'(<h3 id="[^"]+">(.*?)</h3>)\n((?:<p>.*?</p>\n?){2})', card, html_)
     out = out.replace('<div class="page">', '<div class="page lib">', 1)
     return out.replace('<header class="page-head">',
-                       '<header class="page-head"><p class="lib-stamp" aria-hidden="true">hoto.lol free library</p>', 1)
+                       '<header class="page-head">', 1)
 
 
 # Reading circle as a clubhouse (build loop round 19). Wraps each existing section (h2 to the next h2)
@@ -1763,7 +1760,7 @@ def clubhouse(html_):
     html_ = head + out + tail_sep + tail
     html_ = html_.replace('<div class="page">', '<div class="page rc">', 1)
     return html_.replace('<header class="page-head">',
-                         '<header class="page-head"><p class="rc-pin" aria-hidden="true">Reading circle &middot; free &middot; DIY</p>', 1)
+                         '<header class="page-head">', 1)
 
 
 # Philly organizing list as a street newspaper (build loop round 20). Adds a section index built from the
@@ -1786,7 +1783,7 @@ def street_press(html_):
     html_ = head + nav + '<div class="sp-cols">' + secs + "</div>\n" + tail_sep + tail
     html_ = html_.replace('<div class="page">', '<div class="page sp">', 1)
     return html_.replace('<header class="page-head">',
-                         '<header class="page-head"><p class="sp-flag" aria-hidden="true"><span>Philadelphia</span><span>Free</span><span>Street press</span></p>', 1)
+                         '<header class="page-head">', 1)
 
 
 # Rabbit holes: four hand-picked reading paths across subjects (build loop round 13).
@@ -1819,7 +1816,7 @@ def rabbit_holes_page():
         items = "".join(f'<li><a href="/blog/{x}/"><span class="rh-n" aria-hidden="true">{i + 1:02d}</span>'
                         f'<span class="rh-t">{esc(post(x)["title"])}</span></a></li>' for i, x in enumerate(slugs))
         out += (f'<section class="rh {RH_CLASS[n % 4]}" aria-labelledby="{hid}"><div class="rh-cover">'
-                f'<p class="rh-side" aria-hidden="true">Side {"ABCD"[n % 4]}</p><h2 id="{hid}">{esc(name)}</h2>'
+                f'<h2 id="{hid}">{esc(name)}</h2>'
                 f'<p class="rh-line">{esc(line)}</p><p class="rh-count">{len(slugs)} articles</p></div>'
                 f'<ol class="rh-list">{items}</ol></section>')
     return f'<div class="rhs">{out}</div><p><a class="more" href="/blog/archive/">See every post in the archive</a></p><p><a class="more" href="/culture/">Earlier culture collections</a></p>'
@@ -2170,11 +2167,11 @@ def culture_page():
         cards = "".join(f'<li><a href="/blog/{x}/"><span class="cd-ct">{esc(post(x)["title"])}</span>'
                         f'<span class="cd-cs">{esc(post(x)["summary"])}</span></a></li>' for x in more)
         out += (f'<section class="cd-col cd-c{n % 3}" aria-labelledby="{hid}">'
-                f'<header class="cd-head"><p class="cd-no" aria-hidden="true">{n + 1:02d}</p><h2 id="{hid}">{esc(name)}</h2>'
+                f'<header class="cd-head"><h2 id="{hid}">{esc(name)}</h2>'
                 f'<p class="cd-line">{esc(line)}</p></header>{lead_html}'
                 + (f'<ul class="cd-cards">{cards}</ul>' if cards else "") + '</section>')
     return f"""<div class="page cdp">
-<header class="cd-mast"><p class="cd-kick">hoto.lol &middot; the culture desk</p>
+<header class="cd-mast">
 <h1>Culture</h1>
 <p class="cd-dek">Psychology, culture and society, where they rub against each other. Three collections of stories from the site, picked by hand.</p></header>
 <div class="cd-cols">{out}</div>
@@ -2249,9 +2246,7 @@ def build():
     write("podcasts/index.html", page("/podcasts/", "Podcast", "Podcast episodes: thinking out loud about hard questions.", simple(
         "hoto.lol podcast", "Podcast",
         "Audio on the same questions I write about. It's my opinion, and it isn't therapy.",
-        cards).replace('<div class="page">', '<div class="page radio">', 1)
-        .replace('<header class="page-head">', '<header class="page-head"><p class="on-air" aria-hidden="true">On air</p>'
-                 '<div class="waves" aria-hidden="true"></div>', 1)))
+        cards).replace('<div class="page">', '<div class="page radio">', 1)))
 
     rules = "".join(f"<h3>{esc(a)}</h3><p>{esc(b)}</p>" for a, b in RULES)
     ideals = "".join(f"<h3>{esc(a)}</h3><p>{esc(b)}</p>" for a, b in IDEALS)

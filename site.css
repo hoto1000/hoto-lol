@@ -619,7 +619,6 @@ footer .foot-fine p { font-size: var(--fs-meta); line-height: 1.5; margin-bottom
 .row:hover::before, .row:focus-within::before { transform: scaleY(1); }
 /* "Sit with this" as a lightbulb moment. */
 .sit-with { position: relative; border-left: 0; border-top: 4px solid var(--accent); border-radius: 0 0 10px 10px; padding: var(--s5) var(--s5) var(--s5) calc(var(--s5) + 40px); }
-.sit-with .bulb { position: absolute; left: var(--s5); top: calc(var(--s5) + 2px); color: var(--accent); }
 .sit-with p.sit-q { font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem); font-style: italic; line-height: 1.25; }
 /* Cards lift a little on hover. */
 .series-nav a, .read-next a, .subject-chips a, .author-card { transition: border-color 180ms ease, transform 180ms ease, background-color 180ms ease; }
@@ -1093,7 +1092,7 @@ header.top { border-bottom: 4px solid var(--pop); }
 
 /* Bring it to the meeting: print only the reading circle page's materials. Crisis strip stays. */
 @media print {
-  body:has(.rc) header.top, body:has(.rc) footer, .rc .actions, .rc .more, .rc-pin { display: none !important; }
+  body:has(.rc) header.top, body:has(.rc) footer, .rc .actions, .rc .more { display: none !important; }
   body:has(.rc) main, .rc { max-width: none !important; margin: 0; padding: 0; }
   .rc .page-head, .rc-sheet, .rc-books li { transform: none !important; box-shadow: none !important; background: #fff !important; color: #000; }
   .rc .page-head { border: 2px solid #000; }
@@ -1112,7 +1111,7 @@ header.top { border-bottom: 4px solid var(--pop); }
 
 /* Community handout: black and white, economical, URLs printed after each button. Crisis strip stays. */
 @media print {
-  body:has(.sp) header.top, body:has(.sp) footer, .sp .more, .sp-flag { display: none !important; }
+  body:has(.sp) header.top, body:has(.sp) footer, .sp .more { display: none !important; }
   body:has(.sp) main, .sp { max-width: none !important; margin: 0; padding: 0; }
   .sp .page-head, .sp-notice, .sp-note, .sp-index { background: none !important; transform: none !important; color: #000; }
   .sp .page-head h1 { font-size: 2rem; }
@@ -1352,7 +1351,6 @@ footer .foot-mark { font-family: var(--editorial); }
 .vc-cover { aspect-ratio: 4 / 5; }
 
 /* House style, part 2: every other template. Props hidden, structure kept. */
-.bk-cover, .tape-reels, .waves, .lib-stamp, .on-air, .rc-pin, .rh-side, .sp-flag, .tape-no, .cd-no, .sz-issue, .cd-kick, .bulb { display: none; }
 .page { width: min(var(--wide), 100% - 2 * var(--gutter)); margin: 0 auto; }
 .page-head, .sz-head, .cd-mast, .znc-head { margin: var(--s6) 0 var(--s5); padding: 0 0 var(--s4); border-bottom: 2px solid var(--rule); background: none; }
 .page-head h1, .sz-head h1, .cd-mast h1, .znc-head h1 { margin: 0 0 var(--s2); font-family: var(--interface); font-weight: 900; font-size: clamp(2.25rem, 1.5rem + 3.6vw, 4rem); line-height: 1; letter-spacing: -0.035em; text-transform: none; color: var(--text); }
