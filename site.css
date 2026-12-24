@@ -1511,3 +1511,5 @@ li.ax { display: grid; grid-template-columns: 1fr; gap: 2px var(--s4); padding: 
 .qn-more ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--s5); font-family: var(--interface); font-weight: 600; }
 .qn-more a { display: inline-flex; align-items: center; min-height: 44px; }
 .qp .page-body > .qn:first-child { border-top: 0; padding-top: 0; }
+/* Navigation (loop round 29): four links everywhere; four footer groups */
+@media (min-width: 48rem) { .foot-groups { grid-template-columns: repeat(4, 1fr); } }
