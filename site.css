@@ -1463,3 +1463,10 @@ li.ax { display: grid; grid-template-columns: 1fr; gap: 2px var(--s4); padding: 
 .zc-b-page .zn-cover .zn-mast > span { color: #e9b6bf; }
 .zn-num { position: static; display: block; margin: 0 0 var(--s2); font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; color: var(--muted); }
 .page .zn-spread h2 { padding-right: 0; }
+/* Weekly edition (loop round 25) */
+.zn-next { margin: var(--s3) 0 0; font-family: var(--font-mono); font-size: 0.875rem; color: var(--muted); }
+.zc-c { background: #6e1226; color: #f4ecdc; background-image: repeating-linear-gradient(135deg, transparent 0 18px, rgb(0 0 0 / 0.16) 18px 36px); }
+.zc-c .zc-no { background: #f4ecdc; color: #4a0c1a; }
+.zc-d { background: #f4ecdc; color: #3a0a14; font-family: var(--font-mono); background-image: linear-gradient(#6e1226 0 12%, transparent 12% 88%, #6e1226 88%); }
+.zc-d .zc-no, .zc-d .zc-date { color: #f4ecdc; background: none; }
+.zc-d .zc-title { font-size: 1.5rem; line-height: 1.05; } .zc-d .zc-line { font-size: 0.8125rem; }

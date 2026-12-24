@@ -5,7 +5,9 @@ To add a blog post: write the body HTML in content/posts/<slug>.html,
 then add an entry to POSTS below (newest first).
 To add an episode: put the audio in podcasts/ and add an entry to EPISODES.
 """
+import datetime
 import hashlib
+import os
 import html
 import math
 import pathlib
@@ -1399,7 +1401,7 @@ def front_page():
                     f'<a class="shelf-all" href="{subject_path(t)}">All {n}<span class="sr-only"> in {esc(t)}</span></a></div>'
                     f'{inner}</section>\n')
     vids = "".join(video_cover(p) for p in videos[:VIDEOS_ON_HOME])
-    z = ZINE_ISSUES[-1]
+    z = zine_issues()[-1]
     return f"""<div class="frame home">
 <div class="home-hero">
 <h1 class="sr-only">hoto.lol</h1>
@@ -1414,7 +1416,7 @@ def front_page():
 <div class="hz-text"><p class="hz-no">Zine, issue {z["no"]}</p>
 <h2 id="hz-h"><a href="{zine_path(z)}">{esc(z["title"])}</a></h2>
 <p class="hz-line">{esc(z["line"])}</p>
-<p class="hz-links"><a href="{zine_path(z)}">Read or print this issue</a><a href="/zine/">All issues</a></p></div>
+<p class="hz-links"><a href="{zine_path(z)}">Read or print this issue</a><a href="/zine/">All issues</a></p>{zine_next_line()}</div>
 </section>
 {shelves}
 <section class="videos" aria-labelledby="videos-h">
@@ -1785,7 +1787,27 @@ ZINE_ISSUES = [
      "date": "2026-12-24", "cover": "zc-b",
      "picks": ["the-man-in-the-nixon-mask", "when-watching-students-becomes-the-lesson",
                "the-watcher-in-your-pocket", "who-gets-measured-and-who-does-the-measuring"]},
+    # The weekly edition (loop round 25): issues below are queued. An issue appears on the site,
+    # in the feed and in the sitemap only in builds run on or after its date.
+    {"no": "03", "title": "Care without a clinic", "line": "Four stories about care that happened in towns, streets and kitchens, and what gets lost when it stops.",
+     "date": "2026-12-31", "cover": "zc-c",
+     "picks": ["the-town-that-opened-its-doors", "the-blue-horse-of-trieste",
+               "the-village-that-forgot-what-time-it-was", "what-we-teach-men-about-pain"]},
+    {"no": "04", "title": "Who decides what's normal?", "line": "Four stories about diagnoses, labels and unwritten rules, and who gets to write them.",
+     "date": "2027-01-07", "cover": "zc-d",
+     "picks": ["sane-in-insane-places", "the-disease-of-wanting-to-be-free",
+               "you-are-not-the-problem-but-the-label-might-be", "the-rules-nobody-said-out-loud"]},
+    {"no": "05", "title": "Where you stand", "line": "Four pieces on social location, privilege and the words we use for ourselves.",
+     "date": "2027-01-14", "cover": "zc-a",
+     "picks": ["social-location-where-you-stand", "privilege-is-everything-you-never-had-to-think-about",
+               "we-didnt-all-start-at-the-same-line", "the-i-am-poem-who-we-say-we-are"]},
+    {"no": "06", "title": "Enough", "line": "Four pieces about money, scarcity, food and the pressure to be happy.",
+     "date": "2027-01-21", "cover": "zc-b",
+     "picks": ["is-there-a-perfect-income", "a-rest-from-happiness",
+               "one-roll-of-toilet-paper", "love-that-showed-up-as-food"]},
 ]
+# Build date for release gating. Set HOTO_TODAY=YYYY-MM-DD to build as of another day (used in tests).
+TODAY = os.environ.get("HOTO_TODAY") or datetime.date.today().isoformat()
 
 
 def zine_issues():
@@ -1797,7 +1819,22 @@ def zine_issues():
         bad = [x for x in z["picks"] if x not in shown]
         if bad or len(z["picks"]) != 4 or len(set(z["picks"])) != 4 or not z["title"] or not re.fullmatch(r"\d{4}-\d\d-\d\d", z["date"]):
             raise SystemExit(f"Zine issue {z['no']} needs a title, a date and four different listed posts; problem: {bad or z}")
-    return ZINE_ISSUES
+    sets = [frozenset(z["picks"]) for z in ZINE_ISSUES]
+    dates = [z["date"] for z in ZINE_ISSUES]
+    if len(set(sets)) != len(sets) or dates != sorted(dates):
+        raise SystemExit("Zine issues must each be a different collection and be listed in date order")
+    return [z for z in ZINE_ISSUES if z["date"] <= TODAY]
+
+
+def zine_next():
+    """The next queued issue, or None. Nothing is promised once the queue is empty."""
+    queued = [z for z in ZINE_ISSUES if z["date"] > TODAY]
+    return queued[0] if queued else None
+
+
+def zine_next_line():
+    n = zine_next()
+    return (f'<p class="zn-next">Next issue: <time datetime="{n["date"]}">{nice(n["date"])}</time>.</p>' if n else "")
 
 
 def zine_path(z):
@@ -1816,7 +1853,7 @@ def zine_catalog():
     return f"""<div class="page zn znc">
 <header class="znc-head"><p class="zn-issue">The printable zine &middot; free &middot; print it, fold it, pass it on</p>
 <h1>The zine rack</h1>
-<p class="zn-lede">Every issue of the hoto.lol zine. Each one is four stories on letter paper. Pick one, print it, and hand it to somebody.</p></header>
+<p class="zn-lede">Every issue of the hoto.lol zine. Each one is four stories from the archive, picked around one question, on letter paper. Pick one, print it, and hand it to somebody.</p>{zine_next_line()}</header>
 <ul class="zc-rack">{covers}</ul>
 <p class="zn-back"><a class="more" href="/blog/archive/">See every post in the archive</a></p>
 </div>
@@ -2314,6 +2351,14 @@ def write_feed():
         f"<pubDate>{rfc822(p['date'])}</pubDate><description>{html.escape(p['summary'])}</description>"
         f"<content:encoded>{html.escape(feed_body(p['slug']))}</content:encoded></item>\n"
         for p in sorted(listed(), key=lambda p: p["date"], reverse=True))
+    by_slug = {p["slug"]: p for p in listed()}
+    for z in zine_issues():
+        inside = "".join(f'<li><a href="{SITE_URL}/blog/{x}/">{html.escape(by_slug[x]["title"])}</a></li>' for x in z["picks"])
+        desc = f'A printable zine issue, curated from the archive. {z["line"]}'
+        items += (f"<item><title>{html.escape('Zine issue ' + z['no'] + ': ' + z['title'])}</title>"
+                  f"<link>{SITE_URL}{zine_path(z)}</link><guid>{SITE_URL}{zine_path(z)}</guid>"
+                  f"<pubDate>{rfc822(z['date'])}</pubDate><description>{html.escape(desc)}</description>"
+                  f"<content:encoded>{html.escape('<p>' + html.escape(desc) + '</p><ul>' + inside + '</ul>')}</content:encoded></item>\n")
     (OUT / "feed.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n'
         f"<title>{SITE}</title><link>{SITE_URL}/blog/</link>"
