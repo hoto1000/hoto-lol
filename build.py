@@ -1160,7 +1160,8 @@ def body_of(slug):
 
 def minutes(slug):
     """Reading time for the essay text, not counting the sources list."""
-    text = body_of(slug).split('id="sources"')[0]
+    text = re.split(r"<h2[^>]*>(?:Sources|Check it yourself|Peer-reviewed research|Reporting, history and primary sources)</h2>",
+                    body_of(slug).split('id="sources"')[0])[0]
     words = len(re.sub(r"<[^>]+>", " ", html.unescape(text)).split())
     return max(1, math.ceil(words / 230))
 
@@ -1592,6 +1593,8 @@ def essay_page(p):
     # The framing question sits under the title, unless it only says the title again.
     question = (f'<p class="essay-q">{q(f["question"])}</p>'
                 if f["question"] and not echoes_title(p["title"], f["question"]) else "")
+    if not question and p.get("summary"):
+        question = f'<p class="essay-q essay-sum">{esc(p["summary"])}</p>'  # the post's own summary, unchanged
     voices = (f'<p class="voices">Ideas from <b>{esc(", ".join(f["voices"]))}</b></p>' if f["voices"] else "")
     corrections = ""
     if f["corrections"]:
@@ -1621,13 +1624,15 @@ def essay_page(p):
                      f'</summary>{ol}{links}</ol></details>')
         toc_wide = f'<nav class="toc-wide" aria-label="In this post"><p class="toc-title">In this post</p>{ol}{links}</ol></nav>'
 
+    src_id = re.search(r'<h2[^>]*id="([^"]+)"[^>]*>' + SOURCE_HEADS + "</h2>", body)
+    src_jump = f' · <a class="src-jump" href="#{src_id.group(1)}">Sources</a>' if src_id else ""
     return f"""<article class="essay {THEME_CLASS[f['theme']]}">
 <header class="essay-head">
 <a class="back" href="/blog/">← All writing</a>
 <p class="label essay-kind{sc(f["theme"])}"><a href="{subject_path(f["theme"])}">{esc(f["theme"])}</a>{kind_badge(f["kind"])}</p>
 <h1>{esc(p['title'])}</h1>
 {question}
-<div class="byline"><p class="byline-text"><span class="essay-meta"><time datetime="{p['date']}">{nice(p['date'])}</time> · {minutes(slug)} min read</span></p></div>
+<div class="byline"><p class="byline-text"><span class="essay-meta"><time datetime="{p['date']}">{nice(p['date'])}</time> · {minutes(slug)} min read{src_jump}</span></p></div>
 {voices}
 {corrections}
 {series_line}

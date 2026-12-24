@@ -303,6 +303,18 @@ def main():
         for slug in cited_by:
             if href.rstrip("/") not in (DOCS / "blog" / slug / "index.html").read_text(encoding="utf-8"):
                 err("sources/index.html", f"{href} is listed as cited by {slug} but is not in that article")
+    # article openings: a framing line under the title (question or the post's own summary) and a working Sources jump
+    for p in build.listed():
+        art = (DOCS / "blog" / p["slug"] / "index.html").read_text(encoding="utf-8")
+        head = art.split('<header class="essay-head">')[1].split("</header>")[0]
+        if 'class="essay-q' not in head:
+            err(f"blog/{p['slug']}/index.html", "no framing line under the title")
+        m = re.search(r'class="essay-q essay-sum">(.*?)</p>', head)
+        if m and m.group(1) != build.esc(p["summary"]):
+            err(f"blog/{p['slug']}/index.html", "summary under the title differs from the post's summary")
+        j = re.search(r'class="src-jump" href="#([^"]+)"', head)
+        if bool(j) != bool(build.sources_of(p["slug"])) or (j and f'id="{j.group(1)}"' not in art):
+            err(f"blog/{p['slug']}/index.html", "Sources jump link missing or pointing nowhere")
     for q, slugs in build.QUESTIONS:
         for slug in slugs:
             if f'/questions/#q-{build.slugify(q)}' not in (DOCS / "blog" / slug / "index.html").read_text(encoding="utf-8"):
