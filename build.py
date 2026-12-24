@@ -1719,7 +1719,7 @@ def build():
 <h2 id="contact">Contact</h2>
 <p>You can reach me at <a href="mailto:itsnickho@gmail.com">itsnickho@gmail.com</a>. I read everything, but I may be slow to reply. If you're in crisis, please call or text 988 instead.</p>
 <p>I also make short videos about what I'm learning in therapy school. You can watch them on {TIKTOK_LINK}.</p>
-<p><a class="more" href="/blog/">← Back to all posts</a></p>""")))
+<p><a class="more" href="/blog/">← Back to all posts</a></p>""").replace('<div class="page">', '<div class="page ab">', 1)))
 
     # Civic guide: a standalone page, deliberately NOT built with page(), so it never
     # loads the AdSense script. Its own CSP blocks all network requests. Political and
