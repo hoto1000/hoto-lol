@@ -1749,3 +1749,65 @@ footer .foot-mark { font-family: var(--editorial); font-weight: 700; font-size: 
   .rc-notebook { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .rc-notebook li { font-size: 1.3rem; line-height: 2rem; }
 }
+
+/* Loop round 20 (Dec 2026): the Philly organizing list as a street newspaper. Newsprint, heavy black type, red accents, double rules. */
+.sp { --sp-paper: #f2efe6; --sp-ink: #111; --sp-red: #c4161c; max-width: 64rem; }
+.sp .page-head { padding: var(--s4) var(--s5) var(--s5); background: var(--sp-paper); color: var(--sp-ink); border-top: 8px double var(--sp-ink); border-bottom: 8px double var(--sp-ink);
+  background-image: radial-gradient(rgb(0 0 0 / 0.07) 1px, transparent 1.2px); background-size: 4px 4px; }
+.sp-flag { display: flex; justify-content: space-between; gap: var(--s3); margin: 0 0 var(--s3); padding-bottom: var(--s2); border-bottom: 2px solid var(--sp-ink);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sp-ink); }
+.sp-flag span:nth-child(2) { color: var(--sp-red); }
+.sp .page-head .kicker { color: var(--sp-red); }
+.sp .page-head h1 { margin: var(--s2) 0 var(--s3); color: var(--sp-ink); font-family: Georgia, "Times New Roman", serif; font-weight: 900; text-transform: uppercase;
+  letter-spacing: -0.02em; line-height: 0.92; font-size: clamp(2rem, 0.9rem + 5vw, 4.6rem); text-wrap: balance; overflow-wrap: normal; }
+.sp .page-head .lede { margin: 0; padding-top: var(--s3); border-top: 1px solid var(--sp-ink); color: var(--sp-ink); font-family: Georgia, serif; font-style: italic; }
+.sp .page-body { max-width: none; }
+.sp .page-body > p:first-child { max-width: 44rem; font-family: Georgia, serif; }
+.sp-index { margin: var(--s5) 0 var(--s6); padding: var(--s3) var(--s4); border: 3px solid var(--text); background: var(--canvas); }
+.sp-index-h { margin: 0 0 var(--s2); font-family: var(--interface); font-weight: 900; font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sp-red); }
+.sp-index ol { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0; counter-reset: sp; }
+.sp-index li { counter-increment: sp; }
+.sp-index a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 var(--s3) 0 0; margin-right: var(--s3); border-right: 1px solid var(--border);
+  color: var(--text); font-family: var(--interface); font-weight: 700; font-size: 0.95rem; text-decoration: none; }
+.sp-index a::before { content: counter(sp, decimal-leading-zero); font-family: ui-monospace, monospace; font-size: 0.75rem; color: var(--muted); }
+.sp-index a:hover { text-decoration: underline; text-decoration-color: var(--sp-red); text-decoration-thickness: 3px; }
+.sp-cols { display: grid; gap: 0; margin-bottom: var(--s6); border-top: 4px solid var(--text); }
+@media (min-width: 46rem) { .sp-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sp-notice, .sp-note { grid-column: 1 / -1; } }
+@media (min-width: 70rem) { .sp-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.sp-cols > section { padding: var(--s5) var(--s4); border-bottom: 1px solid var(--text); scroll-margin-top: var(--s4); }
+@media (min-width: 46rem) { .sp-col { border-right: 1px solid var(--text); } }
+.sp-col > h2 { margin: 0 0 var(--s3); padding-bottom: var(--s2); border-bottom: 3px double var(--text); font-family: Georgia, "Times New Roman", serif; font-weight: 900;
+  font-size: 1.5rem; line-height: 1.1; color: var(--text); }
+.sp-col p { font-family: Georgia, serif; font-size: 1rem; line-height: 1.55; }
+.sp-col p strong { color: var(--sp-red); text-transform: uppercase; font-family: var(--interface); font-size: 0.85rem; letter-spacing: 0.06em; }
+@media (prefers-color-scheme: dark) { .sp-col p strong, .sp-index-h { color: #ff7a7f; } }
+.sp-col .actions { margin-top: var(--s3); }
+.sp-col .cta { background: var(--sp-ink); color: #fff; border: 2px solid var(--text); border-radius: 0; box-shadow: 4px 4px 0 var(--sp-red); }
+.sp-notice { position: relative; margin: var(--s5) 0; background: #fff7c2; color: var(--sp-ink); border: 2px dashed var(--sp-ink) !important; transform: rotate(-0.4deg); }
+.sp-notice > h2 { display: inline-block; margin-top: 0; padding: 2px 10px; background: var(--sp-red); color: #fff; font-family: var(--interface); font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; }
+.sp-notice a { color: #0b2f6b; font-weight: 700; }
+.sp-notice ol { columns: 2 14rem; column-gap: var(--s5); }
+.sp-notice li { break-inside: avoid; color: var(--sp-ink); }
+.sp-note { background: var(--sp-paper); color: var(--sp-ink); border: 0 !important; border-top: 8px double var(--sp-ink) !important; }
+.sp-note > h2, .sp-note p { color: var(--sp-ink); font-family: Georgia, serif; }
+.sp-note .more { color: #0b2f6b; }
+.sp a:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .sp-notice { transform: none; } }
+/* Community handout: black and white, economical, URLs printed after each button. Crisis strip stays. */
+@media print {
+  body:has(.sp) header.top, body:has(.sp) footer, .sp .more, .sp-flag { display: none !important; }
+  body:has(.sp) main, .sp { max-width: none !important; margin: 0; padding: 0; }
+  .sp .page-head, .sp-notice, .sp-note, .sp-index { background: none !important; transform: none !important; color: #000; }
+  .sp .page-head h1 { font-size: 2rem; }
+  .sp-index { display: none; }
+  .sp-cols { display: block; columns: 2; column-gap: 0.25in; column-rule: 1px solid #000; border-top: 2px solid #000; }
+  .sp .actions { display: block !important; }
+  .sp-cols > section { padding: 0.1in 0; break-inside: avoid; border-right: 0 !important; border-color: #000 !important; }
+  .sp-notice, .sp-note { border: 1px solid #000 !important; padding: 0.1in !important; }
+  .sp-notice ol { columns: 1; }
+  .sp-notice > h2 { background: none; color: #000; padding: 0; }
+  .sp-col p, .sp-col p strong { color: #000 !important; font-size: 10pt; }
+  .sp-col .cta { display: inline !important; background: none; color: #000; border: 0; box-shadow: none; padding: 0; min-height: 0; font-weight: 700; text-decoration: underline; }
+  .sp-col .cta::after { content: " \2192  " attr(href); font-weight: 400; text-decoration: none; overflow-wrap: anywhere; font-size: 8.5pt; }
+  .sp a { color: #000; }
+}
