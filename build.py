@@ -1060,7 +1060,7 @@ def foot_nav():
                                         ("/where-do-you-stand/", "Where do you stand?", "")])
             + _foot_group("Subjects", [(subject_path(t), esc(t), "") for t in FRONT_ORDER])
             + _foot_group("Publication", [("/how-i-argue/", "About", ""), ("/privacy/", "Privacy", ""),
-                                          ("/feed.xml", "RSS", ""), (TIKTOK_URL, "TikTok", "")])
+                                          ("/updates/", "Updates", ""), ("/feed.xml", "RSS", ""), (TIKTOK_URL, "TikTok", "")])
             + '</div>')
 
 
@@ -1568,7 +1568,8 @@ def keep_reading(slug):
     more = f'<p class="kr-h">Related reading</p><ul class="keep-list">{rest}</ul>' if rest else ""
     note = ('<p class="aside-note">Some picks matched by an open AI model that compares the essays\' text, not by a person.</p>'
             if from_model else "")
-    return f'<nav class="keep" aria-label="Read next">{lead}{more}{note}</nav>'
+    follow = '<p class="kr-follow"><a href="/updates/">Follow new articles and zine issues</a></p>'
+    return f'<nav class="keep" aria-label="Read next">{lead}{more}{note}{follow}</nav>'
 
 
 def essay_page(p):
@@ -1838,6 +1839,31 @@ ZINE_ISSUES = [
 ]
 # Build date for release gating. Set HOTO_TODAY=YYYY-MM-DD to build as of another day (used in tests).
 TODAY = os.environ.get("HOTO_TODAY") or datetime.date.today().isoformat()
+
+
+def updates_entries():
+    """Everything the site has published, newest first: listed articles and released zine issues.
+    Dates are publication dates only; redesigns and deploys are not publications (loop round 31)."""
+    rows = [(p["date"], 0, "Article", f'/blog/{p["slug"]}/', p["title"]) for p in listed()]
+    rows += [(z["date"], 1, "Zine issue", zine_path(z), f'Issue {z["no"]}: {z["title"]}') for z in zine_issues()]
+    return sorted(rows, key=lambda r: (r[0], r[1], r[3]), reverse=True)
+
+
+def updates_page():
+    months, out = [], []
+    for d, _, kind, href, title in updates_entries():
+        m = d[:7]
+        if m not in months:
+            if months:
+                out.append("</ul></section>")
+            months.append(m)
+            label = datetime.date(int(m[:4]), int(m[5:]), 1).strftime("%B %Y")
+            out.append(f'<section class="up-m" aria-labelledby="up-{m}"><h2 id="up-{m}">{label}</h2><ul class="up-list">')
+        out.append(f'<li><span class="up-kind">{kind}</span><a class="up-title" href="{href}">{esc(title)}</a>'
+                   f'<time datetime="{d}">{nice(d)}</time></li>')
+    out.append("</ul></section>")
+    return ('<p class="up-rss"><a href="/feed.xml">Subscribe via RSS</a>. No account or email address required.</p>'
+            + "".join(out))
 
 
 def zine_issues():
@@ -2253,6 +2279,10 @@ def build():
     for z in zine_issues():
         write(f"zine/issue-{z['no']}/index.html", page(zine_path(z), f"Zine issue {z['no']}: {z['title']}",
               f"Issue {z['no']} of the free, printable hoto.lol zine. {z['line']}", zine_page(z)))
+    write("updates/index.html", page("/updates/", "Updates",
+          "Every article and zine issue hoto.lol has published, newest first, with an RSS feed to follow along.",
+          simple("Updates", "Updates", "Keep up with new writing and editions from hoto.lol.",
+                 updates_page()).replace('<div class="page">', '<div class="page upp">', 1)))
     write("questions/index.html", page("/questions/", "Questions",
           "Three questions, each read at three scales: in one life, between people, and in institutions.",
           simple("Questions", "Questions", "Three questions this site keeps returning to. Each is read at three scales: in one life, between people, and in institutions.",
@@ -2391,7 +2421,7 @@ def build():
         + '<p class="actions"><a class="cta" href="/blog/">Back to the blog</a></p>')))
 
 
-SITEMAP_PAGES = ["/blog/", "/blog/archive/", "/start-here/", "/questions/", "/rabbit-holes/", "/zine/", "/culture/", "/where-do-you-stand/", "/social-location/", "/podcasts/", "/how-i-argue/", "/philly/", "/reading-circle/", "/reading-list/", "/privacy/"]
+SITEMAP_PAGES = ["/blog/", "/blog/archive/", "/start-here/", "/questions/", "/updates/", "/rabbit-holes/", "/zine/", "/culture/", "/where-do-you-stand/", "/social-location/", "/podcasts/", "/how-i-argue/", "/philly/", "/reading-circle/", "/reading-list/", "/privacy/"]
 
 
 def write_sitemap():
@@ -2430,21 +2460,25 @@ def feed_body(slug):
 
 
 def write_feed():
-    """feed.xml: RSS 2.0 for the essays, newest first, so readers and newsletter tools can follow."""
-    items = "".join(
-        f"<item><title>{html.escape(p['title'])}</title>"
-        f"<link>{SITE_URL}/blog/{p['slug']}/</link><guid>{SITE_URL}/blog/{p['slug']}/</guid>"
-        f"<pubDate>{rfc822(p['date'])}</pubDate><description>{html.escape(p['summary'])}</description>"
-        f"<content:encoded>{html.escape(feed_body(p['slug']))}</content:encoded></item>\n"
-        for p in sorted(listed(), key=lambda p: p["date"], reverse=True))
+    """feed.xml: RSS 2.0 for articles and released zine issues, newest first by publication date.
+    Links double as stable guids; dates come from the posts and the issue queue, never from the build."""
     by_slug = {p["slug"]: p for p in listed()}
+    rows = []
+    for p in listed():
+        rows.append((p["date"], 0, f"/blog/{p['slug']}/",
+            f"<item><title>{html.escape(p['title'])}</title>"
+            f"<link>{SITE_URL}/blog/{p['slug']}/</link><guid>{SITE_URL}/blog/{p['slug']}/</guid>"
+            f"<pubDate>{rfc822(p['date'])}</pubDate><description>{html.escape(p['summary'])}</description>"
+            f"<content:encoded>{html.escape(feed_body(p['slug']))}</content:encoded></item>\n"))
     for z in zine_issues():
         inside = "".join(f'<li><a href="{SITE_URL}/blog/{x}/">{html.escape(by_slug[x]["title"])}</a></li>' for x in z["picks"])
         desc = f'A printable zine issue, curated from the archive. {z["line"]}'
-        items += (f"<item><title>{html.escape('Zine issue ' + z['no'] + ': ' + z['title'])}</title>"
-                  f"<link>{SITE_URL}{zine_path(z)}</link><guid>{SITE_URL}{zine_path(z)}</guid>"
-                  f"<pubDate>{rfc822(z['date'])}</pubDate><description>{html.escape(desc)}</description>"
-                  f"<content:encoded>{html.escape('<p>' + html.escape(desc) + '</p><ul>' + inside + '</ul>')}</content:encoded></item>\n")
+        rows.append((z["date"], 1, zine_path(z),
+            f"<item><title>{html.escape('Zine issue ' + z['no'] + ': ' + z['title'])}</title>"
+            f"<link>{SITE_URL}{zine_path(z)}</link><guid>{SITE_URL}{zine_path(z)}</guid>"
+            f"<pubDate>{rfc822(z['date'])}</pubDate><description>{html.escape(desc)}</description>"
+            f"<content:encoded>{html.escape('<p>' + html.escape(desc) + '</p><ul>' + inside + '</ul>')}</content:encoded></item>\n"))
+    items = "".join(r[3] for r in sorted(rows, key=lambda r: r[:3], reverse=True))
     (OUT / "feed.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom"><channel>\n'
         f"<title>{SITE}</title><link>{SITE_URL}/blog/</link>"

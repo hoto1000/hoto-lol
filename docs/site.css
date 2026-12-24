@@ -1521,3 +1521,13 @@ li.ax { display: grid; grid-template-columns: 1fr; gap: 2px var(--s4); padding: 
   .crisis { border-bottom: 1px solid #000; }
   .stand-banner, header.top nav, .menu, footer .foot-groups, .keep, .explore { display: none; }
 }
+/* Updates (loop round 31): a plain publication record */
+.up-rss { font-family: var(--font-mono); font-size: .85rem; margin: 0 0 2rem; }
+.up-m { margin-top: 2.5rem; max-width: 44rem; }
+.up-m h2 { font-size: 1.05rem; border-bottom: 2px solid var(--rule); padding-bottom: .3rem; margin: 2rem 0 0; }
+.up-list { list-style: none; margin: 0; padding: 0; }
+.up-list li { display: grid; grid-template-columns: 6.5rem 1fr auto; gap: .2rem 1rem; align-items: baseline; padding: .65rem 0; border-bottom: 1px solid var(--border); }
+.up-kind, .up-list time { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.up-title { font-weight: 600; overflow-wrap: anywhere; }
+.kr-follow { font-family: var(--font-mono); font-size: .8rem; margin: 1.25rem 0 0; }
+@media (max-width: 34rem) { .up-list li { grid-template-columns: 1fr; } }

@@ -258,6 +258,27 @@ def main():
     want = len(build.listed()) + len(build.zine_issues())  # posts plus released zine issues
     if len(feed_links) != want + 1:
         err("feed.xml", f"{len(feed_links) - 1} items, expected {want}")
+    # updates page and feed: every published item once, newest first, real dates, nothing queued
+    import email.utils
+    feed_items = [(i.findtext("guid"), i.findtext("link"), email.utils.parsedate_to_datetime(i.findtext("pubDate")).date().isoformat())
+                  for i in ET.parse(DOCS / "feed.xml").iter("item")]
+    expect = {f"/blog/{p['slug']}/": p["date"] for p in build.listed()}
+    expect.update({build.zine_path(z): z["date"] for z in build.zine_issues()})
+    if any(g != l for g, l, _ in feed_items) or len({g for g, _, _ in feed_items}) != len(feed_items):
+        err("feed.xml", "guids must be unique and equal the item link")
+    if {g.replace("https://hoto.lol", ""): d for g, _, d in feed_items} != expect:
+        err("feed.xml", "items or dates differ from the published posts and released zine issues")
+    if [d for _, _, d in feed_items] != sorted((d for _, _, d in feed_items), reverse=True):
+        err("feed.xml", "items are not newest first")
+    up = (DOCS / "updates/index.html").read_text(encoding="utf-8")
+    got = re.findall(r'<a class="up-title" href="([^"]+)">.*?</a><time datetime="([^"]+)">', up)
+    if dict(got) != expect or len(got) != len(expect):
+        err("updates/index.html", f"{len(got)} entries, expected {len(expect)} published items, each once with its own date")
+    if [d for _, d in got] != sorted((d for _, d in got), reverse=True) or any(d > build.TODAY for _, d in got):
+        err("updates/index.html", "entries must be newest first and never dated in the future")
+    for p in build.listed():
+        if 'href="/updates/"' not in (DOCS / "blog" / p["slug"] / "index.html").read_text(encoding="utf-8").split('class="keep"')[1].split("</nav>")[0]:
+            err(f"blog/{p['slug']}/index.html", "reading area does not link to Updates")
     # reachability: every reader-facing page within two clicks of the homepage, listed posts within three
     import re as _re
     from collections import deque
