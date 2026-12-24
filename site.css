@@ -1449,3 +1449,54 @@ footer .foot-mark { font-family: var(--editorial); font-weight: 700; font-size: 
   .zn-url { font-size: 1rem; }
   .zn a { color: #000; text-decoration: none; }
 }
+
+/* Loop round 15 (Dec 2026): the culture desk at /culture/. Black, hot pink and highlighter yellow, fixed in both themes. */
+.cdp { --cd-ink: #111014; --cd-pink: #ff4fa0; --cd-yel: #f4ff3a; max-width: 64rem; }
+.cd-mast { position: relative; margin: 0 0 var(--s7); padding: var(--s6) var(--s5); background-color: var(--cd-ink); color: #fff;
+  border: 3px solid var(--cd-ink); box-shadow: 12px 12px 0 var(--cd-pink);
+  background-image: radial-gradient(rgb(255 79 160 / 0.35) 1.2px, transparent 1.4px); background-size: 9px 9px; }
+.cd-kick { display: inline-block; margin: 0 0 var(--s3); padding: 2px 8px; background: var(--cd-yel); color: var(--cd-ink); transform: rotate(-1.5deg);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.cd-mast h1 { margin: 0; color: #fff; font-family: var(--interface); font-weight: 900; text-transform: uppercase; letter-spacing: -0.05em; line-height: 0.82;
+  font-size: clamp(3.4rem, 0.8rem + 13vw, 10rem); text-shadow: 5px 5px 0 var(--cd-pink); overflow-wrap: normal; }
+.cd-dek { max-width: 34rem; margin: var(--s4) 0 0; font-size: 1.15rem; line-height: 1.45; color: #fff; }
+.cd-dek::first-line { background: var(--cd-pink); color: var(--cd-ink); }
+.cd-cols { display: grid; gap: var(--s8, 4.5rem); margin-bottom: var(--s7); }
+.cd-col { --cd-bg: var(--cd-pink); --cd-fg: var(--cd-ink); display: grid; gap: var(--s4); }
+.cd-c1 { --cd-bg: var(--cd-yel); }
+.cd-c2 { --cd-bg: var(--cd-ink); --cd-fg: #fff; }
+.cd-c2 .cd-head { box-shadow: 6px 6px 0 var(--cd-pink); }
+.cd-head { position: relative; padding: var(--s4) var(--s5); background: var(--cd-bg); color: var(--cd-fg); border: 3px solid var(--cd-ink); transform: rotate(-0.8deg); }
+.cd-col:nth-child(even) .cd-head { transform: rotate(0.8deg); }
+.cd-no { position: absolute; top: -0.55em; right: var(--s4); margin: 0; padding: 0 6px; background: var(--canvas); color: var(--text); border: 3px solid var(--cd-ink);
+  font-family: var(--interface); font-weight: 900; font-size: 1.6rem; line-height: 1.2; }
+.page .cd-head h2 { margin: 0; color: var(--cd-fg); font-family: var(--interface); font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em;
+  line-height: 0.95; font-size: clamp(1.7rem, 1rem + 3vw, 3.2rem); overflow-wrap: normal; }
+.cd-line { margin: var(--s2) 0 0; color: var(--cd-fg); font-size: 1.05rem; line-height: 1.4; }
+.cd-lead { position: relative; padding: var(--s5); background: var(--canvas); border: 3px solid var(--text); box-shadow: 8px 8px 0 var(--cd-pink); }
+.cd-c1 .cd-lead { box-shadow: 8px 8px 0 var(--text); }
+.cd-lead::before { content: ""; position: absolute; top: -12px; left: 40%; width: 90px; height: 24px; background: rgb(244 255 58 / 0.8); transform: rotate(-4deg); pointer-events: none; }
+.cd-tag { display: inline-block; margin: 0 0 var(--s3); padding: 2px 8px; background: var(--cd-ink); color: var(--cd-yel); outline: 1px solid var(--text);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.page .cd-lead h3 { margin: 0 0 var(--s3); font-family: var(--editorial); font-weight: 800; line-height: 1.05; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.6rem); }
+.cd-lead h3 a { color: var(--text); text-decoration: none; }
+.cd-lead h3 a:hover { text-decoration: underline; text-decoration-color: var(--cd-pink); text-decoration-thickness: 4px; }
+.cd-sum { margin: 0 0 var(--s3); font-size: 1.15rem; line-height: 1.45; max-width: 42rem; }
+.cd-meta { margin: 0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.8125rem; color: var(--muted); }
+.cd-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); }
+.cd-cards a { display: flex; flex-direction: column; gap: var(--s2); height: 100%; padding: var(--s4); border: 2px solid var(--text); border-top: 10px solid var(--cd-pink);
+  background: var(--canvas); color: var(--text); text-decoration: none; transition: transform 160ms ease, box-shadow 160ms ease; }
+.cd-c1 .cd-cards a { border-top-color: var(--cd-yel); }
+.cd-c2 .cd-cards a { border-top-color: var(--text); }
+.cd-cards li:nth-child(odd) a { transform: rotate(-0.7deg); }
+.cd-cards li:nth-child(even) a { transform: rotate(0.6deg); }
+.cd-cards a:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--cd-pink); }
+.cd-cards a:hover .cd-ct { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--cd-pink); }
+.cd-ct { font-family: var(--interface); font-weight: 900; font-size: 1.2rem; line-height: 1.15; }
+.cd-cs { font-size: 0.975rem; line-height: 1.45; color: var(--muted); }
+@media (min-width: 52rem) { .cd-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 47.99rem) { .cd-mast { padding: var(--s5) var(--s4); box-shadow: 7px 7px 0 var(--cd-pink); } .cd-head, .cd-lead { padding: var(--s4); } }
+.cd-btn { font-size: 1.25rem; min-height: 60px; text-transform: uppercase; letter-spacing: 0.02em; border: 3px solid #111014;
+  background: #111014; color: #f4ff3a; box-shadow: 6px 6px 0 #ff4fa0; transform: rotate(-0.5deg); }
+.cd-btn:hover { transform: translate(-2px, -2px) rotate(0); box-shadow: 8px 8px 0 #ff4fa0; }
+@media (prefers-reduced-motion: reduce) { .cd-kick, .cd-head, .cd-cards a, .cd-btn { transform: none !important; transition: none; } }
