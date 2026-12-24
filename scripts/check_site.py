@@ -296,6 +296,17 @@ def main():
     # sources index: only links an article itself carries, filed under that article; every article with sources is there
     sx = (DOCS / "sources/index.html").read_text(encoding="utf-8")
     blocks = dict(re.findall(r'<h3><a href="/blog/([^"/]+)/">.*?</a></h3><ul class="sx-list">(.*?)</ul>', sx, re.S))
+    for href, lis in re.findall(r'<h3><a href="(https?://[^"]+)">.*?</a></h3><ul class="sx-list sx-by">(.*?)</ul>', sx, re.S):
+        cited_by = re.findall(r'href="/blog/([^"/]+)/"', lis)
+        if len(set(cited_by)) < 2:
+            err("sources/index.html", f"{href} is under shared sources but has fewer than two articles")
+        for slug in cited_by:
+            if href.rstrip("/") not in (DOCS / "blog" / slug / "index.html").read_text(encoding="utf-8"):
+                err("sources/index.html", f"{href} is listed as cited by {slug} but is not in that article")
+    for q, slugs in build.QUESTIONS:
+        for slug in slugs:
+            if f'/questions/#q-{build.slugify(q)}' not in (DOCS / "blog" / slug / "index.html").read_text(encoding="utf-8"):
+                err(f"blog/{slug}/index.html", "does not link back to its question")
     for p in build.listed():
         src = build.sources_of(p["slug"])
         if bool(src) != (p["slug"] in blocks):

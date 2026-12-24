@@ -1579,8 +1579,11 @@ def keep_reading(slug):
     more = f'<p class="kr-h">Related reading</p><ul class="keep-list">{rest}</ul>' if rest else ""
     note = ('<p class="aside-note">Some picks matched by an open AI model that compares the essays\' text, not by a person.</p>'
             if from_model else "")
+    asked = [(q, SCALES[slugs.index(slug)]) for q, slugs in QUESTIONS if slug in slugs]
+    q_line = "".join(f'<p class="kn-col kn-q">One of three readings of the question '
+                     f'<a href="/questions/#q-{slugify(q)}">{esc(q)}</a></p>' for q, sc in asked)
     follow = '<p class="kr-follow"><a href="/updates/">Follow new articles and zine issues</a></p>'
-    return f'<nav class="keep" aria-label="Read next">{lead}{more}{note}{follow}</nav>'
+    return f'<nav class="keep" aria-label="Read next">{lead}{q_line}{more}{note}{follow}</nav>'
 
 
 def essay_page(p):
@@ -1882,6 +1885,24 @@ def sources_page():
            'Grouped by subject, then by article title.</p>',
            '<nav class="sx-jump" aria-label="Subjects on this page"><ul>'
            + "".join(f'<li><a href="#sx-{slugify(t)}">{esc(t)}</a></li>' for t in by_theme) + "</ul></nav>"]
+    shared = {}
+    for rows in by_theme.values():
+        for p, src in rows:
+            for x in src:
+                for href, text in re.findall(r'<a href="([^"]+)"[^>]*>(.*?)</a>', x, re.S):
+                    shared.setdefault(href.rstrip("/"), (href, text, []))[2].append(p)
+    both = sorted((v for v in shared.values() if len({p["slug"] for p in v[2]}) > 1), key=lambda v: v[0])
+    if both:
+        out.append('<section class="sx-sub" aria-labelledby="sx-shared"><h2 id="sx-shared">Cited by more than one article</h2>'
+                   '<p class="sx-count">The same link appears in each article listed under it. Nothing more is implied.</p>')
+        for href, text, ps in both:
+            seen = []
+            for p in ps:
+                if p["slug"] not in [q["slug"] for q in seen]:
+                    seen.append(p)
+            out.append(f'<h3><a href="{href}">{text}</a></h3><ul class="sx-list sx-by">'
+                       + "".join(f'<li><a href="/blog/{p["slug"]}/">{esc(p["title"])}</a></li>' for p in seen) + "</ul>")
+        out.append("</section>")
     for t, rows in by_theme.items():
         out.append(f'<section class="sx-sub" aria-labelledby="sx-{slugify(t)}"><h2 id="sx-{slugify(t)}">{esc(t)}</h2>')
         for p, src in rows:
