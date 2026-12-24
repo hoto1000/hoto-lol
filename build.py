@@ -829,15 +829,9 @@ BACKGROUND = """<h2 id="background">My background</h2>
 TIKTOK_URL = "https://www.tiktok.com/@hotolosophy.com"
 TIKTOK_LINK = f'<a href="{TIKTOK_URL}" rel="noopener">TikTok</a>'
 
-NAV = [("/start-here/", "Start here"), ("/blog/archive/", "Archive"), ("/podcasts/", "Podcast"), ("/civic/", "Civic guide"),
-       ("/how-i-argue/", "About")]
-# The phone menu has room for more: the main pages, minus the subject pages
-# (the archive lists those at the top).
-MENU = [("/start-here/", "Start here, 7 steps"), ("/where-do-you-stand/", "Where do you stand?"),
-        ("/blog/archive/", "Archive"),
-        ("/social-location/", "Map your social location"), ("/philly/", "Get organized in Philly"),
-        ("/reading-circle/", "Start a reading circle"), ("/reading-list/", "Reading list"), ("/podcasts/", "Podcast"), ("/civic/", "Civic guide"),
-        ("/how-i-argue/", "About")]
+# One short menu everywhere (loop round 29). The wordmark is the way home; everything else is in the footer.
+NAV = [("/blog/archive/", "Archive"), ("/questions/", "Questions"), ("/zine/", "Zine"), ("/how-i-argue/", "About")]
+MENU = NAV
 
 UNOFFICIAL = ("<strong>Independent and unofficial.</strong> hoto.lol is a personal project. It is not affiliated with, "
               "endorsed by, or paid for by any politician, campaign, party, or political committee. "
@@ -1058,11 +1052,15 @@ def _foot_group(label, links):
 def foot_nav():
     """Back-cover footer link groups (round 10 of the build loop)."""
     return ('<div class="foot-groups">'
-            + _foot_group("Browse", [("/start-here/", "Start here", ""), ("/questions/", "Questions", ""), ("/blog/archive/", "Archive", "")]
-                          + [(subject_path(t), esc(t), "") for t in THEMES])
-            + _foot_group("About", [("/how-i-argue/", "About this blog", ""), ("/podcasts/", "Podcast", ""),
-                                    ("/civic/", "Civic guide", ""), ("/privacy/", "Privacy", "")])
-            + _foot_group("Elsewhere", [(TIKTOK_URL, "TikTok", ""), ("/feed.xml", "RSS feed", "rss-sticker")])
+            + _foot_group("Reading", [("/start-here/", "Start here", ""), ("/rabbit-holes/", "Reading collections", ""),
+                                      ("/reading-list/", "Reading list", ""), ("/reading-circle/", "Reading circle", ""),
+                                      ("/podcasts/", "Podcast", "")])
+            + _foot_group("Resources", [("/civic/", "Civic guide", ""), ("/philly/", "Get organized in Philly", ""),
+                                        ("/social-location/", "Map your social location", ""),
+                                        ("/where-do-you-stand/", "Where do you stand?", "")])
+            + _foot_group("Subjects", [(subject_path(t), esc(t), "") for t in FRONT_ORDER])
+            + _foot_group("Publication", [("/how-i-argue/", "About", ""), ("/privacy/", "Privacy", ""),
+                                          ("/feed.xml", "RSS", ""), (TIKTOK_URL, "TikTok", "")])
             + '</div>')
 
 
@@ -1434,7 +1432,6 @@ def front_page():
 <p class="videos-sub">Each one opens the script with its sources. The videos themselves are on TikTok.</p>
 <ul class="vcs">{vids}</ul>
 </section>
-{noticeboard()}
 </div>
 """
 
@@ -1805,7 +1802,7 @@ def rabbit_holes_page():
                 f'<p class="rh-side" aria-hidden="true">Side {"ABCD"[n % 4]}</p><h2 id="{hid}">{esc(name)}</h2>'
                 f'<p class="rh-line">{esc(line)}</p><p class="rh-count">{len(slugs)} articles</p></div>'
                 f'<ol class="rh-list">{items}</ol></section>')
-    return f'<div class="rhs">{out}</div><p><a class="more" href="/blog/archive/">See every post in the archive</a></p>'
+    return f'<div class="rhs">{out}</div><p><a class="more" href="/blog/archive/">See every post in the archive</a></p><p><a class="more" href="/culture/">Earlier culture collections</a></p>'
 
 
 # The printable zine as a periodical (build loop rounds 14 and 22). Each issue is one entry here:
@@ -2109,8 +2106,7 @@ def build():
     assert quiz.count(placeholder) == 1, "civic guide must have exactly one header placeholder"
     civic_html = quiz.replace(placeholder, site_header("/civic/")).replace(plain_link, CSS_LINK)
     assert 'class="menu"' in civic_html, "civic guide must include the phone menu"
-    assert not any(f'>{label}</a>' in civic_html for label in ("Questions",)), "civic guide has a stale menu link"
-    assert 'href="/blog/#start"' not in civic_html and 'aria-current="page">Civic guide</a>' in civic_html, "civic guide header is out of date"
+    assert 'href="/blog/#start"' not in civic_html and '>Questions</a>' in civic_html, "civic guide header is out of date"
     write("civic/index.html", civic_html)
 
     # Voting demo: a standalone page like the civic guide (own no-network CSP, one inline script,

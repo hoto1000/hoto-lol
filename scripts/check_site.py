@@ -258,6 +258,34 @@ def main():
     want = len(build.listed()) + len(build.zine_issues())  # posts plus released zine issues
     if len(feed_links) != want + 1:
         err("feed.xml", f"{len(feed_links) - 1} items, expected {want}")
+    # reachability: every reader-facing page within two clicks of the homepage, listed posts within three
+    import re as _re
+    from collections import deque
+    def out_links(rel):
+        html_ = (DOCS / rel).read_text(encoding="utf-8")
+        return {h.split("#")[0] for h in _re.findall(r'<a [^>]*href="(/[^"]*)"', html_)}
+    def to_rel(href):
+        return "index.html" if href == "/" else href.strip("/") + "/index.html"
+    depth, queue = {"index.html": 0}, deque(["index.html"])
+    while queue:
+        cur = queue.popleft()
+        for h in out_links(cur):
+            r = to_rel(h)
+            if h.endswith("/") and r in pages and r not in depth:
+                depth[r] = depth[cur] + 1
+                queue.append(r)
+    listed_posts = {f"blog/{x['slug']}/index.html" for x in build.listed()}
+    all_posts = {f"blog/{x['slug']}/index.html" for x in build.POSTS}
+    # Deliberately unlinked: the press kit, the 404 page, unlisted posts, and the private standalone demos.
+    exempt = HIDDEN | (all_posts - listed_posts) | {"vote/index.html", "footnote/index.html"}
+    for rel in sorted(pages):
+        if rel in exempt:
+            continue
+        limit = 3 if rel in listed_posts else 2
+        if depth.get(rel, 99) > limit:
+            err(rel, f"is {depth.get(rel, 'not')} clicks from the homepage; the limit is {limit}")
+    if "press-kit/index.html" in depth:
+        err("press-kit/index.html", "is linked from the site; it should stay unlinked")
     # distribution kit: two images per listed post, exact sizes, none for unlisted posts; press kit stays unlisted
     import struct
     want_imgs = {f"{x['slug']}{sfx}.png": dim for x in build.listed() for sfx, dim in (("", (1200, 630)), ("-tall", (1080, 1350)))}
