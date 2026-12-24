@@ -1406,7 +1406,7 @@ def front_page():
 <div class="ft-grid">{feature(feats[0], lead=True)}<div class="ft-side">{"".join(feature(p) for p in feats[1:])}</div></div>
 </div>
 <nav class="tiles" aria-label="Subjects"><ul>{tiles}</ul></nav>
-<p class="rh-cta"><a class="btn-big rh-btn" href="/rabbit-holes/">Down the rabbit hole <span aria-hidden="true">→</span></a> <a class="btn-big zn-btn" href="/zine/">Print the zine <span aria-hidden="true">→</span></a></p>
+<p class="rh-cta"><a class="btn-big rh-btn" href="/rabbit-holes/">Down the rabbit hole <span aria-hidden="true">→</span></a> <a class="btn-big cd-btn" href="/culture/">Culture <span aria-hidden="true">→</span></a> <a class="btn-big zn-btn" href="/zine/">Print the zine <span aria-hidden="true">→</span></a></p>
 {"".join(x for x in shelves.split("\n") if 'class="shelf t-pol' not in x)}
 <section class="videos" aria-labelledby="videos-h">
 <div class="shelf-head"><h2 id="videos-h">Watch the videos</h2><a class="shelf-all" href="{TIKTOK_URL}" rel="noopener">Follow on TikTok</a></div>
@@ -1724,6 +1724,55 @@ def zine_page():
 """
 
 
+# The culture desk: three hand-picked collections of existing posts (build loop round 15).
+# Each collection is (name, one-line intro, lead slug, up to three more slugs). Every slug must be a listed post,
+# and no post may appear twice on the page; build.py stops otherwise.
+CULTURE_PICKS = [
+    ("Identity and belonging", "Where you stand, what you were handed, and the names you choose for yourself.",
+     "social-location-where-you-stand",
+     ["privilege-is-everything-you-never-had-to-think-about", "we-didnt-all-start-at-the-same-line",
+      "the-i-am-poem-who-we-say-we-are"]),
+    ("Social norms and everyday life", "The rules nobody wrote down, and the small habits that keep them running.",
+     "the-rules-nobody-said-out-loud",
+     ["one-roll-of-toilet-paper", "love-that-showed-up-as-food", "the-watcher-in-your-pocket"]),
+    ("Institutions and counterculture", "When the people in charge named what was normal, and the people who pushed back.",
+     "the-man-in-the-nixon-mask",
+     ["the-disease-of-wanting-to-be-free", "the-blue-horse-of-trieste", "who-gets-measured-and-who-does-the-measuring"]),
+]
+
+
+def culture_page():
+    shown = {p["slug"] for p in listed()}
+    seen = set()
+    out = ""
+    for n, (name, line, lead, more) in enumerate(CULTURE_PICKS):
+        slugs = [lead] + list(more)
+        bad = [x for x in slugs if x not in shown or x in seen]
+        if bad or len(more) > 3 or len(set(slugs)) != len(slugs):
+            raise SystemExit(f"CULTURE_PICKS '{name}' needs a lead and up to 3 more listed posts, none repeated; problem: {bad or slugs}")
+        seen.update(slugs)
+        hid = f"cd-{slugify(name)}"
+        lp = post(lead)
+        lead_html = (f'<article class="cd-lead"><p class="cd-tag">Lead story</p>'
+                     f'<h3><a href="/blog/{lead}/">{esc(lp["title"])}</a></h3>'
+                     f'<p class="cd-sum">{esc(lp["summary"])}</p>'
+                     f'<p class="cd-meta"><time datetime="{lp["date"]}">{nice(lp["date"])}</time> &middot; {minutes(lead)} min read</p></article>')
+        cards = "".join(f'<li><a href="/blog/{x}/"><span class="cd-ct">{esc(post(x)["title"])}</span>'
+                        f'<span class="cd-cs">{esc(post(x)["summary"])}</span></a></li>' for x in more)
+        out += (f'<section class="cd-col cd-c{n % 3}" aria-labelledby="{hid}">'
+                f'<header class="cd-head"><p class="cd-no" aria-hidden="true">{n + 1:02d}</p><h2 id="{hid}">{esc(name)}</h2>'
+                f'<p class="cd-line">{esc(line)}</p></header>{lead_html}'
+                + (f'<ul class="cd-cards">{cards}</ul>' if cards else "") + '</section>')
+    return f"""<div class="page cdp">
+<header class="cd-mast"><p class="cd-kick">hoto.lol &middot; the culture desk</p>
+<h1>Culture</h1>
+<p class="cd-dek">Psychology, culture and society, where they rub against each other. Three collections of stories from the site, picked by hand.</p></header>
+<div class="cd-cols">{out}</div>
+<p><a class="more" href="/blog/archive/">See every post in the archive</a></p>
+</div>
+"""
+
+
 def build():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -1956,6 +2005,9 @@ def build():
     write("zine/index.html", page("/zine/", "The printable zine, issue " + ZINE_ISSUE,
           "A free, printable mini-issue of hoto.lol: four stories, one from each subject, made for letter paper.",
           zine_page()))
+    write("culture/index.html", page("/culture/", "Culture",
+          "The hoto.lol culture desk: stories on identity, everyday social rules, and institutions and the people who pushed back.",
+          culture_page()))
     write("reading-list/index.html", page("/reading-list/", "Reading list", "Seven books I'm reading to understand capitalism and what people have done about it, with what each one argues and one strong view from the other side.", simple(
         "Get organized", "Reading list",
         "These are the books I'm reading to understand how our economy got this way, and what people have done to change it. I'm still learning, so read them with me and argue with them too.",
@@ -2087,7 +2139,7 @@ def build():
         + '<p class="actions"><a class="cta" href="/blog/">Back to the blog</a></p>')))
 
 
-SITEMAP_PAGES = ["/blog/", "/blog/archive/", "/start-here/", "/rabbit-holes/", "/zine/", "/where-do-you-stand/", "/social-location/", "/podcasts/", "/how-i-argue/", "/philly/", "/reading-circle/", "/reading-list/", "/privacy/"]
+SITEMAP_PAGES = ["/blog/", "/blog/archive/", "/start-here/", "/rabbit-holes/", "/zine/", "/culture/", "/where-do-you-stand/", "/social-location/", "/podcasts/", "/how-i-argue/", "/philly/", "/reading-circle/", "/reading-list/", "/privacy/"]
 
 
 def write_sitemap():
