@@ -1478,3 +1478,11 @@ li.ax { display: grid; grid-template-columns: 1fr; gap: 2px var(--s4); padding: 
 .kn-col a { display: inline-block; padding: 10px 0; color: var(--text); }
 .kr-h { margin: 0; padding-top: var(--s3); border-top: 1px solid var(--border); font-family: var(--interface); font-weight: 700; font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .rh { scroll-margin-top: var(--s5); }
+/* Press kit (loop round 27): share text and images per article. Not in the menus or the sitemap. */
+.pkp .page-body { max-width: 46rem; }
+.pk { padding: var(--s4) 0; border-top: 1px solid var(--border); }
+.pk h2 { margin: 0 0 var(--s2); font-size: 1.375rem; line-height: 1.2; }
+.pk h2 a { text-decoration: none; }
+.pk-text { margin: 0 0 var(--s2); padding: var(--s3); background: var(--surface); font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.5; user-select: all; overflow-wrap: anywhere; }
+.pk-links { margin: 0; display: flex; flex-wrap: wrap; gap: 0 var(--s5); font-family: var(--interface); font-size: 1rem; }
+.pk-links a { display: inline-flex; align-items: center; min-height: 44px; }

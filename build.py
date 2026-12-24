@@ -1005,7 +1005,7 @@ def site_header(path):
 SITE_URL = "https://hoto.lol"
 # Pages search engines may list. The civic guide and voting demo are standalone pages with their
 # own "noindex" tag and are never listed; the 404 page is noindex too.
-NOINDEX_PATHS = {"/404"}
+NOINDEX_PATHS = {"/404", "/press-kit/"}
 
 
 def canonical(path):
@@ -1014,23 +1014,33 @@ def canonical(path):
 
 
 SHARE_IMAGE = "/share.png"  # made by scripts/make_share_image.py, 1200 x 630
-SHARE_ALT = "hoto.lol, next to a hand-drawn ink logo, in black and white"
+SHARE_ALT = "hoto.lol, next to a hand-drawn ink logo, in burgundy on beige"
+SHARE_DIR = ROOT / "share"  # per-article images, made by scripts/make_article_images.py
+
+
+def article_image(path):
+    """The article's own 1200 x 630 link preview image and its alt text, when one has been made."""
+    m = re.fullmatch(r"/blog/([a-z0-9-]+)/", path)
+    if m and (SHARE_DIR / f"{m.group(1)}.png").exists() and any(p["slug"] == m.group(1) for p in listed()):
+        return f"/share/{m.group(1)}.png", f'The title "{post(m.group(1))["title"]}" in burgundy on beige, with the hoto.lol wordmark'
+    return SHARE_IMAGE, SHARE_ALT
 
 
 def share_tags(path, title, description, published=None):
     """Link preview tags (Open Graph and social cards) for pages search engines may list.
     They only describe the page; nothing here loads from another site."""
     og_title = SITE if title is None else title
+    image, image_alt = article_image(path)
     tags = [
         ("property", "og:site_name", SITE),
         ("property", "og:type", "article" if published else "website"),
         ("property", "og:title", og_title),
         ("property", "og:description", description),
         ("property", "og:url", canonical(path)),
-        ("property", "og:image", SITE_URL + SHARE_IMAGE),
+        ("property", "og:image", SITE_URL + image),
         ("property", "og:image:width", "1200"),
         ("property", "og:image:height", "630"),
-        ("property", "og:image:alt", SHARE_ALT),
+        ("property", "og:image:alt", image_alt),
         ("property", "og:locale", "en_US"),
     ]
     if published:
@@ -1971,6 +1981,24 @@ def build():
     shutil.copy(ROOT / "site.css", OUT / "site.css")
     shutil.copy(ROOT / "favicon.svg", OUT / "favicon.svg")
     shutil.copy(ROOT / "share.png", OUT / "share.png")
+    (OUT / "share").mkdir(exist_ok=True)
+    kit = ""
+    for p in sorted(listed(), key=lambda p: p["date"], reverse=True):
+        slug = p["slug"]
+        wide, tall = SHARE_DIR / f"{slug}.png", SHARE_DIR / f"{slug}-tall.png"
+        if not (wide.exists() and tall.exists()):
+            raise SystemExit(f"share images missing for {slug}: run python3 scripts/make_article_images.py")
+        shutil.copy(wide, OUT / "share" / wide.name)
+        shutil.copy(tall, OUT / "share" / tall.name)
+        url = f"{SITE_URL}/blog/{slug}/"
+        kit += (f'<section class="pk" aria-labelledby="pk-{slug}"><h2 id="pk-{slug}"><a href="/blog/{slug}/">{esc(p["title"])}</a></h2>'
+                f'<p class="pk-text">{esc(p["title"])}<br>{esc(p["summary"])}<br>{url}</p>'
+                f'<p class="pk-links"><a href="/share/{slug}.png" download>Link preview image<span class="sr-only"> for {esc(p["title"])}</span>, 1200 by 630</a>'
+                f'<a href="/share/{slug}-tall.png" download>Social image<span class="sr-only"> for {esc(p["title"])}</span>, 1080 by 1350</a></p></section>')
+    write("press-kit/index.html", page("/press-kit/", "Press kit", "Share text and images for every article.", simple(
+        "For sharing", "Press kit",
+        "Share text and two images for every article. Select the text to copy it. Nothing here is posted anywhere automatically.",
+        kit).replace('<div class="page">', '<div class="page pkp">', 1)))
     shutil.copy(ROOT / "logo.png", OUT / "logo.png")
     shutil.copy(ROOT / "apple-touch-icon.png", OUT / "apple-touch-icon.png")
     shutil.copytree(ROOT / "podcasts", OUT / "podcasts")
