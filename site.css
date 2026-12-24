@@ -1174,3 +1174,53 @@ nav.main a[aria-current="page"] { background: var(--pop); color: var(--on-pop); 
 .series-nav .label { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 800; }
 .series-nav .series-t { font-family: var(--editorial); font-weight: 700; font-size: 1.1rem; }
 @media (prefers-reduced-motion: reduce) { .kp, .keep-h, .essay .author-card { transform: none !important; } }
+
+/* Loop round 8 (Dec 2026): subject pages as four mini-zines. Shared type, own color and own paper pattern:
+   mental health dots, mind diagonals, schools notebook grid, politics poster stripes. */
+.sz .page-body { max-width: none; }
+.sz-head { position: relative; margin: 0 0 var(--s7); padding: var(--s6) var(--s5) var(--s5); background-color: var(--tc); color: #fff;
+  border: 3px solid var(--text); box-shadow: 10px 10px 0 var(--pop);
+  background-image: radial-gradient(rgb(0 0 0 / 0.25) 1.5px, transparent 1.7px); background-size: 10px 10px; }
+.sz.t-mind .sz-head { background-image: repeating-linear-gradient(135deg, rgb(0 0 0 / 0.16) 0 6px, transparent 6px 16px); background-size: auto; }
+.sz.t-school .sz-head { background-image: linear-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.14) 1px, transparent 1px);
+  background-size: 22px 22px; }
+.sz.t-pol .sz-head { background-image: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.18) 0 18px, transparent 18px 36px); background-size: auto; }
+.sz-issue { margin: 0; display: inline-block; padding: 2px 10px; background: #fff; color: #14111c; transform: rotate(-2deg);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.75rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.14em; }
+.sz-head h1 { margin: var(--s4) 0 var(--s3); font-family: var(--interface); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(2.3rem, 1.2rem + 5.5vw, 5.5rem); line-height: 0.92; letter-spacing: -0.03em; color: #fff;
+  text-shadow: 3px 3px 0 rgb(0 0 0 / 0.35); overflow-wrap: anywhere; }
+.sz-count { margin: 0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-weight: 700; color: #fff; }
+
+.sz-lead, .sz-card { position: relative; display: flex; flex-direction: column; gap: var(--s2); background: var(--surface);
+  border: 2px solid var(--text); box-shadow: 7px 7px 0 var(--tc); }
+.sz-lead { padding: var(--s6) var(--s5); margin-bottom: var(--s7); max-width: 52rem; }
+.sz-card { height: 100%; padding: var(--s5) var(--s4) var(--s4); }
+.sz-kind { margin: 0; align-self: flex-start; padding: 1px 8px; background: var(--tc); color: #fff; font-family: var(--interface);
+  font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; transform: rotate(-2deg); }
+.page-body .sz-title { margin: 0; font-family: var(--editorial); font-weight: 700; font-size: 1.35rem; line-height: 1.15; }
+.page-body .sz-lead .sz-title { font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3rem); line-height: 1.05; }
+.sz-title a { color: var(--text); text-decoration: none; }
+.sz-title a::after { content: ""; position: absolute; inset: 0; }
+.sz-title a:focus-visible { outline: none; }
+.sz-lead:focus-within, .sz-card:focus-within { outline: 3px solid var(--ring); outline-offset: 4px; }
+.sz-lead:hover .sz-title a, .sz-card:hover .sz-title a { text-decoration: underline; text-decoration-color: var(--pop); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.sz-sum { margin: 0; color: var(--muted); line-height: 1.5; font-size: 1rem; }
+.sz-lead .sz-sum { font-size: 1.15rem; color: var(--text); }
+.sz-meta { margin: auto 0 0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.8125rem; color: var(--muted); }
+.sz-grid { list-style: none; margin: 0 0 var(--s7); padding: 0; display: grid; gap: var(--s6) var(--s5); }
+.sz-grid > li:nth-child(4n+2) .sz-card { transform: rotate(0.7deg); }
+.sz-grid > li:nth-child(4n+3) .sz-card { transform: rotate(-0.5deg); }
+.sz-empty { font-size: 1.15rem; }
+.sz .subjects { max-width: var(--read); }
+@media (min-width: 48rem) {
+  .sz-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sz-head { padding: var(--s7) var(--s6) var(--s6); }
+}
+@media (min-width: 64rem) {
+  .sz-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .sz-grid > li { grid-column: span 2; }
+  .sz-grid > li:nth-child(5n+1), .sz-grid > li:nth-child(5n+2) { grid-column: span 3; }
+}
+@media (prefers-reduced-motion: reduce) { .sz-card, .sz-kind, .sz-issue { transform: none !important; } }
