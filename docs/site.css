@@ -1811,3 +1811,56 @@ footer .foot-mark { font-family: var(--editorial); font-weight: 700; font-size: 
   .sp-col .cta::after { content: " \2192  " attr(href); font-weight: 400; text-decoration: none; overflow-wrap: anywhere; font-size: 8.5pt; }
   .sp a { color: #000; }
 }
+
+/* Loop round 21 (Dec 2026): Map your social location as a sociologist's field notebook. Interview markup untouched; CSS only. */
+.fn { --fn-paper: #fbfaf4; --fn-ink: #1b1b22; --fn-blue: #1f3b73; --fn-rule: rgb(70 120 190 / 0.25); max-width: 54rem; }
+.fn .page-head { position: relative; padding: var(--s5) var(--s5) var(--s5) calc(var(--s5) + 1.6rem); background: #d9c9a3; color: var(--fn-ink); border: 2px solid var(--fn-ink);
+  box-shadow: 5px 5px 0 var(--fn-ink); background-image: radial-gradient(rgb(60 40 10 / 0.12) 1px, transparent 1.3px); background-size: 5px 5px; }
+.fn .page-head::before { content: ""; position: absolute; top: var(--s3); bottom: var(--s3); left: 8px; width: 16px; pointer-events: none;
+  background: radial-gradient(circle at 8px 8px, #5b5b5b 0 5px, transparent 5.5px) 0 0 / 16px 22px repeat-y; }
+.fn .page-head .kicker { display: inline-block; padding: 1px 8px; background: #fff; color: var(--fn-ink); border: 1px solid var(--fn-ink);
+  font-family: "Courier New", Courier, ui-monospace, monospace; font-weight: 700; letter-spacing: 0.14em; }
+.fn .page-head h1 { margin: var(--s3) 0; color: var(--fn-ink); font-family: "Courier New", Courier, ui-monospace, monospace; font-weight: 700; letter-spacing: -0.01em;
+  font-size: clamp(1.9rem, 1rem + 3.5vw, 3.4rem); line-height: 1.05; }
+.fn .page-head .lede { color: var(--fn-ink); font-family: Georgia, serif; }
+.fn .sl-level { position: relative; padding: var(--s5) var(--s5) var(--s4) calc(var(--s5) + 1.8rem); background-color: var(--fn-paper); color: var(--fn-ink);
+  border: 1px solid #b8b3a2; box-shadow: 3px 4px 0 rgb(0 0 0 / 0.22);
+  background-image: linear-gradient(90deg, transparent calc(1.8rem + 6px), rgb(209 47 47 / 0.4) calc(1.8rem + 6px) calc(1.8rem + 7px), transparent calc(1.8rem + 7px)),
+    repeating-linear-gradient(transparent 0 calc(2rem - 1px), var(--fn-rule) calc(2rem - 1px) 2rem); }
+.fn .sl-level::before { content: ""; position: absolute; top: var(--s3); bottom: var(--s3); left: 6px; width: 18px; pointer-events: none;
+  background: radial-gradient(circle at 9px 9px, var(--canvas) 0 5px, #777 5.5px 6.5px, transparent 7px) 0 0 / 18px 26px repeat-y; }
+.fn .sl-level h2 { color: var(--fn-ink); font-family: "Courier New", Courier, ui-monospace, monospace; font-weight: 700; }
+.fn .sl-tag { border-radius: 0; background: var(--fn-ink); color: var(--fn-paper); border-color: var(--fn-ink); font-family: "Courier New", Courier, ui-monospace, monospace; }
+.fn .sl-step { margin-top: var(--s3); padding: var(--s4) 0 var(--s5); border-top: 1px dashed #9a9482; }
+.fn .sl-step legend { color: var(--fn-ink); font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem; font-weight: 700; }
+.fn .sl-hint { color: var(--fn-blue); font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive; font-size: 0.95rem; }
+.fn .chip { background: #fff; color: var(--fn-ink); border-color: #8d8775; border-radius: 3px; font-family: "Courier New", Courier, ui-monospace, monospace; font-weight: 700; }
+.fn .chip:hover { border-color: var(--fn-ink); }
+.fn .chip:has(input:checked) { background: var(--fn-ink); color: var(--fn-paper); border-color: var(--fn-ink); }
+.fn .chip input { accent-color: var(--fn-ink); }
+.fn .chip:has(input:checked) input { accent-color: var(--fn-paper); }
+.fn .chip:has(input:focus-visible) { outline: 3px solid var(--fn-blue); outline-offset: 2px; }
+.fn .sl-map { background: #fff; color: var(--fn-ink); border: 2px solid var(--fn-ink); border-radius: 0; box-shadow: 6px 6px 0 #d9c9a3; }
+.fn .sl-map h2, .fn .sl-map h3, .fn .sl-map li, .fn .sl-map p { color: var(--fn-ink); }
+.fn .sl-map .sl-k, .fn .sl-map .sl-empty { color: #4d4d4d; }
+.fn .sl-map h2 { font-family: "Courier New", Courier, ui-monospace, monospace; }
+.fn .alist .arow { padding: var(--s4) 0 var(--s4) var(--s3); border-left: 3px solid #d9c9a3; }
+.fn .part-no { font-family: "Courier New", Courier, ui-monospace, monospace; font-weight: 700; letter-spacing: 0.06em; }
+@media (max-width: 47.99rem) { .fn .sl-level { padding-inline: calc(var(--s3) + 1.8rem) var(--s3); } .fn .page-head { padding-right: var(--s4); } }
+/* Reflection booklet: black and white, each question with ruled space to write. Crisis strip stays. */
+@media print {
+  body:has(.fn) header.top, body:has(.fn) footer, .fn .more, .fn .actions { display: none !important; }
+  body:has(.fn) main, .fn { max-width: none !important; margin: 0; padding: 0; }
+  .fn .sl-level { display: block !important; break-before: page; box-shadow: none; background: #fff !important; border: 0; padding: 0; }
+  .fn .sl-level::before, .fn .page-head::before { display: none; }
+  .fn .page-head { background: #fff !important; box-shadow: none; padding: 0.2in; }
+  .fn .sl-step { break-inside: avoid; }
+  .fn .sl-step::after { content: ""; display: block; height: 0.9in; margin-top: 0.1in;
+    background: repeating-linear-gradient(transparent 0 0.29in, #777 0.29in 0.3in); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .fn .chip { min-height: 0; padding: 2px 8px; background: #fff !important; color: #000 !important; border: 1px solid #000; }
+  .fn .sl-hint { color: #000; }
+  .fn .sl-map { display: none; }
+  .fn .alist .arow { break-inside: avoid; border-left: 2px solid #000; }
+  .fn .alist .arow::after { content: ""; display: block; height: 0.6in; margin-top: 0.08in;
+    background: repeating-linear-gradient(transparent 0 0.29in, #777 0.29in 0.3in); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
