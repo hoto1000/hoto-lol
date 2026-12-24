@@ -1306,6 +1306,33 @@ def feature(p, lead=False):
             f'<p class="ft-meta"><time datetime="{p["date"]}">{nice(p["date"])}</time> · {minutes(p["slug"])} min read</p></article>')
 
 
+# Video shelf on the front page. To link a card straight to its TikTok, paste the video's address here,
+# keyed by the script's slug. To give a card a still from the video, save a 9:16 JPEG as
+# video-covers/<slug>.jpg (Nick's own video only). Cards without either still work: a designed cover
+# and a link to the script.
+VIDEOS_ON_HOME = 6
+VIDEO_LINKS = {}
+COVERS = ROOT / "video-covers"
+
+
+def video_cover(p):
+    slug = p["slug"]
+    f = frame(slug)
+    tid = f"vid-{slug}"
+    still = (COVERS / f"{slug}.jpg").exists()
+    art = (f'<img class="vc-img" src="/video-covers/{slug}.jpg" alt="" width="360" height="640" loading="lazy">' if still else "")
+    tiktok = VIDEO_LINKS.get(slug)
+    links = f'<a class="vc-link" href="/blog/{slug}/" aria-describedby="{tid}">Read the script</a>'
+    if tiktok:
+        links += (f'<a class="vc-link vc-out" href="{esc(tiktok)}" rel="noopener" aria-describedby="{tid}">'
+                  f'Watch on TikTok<span class="sr-only"> (opens TikTok)</span></a>')
+    return (f'<li class="vc {THEME_CLASS[f["theme"]]}{" vc-has-img" if still else ""}">'
+            f'<div class="vc-cover">{art}<span class="vc-play" aria-hidden="true"></span>'
+            f'<p class="vc-kicker">{esc(f["theme"])}</p>'
+            f'<h3 class="vc-title" id="{tid}">{esc(p["title"])}</h3></div>'
+            f'<p class="vc-links">{links}</p></li>')
+
+
 def front_page():
     posts = sorted(listed(), key=lambda p: p["date"], reverse=True)
     feats = featured_posts(posts)
@@ -1326,8 +1353,7 @@ def front_page():
                     f'<div class="shelf-head"><h2 id="shelf-{sid}">{esc(t)}</h2>'
                     f'<a class="shelf-all" href="{subject_path(t)}">See all</a></div>'
                     f'<div class="cards">{"".join(card(p) for p in items)}</div></section>\n')
-    vids = "".join(f'<li><a class="vid" href="/blog/{p["slug"]}/"><span class="vid-play" aria-hidden="true"></span>'
-                   f'<span class="vid-title">{esc(p["title"])}</span></a></li>' for p in videos[:8])
+    vids = "".join(video_cover(p) for p in videos[:VIDEOS_ON_HOME])
     return f"""<div class="frame home">
 <div class="home-hero">
 <p class="home-by">By Nick, a therapy student in San Diego.</p>
@@ -1339,7 +1365,7 @@ def front_page():
 <section class="videos" aria-labelledby="videos-h">
 <div class="shelf-head"><h2 id="videos-h">Watch the videos</h2><a class="shelf-all" href="{TIKTOK_URL}" rel="noopener">Follow on TikTok</a></div>
 <p class="videos-sub">Each one opens the script with its sources. The videos themselves are on TikTok.</p>
-<ul class="vids">{vids}</ul>
+<ul class="vcs">{vids}</ul>
 </section>
 {"".join(x for x in shelves.split("\n") if 'class="shelf t-pol' in x)}
 <p class="news-more"><a class="btn-big" href="/blog/archive/">See all {len(posts)} posts</a></p>
@@ -1554,6 +1580,8 @@ def build():
     if (ROOT / "audio").is_dir():  # essay narrations made by scripts/make_audio.py
         shutil.copytree(ROOT / "audio", OUT / "audio")
     shutil.copytree(ROOT / "fonts", OUT / "fonts")
+    if COVERS.exists():
+        shutil.copytree(COVERS, OUT / "video-covers")
     # Printable handouts (PDF worksheets), served from this site only.
     shutil.copytree(ROOT / "handouts", OUT / "handouts")
     (OUT / "CNAME").write_text("hoto.lol\n")
