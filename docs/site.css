@@ -1531,3 +1531,11 @@ li.ax { display: grid; grid-template-columns: 1fr; gap: 2px var(--s4); padding: 
 .up-title { font-weight: 600; overflow-wrap: anywhere; }
 .kr-follow { font-family: var(--font-mono); font-size: .8rem; margin: 1.25rem 0 0; }
 @media (max-width: 34rem) { .up-list li { grid-template-columns: 1fr; } }
+/* Sources index (loop round 32): a reference list, nothing decorative */
+.sx-count { font-family: var(--font-mono); font-size: .85rem; max-width: 44rem; }
+.sx-jump ul { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; font-family: var(--font-mono); font-size: .8rem; }
+.sx-sub { max-width: 46rem; margin-top: 3rem; }
+.sx-sub h2 { font-size: 1.05rem; border-bottom: 2px solid var(--rule); padding-bottom: .3rem; }
+.sx-sub h3 { font-size: 1.1rem; margin: 1.75rem 0 .4rem; }
+.sx-list { margin: 0; padding-left: 1.1rem; font-size: .92rem; line-height: 1.5; }
+.sx-list li { margin: .45rem 0; overflow-wrap: anywhere; }

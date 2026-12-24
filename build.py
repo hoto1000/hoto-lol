@@ -1053,7 +1053,7 @@ def foot_nav():
     """Back-cover footer link groups (round 10 of the build loop)."""
     return ('<div class="foot-groups">'
             + _foot_group("Reading", [("/start-here/", "Start here", ""), ("/rabbit-holes/", "Reading collections", ""),
-                                      ("/reading-list/", "Reading list", ""), ("/reading-circle/", "Reading circle", ""),
+                                      ("/reading-list/", "Reading list", ""), ("/sources/", "Sources", ""), ("/reading-circle/", "Reading circle", ""),
                                       ("/podcasts/", "Podcast", "")])
             + _foot_group("Resources", [("/civic/", "Civic guide", ""), ("/philly/", "Get organized in Philly", ""),
                                         ("/social-location/", "Map your social location", ""),
@@ -1841,6 +1841,45 @@ ZINE_ISSUES = [
 TODAY = os.environ.get("HOTO_TODAY") or datetime.date.today().isoformat()
 
 
+SOURCE_HEADS = r"(Sources|Check it yourself|Peer-reviewed research|Reporting, history and primary sources)"
+
+
+def sources_of(slug):
+    """The source entries an article already lists, copied as written (loop round 32).
+    Reads the article's own sources section; list items first, otherwise the links in its closing note.
+    Nothing is added, summarized or reinterpreted here."""
+    body = body_of(slug)
+    items = []
+    for h in re.finditer(r"<h2[^>]*>" + SOURCE_HEADS + r"</h2>", body):
+        sec = re.split(r"<h2", body[h.end():])[0]
+        found = [x.strip() for x in re.findall(r"<li>(.*?)</li>", sec, re.S)]
+        if not found:
+            found = [f'<a href="{u}">{t}</a>' for u, t in re.findall(r'<a href="(https?://[^"]+)"[^>]*>(.*?)</a>', sec, re.S)]
+        items += [x for x in found if x not in items]
+    return [re.sub(r'\s+rel="[^"]*"', "", x) for x in items]
+
+
+def sources_page():
+    by_theme = {}
+    for p in sorted(listed(), key=lambda p: p["title"].lower()):
+        src = sources_of(p["slug"])
+        if src:
+            by_theme.setdefault(frame(p["slug"])["theme"], []).append((p, src))
+    total = sum(len(src) for rows in by_theme.values() for _, src in rows)
+    arts = sum(len(rows) for rows in by_theme.values())
+    out = [f'<p class="sx-count">{total} source entries from {arts} articles, copied from each article as written. '
+           'Grouped by subject, then by article title.</p>',
+           '<nav class="sx-jump" aria-label="Subjects on this page"><ul>'
+           + "".join(f'<li><a href="#sx-{slugify(t)}">{esc(t)}</a></li>' for t in by_theme) + "</ul></nav>"]
+    for t, rows in by_theme.items():
+        out.append(f'<section class="sx-sub" aria-labelledby="sx-{slugify(t)}"><h2 id="sx-{slugify(t)}">{esc(t)}</h2>')
+        for p, src in rows:
+            out.append(f'<h3><a href="/blog/{p["slug"]}/">{esc(p["title"])}</a></h3><ul class="sx-list">'
+                       + "".join(f"<li>{x}</li>" for x in src) + "</ul>")
+        out.append("</section>")
+    return "".join(out)
+
+
 def updates_entries():
     """Everything the site has published, newest first: listed articles and released zine issues.
     Dates are publication dates only; redesigns and deploys are not publications (loop round 31)."""
@@ -2283,6 +2322,10 @@ def build():
           "Every article and zine issue hoto.lol has published, newest first, with an RSS feed to follow along.",
           simple("Updates", "Updates", "Keep up with new writing and editions from hoto.lol.",
                  updates_page()).replace('<div class="page">', '<div class="page upp">', 1)))
+    write("sources/index.html", page("/sources/", "Sources",
+          "Every source the articles on hoto.lol cite, listed by subject and article so you can check the originals.",
+          simple("Reference", "Sources", "The research, books and records the articles cite, in one place, so you can go to the originals.",
+                 sources_page()).replace('<div class="page">', '<div class="page sxp">', 1)))
     write("questions/index.html", page("/questions/", "Questions",
           "Three questions, each read at three scales: in one life, between people, and in institutions.",
           simple("Questions", "Questions", "Three questions this site keeps returning to. Each is read at three scales: in one life, between people, and in institutions.",
@@ -2421,7 +2464,7 @@ def build():
         + '<p class="actions"><a class="cta" href="/blog/">Back to the blog</a></p>')))
 
 
-SITEMAP_PAGES = ["/blog/", "/blog/archive/", "/start-here/", "/questions/", "/updates/", "/rabbit-holes/", "/zine/", "/culture/", "/where-do-you-stand/", "/social-location/", "/podcasts/", "/how-i-argue/", "/philly/", "/reading-circle/", "/reading-list/", "/privacy/"]
+SITEMAP_PAGES = ["/blog/", "/blog/archive/", "/start-here/", "/questions/", "/updates/", "/sources/", "/rabbit-holes/", "/zine/", "/culture/", "/where-do-you-stand/", "/social-location/", "/podcasts/", "/how-i-argue/", "/philly/", "/reading-circle/", "/reading-list/", "/privacy/"]
 
 
 def write_sitemap():

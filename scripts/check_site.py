@@ -276,6 +276,19 @@ def main():
         err("updates/index.html", f"{len(got)} entries, expected {len(expect)} published items, each once with its own date")
     if [d for _, d in got] != sorted((d for _, d in got), reverse=True) or any(d > build.TODAY for _, d in got):
         err("updates/index.html", "entries must be newest first and never dated in the future")
+    # sources index: only links an article itself carries, filed under that article; every article with sources is there
+    sx = (DOCS / "sources/index.html").read_text(encoding="utf-8")
+    blocks = dict(re.findall(r'<h3><a href="/blog/([^"/]+)/">.*?</a></h3><ul class="sx-list">(.*?)</ul>', sx, re.S))
+    for p in build.listed():
+        src = build.sources_of(p["slug"])
+        if bool(src) != (p["slug"] in blocks):
+            err("sources/index.html", f"{p['slug']} is {'missing' if src else 'listed without sources'}")
+        art = (DOCS / "blog" / p["slug"] / "index.html").read_text(encoding="utf-8")
+        for href in re.findall(r'href="([^"]+)"', blocks.get(p["slug"], "")):
+            if f'href="{href}"' not in art:
+                err("sources/index.html", f"{href} is filed under {p['slug']} but is not in that article")
+    if set(blocks) - {p["slug"] for p in build.listed()}:
+        err("sources/index.html", "lists an article that is not published")
     for p in build.listed():
         if 'href="/updates/"' not in (DOCS / "blog" / p["slug"] / "index.html").read_text(encoding="utf-8").split('class="keep"')[1].split("</nav>")[0]:
             err(f"blog/{p['slug']}/index.html", "reading area does not link to Updates")
