@@ -1406,7 +1406,7 @@ def front_page():
 <div class="ft-grid">{feature(feats[0], lead=True)}<div class="ft-side">{"".join(feature(p) for p in feats[1:])}</div></div>
 </div>
 <nav class="tiles" aria-label="Subjects"><ul>{tiles}</ul></nav>
-<p class="rh-cta"><a class="btn-big rh-btn" href="/rabbit-holes/">Down the rabbit hole <span aria-hidden="true">→</span></a> <a class="btn-big cd-btn" href="/culture/">Culture <span aria-hidden="true">→</span></a> <a class="btn-big zn-btn" href="/zine/">Print the zine <span aria-hidden="true">→</span></a></p>
+{noticeboard()}
 {"".join(x for x in shelves.split("\n") if 'class="shelf t-pol' not in x)}
 <section class="videos" aria-labelledby="videos-h">
 <div class="shelf-head"><h2 id="videos-h">Watch the videos</h2><a class="shelf-all" href="{TIKTOK_URL}" rel="noopener">Follow on TikTok</a></div>
@@ -1646,6 +1646,28 @@ def start_extras():
             f'<ul class="sh-ways">{ways}</ul></section>'
             f'<section class="sh-sec" aria-labelledby="sh-picks"><h2 id="sh-picks" class="sh-h">Editor\'s picks</h2>'
             f'<ul class="keep-list sh-picks">{picks}</ul></section>')
+
+
+# Homepage noticeboard: six hand-made flyers, each its own composition (build loop round 16).
+def noticeboard():
+    fl = [
+        ("culture", "/culture/", '<span class="fl-a">hoto.lol presents</span><span class="fl-big">Culture</span>'
+         '<span class="fl-strip">The culture desk &middot; 3 collections</span>'),
+        ("rabbit", "/rabbit-holes/", '<span class="fl-big">down the rabbit hole</span>'
+         '<span class="fl-note">4 reading paths, picked by hand. start anywhere.</span>'),
+        ("zine", "/zine/", '<span class="fl-a">Free zine</span><span class="fl-big">Issue 01</span>'
+         '<span class="fl-note">print it, fold it, pass it on</span>'),
+        ("pod", "/podcasts/", '<span class="fl-a">Now playing</span><span class="fl-big">The podcast</span>'
+         '<span class="fl-note">two episodes on happiness. headphones on.</span>'),
+        ("civic", "/civic/", '<span class="fl-big">Civic guide</span>'
+         '<span class="fl-note">Where do your political views sit? Take the quiz.</span>'),
+        ("circle", "/reading-circle/", '<span class="fl-a">Wanted: readers</span><span class="fl-big">Start a reading circle</span>'
+         '<span class="fl-note">six weeks. a few friends. one book list.</span>'
+         '<span class="fl-tabs" aria-hidden="true"><i>read with us</i><i>read with us</i><i>read with us</i><i>read with us</i></span>'),
+    ]
+    items = "".join(f'<li class="fl fl-{k}"><a href="{href}">{inner}</a></li>' for k, href, inner in fl)
+    return (f'<nav class="nb" aria-labelledby="nb-h"><h2 id="nb-h" class="nb-h">Noticeboard</h2>'
+            f'<ul class="nb-wall">{items}</ul></nav>')
 
 
 # Rabbit holes: four hand-picked reading paths across subjects (build loop round 13).
