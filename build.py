@@ -409,6 +409,9 @@ FRAMING = {
         "sit": "Who has been a grandmother on the bench in your life?",
         "related": "the-town-that-opened-its-doors",
         "voices": [],
+        "corrections": [
+            ("2026-12-25", "An earlier version merged two referral steps into one sentence. The trial had a psychiatrist assess patients who worsened or reported suicidal thoughts after the third session, and referred those not improving after six sessions to a supervisor. The paragraph now says so, and the six-month percentages are described as averages across clinics."),
+        ],
     },
     "the-town-that-opened-its-doors": {
         "question": "What would it take for people with mental illness to belong somewhere other than an institution?",
@@ -417,6 +420,9 @@ FRAMING = {
         "sit": "Could your block make room for one more person at the table?",
         "related": "the-blue-horse-of-trieste",
         "voices": [],
+        "corrections": [
+            ("2026-12-25", "An earlier version dated all three daily cost figures to 2014. The source gives the family care figure as current when it was written and the two comparison figures as 2014 figures. Further placement criteria from the same source were added."),
+        ],
     },
     "sane-in-insane-places": {
         "question": "What do we do when a study we were taught turns out to be wrong?",
@@ -433,6 +439,9 @@ FRAMING = {
         "sit": "Where else could people find structure, company and purpose?",
         "related": "the-grandmothers-on-the-bench",
         "voices": [],
+        "corrections": [
+            ("2026-12-25", "An earlier version said the mill shut down in 1929. The study records a closure in stages, from July 1929 until the looms stopped in February 1930."),
+        ],
     },
     "the-disease-of-wanting-to-be-free": {
         "question": "Is this person sick, or is the situation?",
@@ -457,6 +466,9 @@ FRAMING = {
         "sit": "Which of today's certainties might look wrong in fifty years?",
         "related": "the-disease-of-wanting-to-be-free",
         "voices": [],
+        "corrections": [
+            ("2026-12-25", "An earlier version said that by the association's own classification the speaker was mentally ill. The manual classified homosexuality as a disorder. It did not diagnose him. The sentence now says that."),
+        ],
     },
     "we-are-naturally-activists": {
         "question": "If we all see what's wrong, why does almost nobody get up?",
