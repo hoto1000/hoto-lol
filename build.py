@@ -1055,7 +1055,7 @@ def foot_nav():
             + _foot_group("Reading", [("/start-here/", "Start here", ""), ("/rabbit-holes/", "Reading collections", ""),
                                       ("/reading-list/", "Reading list", ""), ("/sources/", "Sources", ""), *([("/weekly-reading/", "Weekly reading", "")] if weekly_released() else []), ("/reading-circle/", "Reading circle", ""),
                                       ("/podcasts/", "Podcast", "")])
-            + _foot_group("Resources", [("/civic/", "Civic guide", ""), ("/philly/", "Get organized in Philly", ""),
+            + _foot_group("Resources", [("/civic/", "Civic guide", ""), ("/philly/", "Philadelphia organizing guide", ""),
                                         ("/social-location/", "Map your social location", ""),
                                         ("/where-do-you-stand/", "Where do you stand?", "")])
             + _foot_group("Subjects", [(subject_path(t), esc(t), "") for t in FRONT_ORDER])
@@ -1730,7 +1730,7 @@ def start_body():
             + '</ul></section><section class="st-sec" aria-labelledby="st-tools"><h2 id="st-tools">Read or reflect together</h2><ul class="st-links st-tools">'
             + links([("/reading-circle/", "Reading circle", ""), ("/reading-list/", "Reading list", ""),
                      ("/social-location/", "Map your social location", ""), ("/where-do-you-stand/", "Where do you stand?", ""),
-                     ("/philly/", "Get organized in Philly", "")])
+                     ("/philly/", "Philadelphia organizing guide", "")])
             + '</ul></section>')
 
 
@@ -1803,7 +1803,7 @@ def street_press(html_):
             continue
         kind = {"start": "sp-notice", "hope": "sp-note"}.get(m.group(1), "sp-col")
         secs += f'<section class="{kind}">{part.rstrip()}</section>\n'
-    nav = (f'<nav class="sp-index" aria-labelledby="sp-index-h"><p class="sp-index-h" id="sp-index-h">In this issue</p>'
+    nav = (f'<nav class="sp-index" aria-labelledby="sp-index-h"><p class="sp-index-h" id="sp-index-h">On this page</p>'
            f'<ol>{index}</ol></nav>\n')
     html_ = head + nav + '<div class="sp-cols">' + secs + "</div>\n" + tail_sep + tail
     html_ = html_.replace('<div class="page">', '<div class="page sp">', 1)
@@ -2446,8 +2446,8 @@ def build():
 
     # How to get organized in Philadelphia: a hand-checked list of local groups (no ads, no asks for money).
     # Every group was checked against its own page or local news in November 2026.
-    write("philly/index.html", page("/philly/", "How to get organized in Philadelphia", "Local groups in Philadelphia where neighbors organize together: blocks, renters, fridges, co-ops, libraries and community groups.", street_press(simple(
-        "Philadelphia", "How to get organized in Philadelphia",
+    write("philly/index.html", page("/philly/", "Community organizing in Philadelphia", "Local groups in Philadelphia where neighbors organize together: blocks, renters, fridges, co-ops, libraries and community groups.", street_press(simple(
+        "Philadelphia", "Community organizing in Philadelphia",
         "I grew up in Philadelphia, and this is the list I wish I'd had.",
         """<p>Each group has what it does, who can join and one first step. I checked every group in November 2026, but contacts change, so open the link before you go. Listing a group isn't an endorsement.</p>
 <h2 id="start">Where to start</h2>
@@ -2510,7 +2510,7 @@ def build():
 <p><strong>First step:</strong> if your workplace has a union, go to one meeting. If it doesn't, talk with one coworker about what's hard at work.</p>
 <h2 id="political">Learn with a political group</h2>
 <p>Some people want to organize through politics too. Philly DSA runs a monthly series of New Member 101, Socialism 101 and Organizing 101, and says curious people are welcome. Dues are pay what you can, or you can ask for a waiver. I'm listing it because it's active in the city. I'm not telling anyone how to vote or what to join.</p>
-<p class="actions"><a class="cta" href="https://www.phillydsa.org/getinvolved">See where Philly DSA says to start</a></p>
+<p class="actions"><a class="cta" href="https://www.phillydsa.org/getinvolved">Philly DSA: how to take part</a></p>
 <p>If you'd rather start by learning with friends, here's <a href="/reading-circle/">how to start a reading circle</a>.</p>
 <h2 id="hope">What I'm hoping for</h2>
 <p>I'll keep this list updated as I learn more, and fix anything that goes out of date. If you're in Philly, I hope one of these fits your week. Picking one is enough.</p>
@@ -2518,10 +2518,10 @@ def build():
 
     # Start a reading circle: a plain how-to for a small study group (no sign-up, no asks for money).
     write("reading-circle/index.html", page("/reading-circle/", "Start a reading circle", "A simple way to start a small reading group with friends: five steps, four questions for every meeting, and a six-week reading list.", clubhouse(simple(
-        "Get organized", "Start a reading circle",
+        "Reading and discussion", "Start a reading circle",
         "A lot of big movements started small, with a few people reading and talking at a kitchen table. You can start one with your friends this week. You don't need to be an expert. I'm still learning too.",
         """<p class="actions"><a class="cta" href="/handouts/reading-circle-packet.pdf">Print the reading circle packet (PDF, 7 pages)</a></p>
-<h2 id="start">Where to start</h2>
+<h2 id="start">How the circle works</h2>
 <ol>
 <li><strong>Ask 3 to 5 people you trust.</strong> Friends, classmates, coworkers, family. Small is good, because everyone gets to talk.</li>
 <li><strong>Pick a time and a place.</strong> Once a week for an hour. A living room, a library room or a park bench all work.</li>
@@ -2536,7 +2536,7 @@ def build():
 <li>What confused you, or what do you disagree with?</li>
 <li>What's one small thing we could try?</li>
 </ol>
-<h2 id="list">A six-week starter list</h2>
+<h2 id="list">Six-week reading list</h2>
 <p>These are books I'm reading now. Most of them are at the public library.</p>
 <ol>
 <li><strong>Week 1:</strong> Frantz Fanon, "Racism and Culture," in <cite>Toward the African Revolution</cite>. A short speech from 1956.</li>
@@ -2553,10 +2553,10 @@ def build():
 <li>What people share about their lives stays in the room.</li>
 <li>Nobody has to agree, and nobody has to have read everything.</li>
 </ul>
-<h2 id="next">Then do something together</h2>
+<h2 id="next">Local organizing</h2>
 <p>When your circle is ready to act, the <a href="/philly/">Philly organizing list</a> has places to plug in, from block captains to tenant groups.</p>
 <p>There's a <a href="/handouts/reading-circle-packet.pdf">printable packet</a> with a one-page handout for each week. Change anything to fit your group.</p>
-<p class="actions"><a class="cta" href="/philly/">Get organized in Philly</a></p>
+<p class="actions"><a class="cta" href="/philly/">Philadelphia organizing guide</a></p>
 <p><a class="more" href="/blog/">← Back to the blog</a></p>"""))))
 
     # Reading list: Nick's books, grouped, with what each argues and why it's on the path.
@@ -2595,10 +2595,10 @@ def build():
           "The hoto.lol culture desk: stories on identity, everyday social rules, and institutions and the people who pushed back.",
           culture_page()))
     write("reading-list/index.html", page("/reading-list/", "Reading list", "Seven books I'm reading to understand capitalism and what people have done about it, with what each one argues and one strong view from the other side.", library(simple(
-        "Get organized", "Reading list",
+        "Books", "Reading list",
         "These are the books I'm reading to understand how our economy got this way, and what people have done to change it. I'm still learning, so read them with me and argue with them too.",
         """<p>I grouped them so you can pick a place to start. Six of them are also the six weeks of the <a href="/reading-circle/">reading circle</a>, and there's a <a href="/handouts/reading-circle-packet.pdf">printable packet</a> with a page for each week. Most of them are at the public library.</p>
-<h2 id="start">Start here</h2>
+<h2 id="start">Ideas and organizing</h2>
 <h3 id="manifesto">The Communist Manifesto</h3>
 <p><strong>Karl Marx and Friedrich Engels, 1848.</strong> A short pamphlet that says the history of society is a history of conflict between classes. It argues that working people would one day overthrow capitalism and end private property.</p>
 <p><strong>Why it's here:</strong> almost every argument about capitalism still circles back to it. It's short, so you can read it yourself and decide what you think. In the reading circle it's <a href="/reading-circle/#list">week 2</a>.</p>
@@ -2615,7 +2615,7 @@ def build():
 <h3 id="young-lords">The Young Lords: A Radical History</h3>
 <p><strong>Johanna Fernández, 2020.</strong> The history of the Young Lords, poor and working-class Puerto Rican young people in Chicago and New York who modeled themselves on the Black Panther Party. Fernández shows how their protests won reforms and helped spread socialist ideas in the U.S.</p>
 <p><strong>Why it's here:</strong> it shows people organizing around what their own neighborhood needed. In the reading circle it's <a href="/reading-circle/#list">week 4</a>.</p>
-<h2 id="other-side">The other side</h2>
+<h2 id="other-side">A contrasting argument</h2>
 <h3 id="sowell">Intellectuals and Society</h3>
 <p><strong>Thomas Sowell, 2009 (expanded in 2011).</strong> Sowell argues that intellectuals shape policy mostly by shaping public opinion, and that they're rarely held to account when their ideas fail. He says their fixes for society have often been badly wrong.</p>
 <p><strong>Why it's here:</strong> a lot of his critique lands on people who think the way I do. A reading path that only agrees with itself isn't worth much, and if I can't answer his best points, I want to know that. In the reading circle it's <a href="/reading-circle/#list">week 6</a>.</p>
@@ -2682,14 +2682,14 @@ def build():
 <p><a class="more" href="/blog/">← Back to the blog</a></p>""").replace('<div class="page">', '<div class="page sh st">', 1)))
     # Where do you stand?: thirty statements, no script, no form, no score. Nothing is typed, saved or sent.
     write("where-do-you-stand/index.html", page("/where-do-you-stand/", "Where do you stand?", "Thirty questions about sharing, work, home, care, power and hope. No score, no label, and nothing is saved or sent.", simple(
-        "Questions", "Where do you stand?",
-        "Thirty statements about sharing, work, home, care, power and hope. Pick \"That's me,\" \"Not sure\" or \"Not me\" for each, or skip it. At the end you'll see the ideas you already agree with.",
+        "Reflection", "Where do you stand?",
+        "Thirty statements about sharing, work, home, care, power and hope. Pick \"That's me,\" \"Not sure\" or \"Not me\" for each, or skip it. The summary at the end shows the ideas linked to the statements you marked \"That's me.\"",
         """<div class="prose">
 <p>This site has a point of view, and these questions come from it. They are about sharing, fair work and care. Agree or disagree as you go.</p>
 <p>There's no score, no label, and no wrong answer.</p>
 </div>
 """ + WS.questionnaire_html() + """
-<h2 id="next">What now?</h2>
+<h2 id="next">Further reflection</h2>
 <p>If you said "That's me" a lot, you already believe much of what this blog argues. If you didn't, I'd still like you to stick around and push back.</p>
 <p class="actions"><a class="cta" href="/social-location/">Map your social location</a></p>
 <p><a class="more" href="/start-here/">Start here</a></p>""")))

@@ -81,9 +81,9 @@ def questionnaire_html():
         lines = "".join(f'<li class="sl-pick" data-pick="{_id(pid, i)}">{esc(idea)}</li>' for i, (_, idea) in enumerate(items))
         more = " · ".join(f'<a href="{h}">{esc(t)}</a>' for h, t in links)
         cols.append(f'<div class="sl-col ws-col-{pid}"><h3>{esc(title)}</h3><ul>{lines}</ul>'
-                    f'<p class="sl-empty">No "That\'s me" here yet.</p><p class="ws-more">Read more: {more}</p></div>')
-    out.append('<section class="sl-map" id="your-answers" aria-labelledby="ans-h"><h2 id="ans-h">Your answers</h2>'
-               '<p>Every time you said "That\'s me," the idea behind it shows up here. There\'s no score and no label. '
+                    f'<p class="sl-empty">No statements marked "That\'s me."</p><p class="ws-more">Related reading: {more}</p></div>')
+    out.append('<section class="sl-map" id="your-answers" aria-labelledby="ans-h"><h2 id="ans-h">Ideas linked to your answers</h2>'
+               '<p>Each idea shown here goes with a statement you marked "That\'s me." There\'s no score and no label. '
                'It lives only on this open page and is gone when you leave.</p>'
                f'<div class="sl-cols">{"".join(cols)}</div>'
                '<p class="sl-old">If your answers don\'t show up here, your browser is too old for this part. The questions above still work.</p>'
