@@ -1419,12 +1419,15 @@ def front_page():
         return (_dt.date.fromisoformat(TODAY) - _dt.date.fromisoformat(d)).days >= 7
     if wr:
         w = wr[-1]
-        head = w["q"] if w["slug"] in {p["slug"] for p in feats} else post(w["slug"])["title"]
+        n = note_parts(w)
+        head = n[0] if n else (w["q"] if w["slug"] in {p["slug"] for p in feats} else post(w["slug"])["title"])
+        href = weekly_path(w) + ("#source-note" if n else "")
+        tail = "Read the source note" if n else "Selected from the archive"
         kind = "Latest selection" if _stale(w["date"]) else "Weekly reading"
         latest = (f'<section class="home-now" aria-labelledby="now-h">'
                   f'<p class="now-k">{kind} · <time datetime="{w["date"]}">{nice(w["date"])}</time></p>'
-                  f'<h2 id="now-h"><a href="{weekly_path(w)}">{esc(head)}</a></h2>'
-                  f'<p class="now-l">Selected from the archive <a href="/weekly-reading/">Previous selections</a></p></section>')
+                  f'<h2 id="now-h"><a href="{href}">{esc(head)}</a></h2>'
+                  f'<p class="now-l">{tail} <a href="/weekly-reading/">Previous selections</a></p></section>')
     else:
         kind = "Latest issue" if _stale(z["date"]) else "Zine issue"
         latest = (f'<section class="home-now" aria-labelledby="now-h">'
@@ -1914,7 +1917,7 @@ def sources_page():
                    '<p class="sx-count">Short editor&rsquo;s notes on one cited document each. They appear with the weekly reading.</p>'
                    '<ul class="sx-list sx-by">'
                    + "".join(f'<li><a href="{weekly_path(w)}#source-note">'
-                             f'{esc(re.search(r"<!-- title: (.+?) -->", (ROOT / "content" / "source-notes" / (w["date"] + ".html")).read_text(encoding="utf-8")).group(1))}</a></li>'
+                             f'{esc(note_parts(w)[0])}</a></li>'
                              for w in noted) + "</ul></section>")
     for t, rows in by_theme.items():
         out.append(f'<section class="sx-sub" aria-labelledby="sx-{slugify(t)}"><h2 id="sx-{slugify(t)}">{esc(t)}</h2>')
@@ -1979,19 +1982,33 @@ def weekly_block(w, h="h2"):
 SOURCE_NOTE_LABEL = "Editor's note drafted with AI help."
 
 
+def note_parts(w):
+    """(title, about, body html) of the week's source note, or None. One file is the only source of the headline."""
+    f = ROOT / "content" / "source-notes" / f'{w["date"]}.html'
+    if not f.exists():
+        return None
+    text = f.read_text(encoding="utf-8")
+    m = re.match(r"<!-- title: (.+?) -->\n<!-- about: (.+?) -->\n", text)
+    if not m or "Limits of the evidence" not in text:
+        raise SystemExit(f"source note {f.name}: needs title and about comments and a 'Limits of the evidence' heading")
+    return m.group(1), m.group(2), text[m.end():]
+
+
 def source_note(w):
     """A short reading of one cited document (loop round 53), shown on that week's reading page.
     Notes live in content/source-notes/<date>.html and are written only from documents read in full."""
-    f = ROOT / "content" / "source-notes" / f'{w["date"]}.html'
-    if not f.exists():
+    n = note_parts(w)
+    if not n:
         return ""
-    text = f.read_text(encoding="utf-8")
-    m = re.match(r"<!-- title: (.+?) -->\n", text)
-    if not m or "Limits of the evidence" not in text:
-        raise SystemExit(f"source note {f.name}: needs a title comment and a 'Limits of the evidence' heading")
     return (f'<section class="sn" id="source-note" aria-labelledby="sn-h"><p class="sn-k">Source note</p>'
-            f'<h2 id="sn-h">{esc(m.group(1))}</h2><p class="sn-label">{SOURCE_NOTE_LABEL}</p>'
-            f'<div class="prose">\n{text[m.end():]}</div></section>')
+            f'<h2 id="sn-h">{esc(n[0])}</h2><p class="sn-label">{SOURCE_NOTE_LABEL}</p>'
+            f'<div class="prose">\n{n[2]}</div></section>')
+
+
+def weekly_head(w):
+    """What a weekly release is called in lists: its source note's headline if it has one (round 54)."""
+    n = note_parts(w)
+    return n[0] if n else post(w["slug"])["title"]
 
 
 def weekly_page(w):
@@ -2012,7 +2029,7 @@ def weekly_index():
         f'<li><time datetime="{w["date"]}">{nice(w["date"])}</time>'
         f'<a class="wr-t" href="{weekly_path(w)}">{esc(post(w["slug"])["title"])}</a>'
         f'<span class="wr-qs">{esc(w["q"])}</span>'
-        + (f'<a class="wr-sn" href="{weekly_path(w)}#source-note">Read the source note</a>' if source_note(w) else "")
+        + (f'<a class="wr-sn" href="{weekly_path(w)}#source-note">Source note: {esc(note_parts(w)[0])}</a>' if note_parts(w) else "")
         + '</li>' for w in rel)
     return simple("Weekly reading", "Weekly reading",
                   "One article from the archive and two of the sources it cites. Twelve selections, released on Thursdays.",
@@ -2024,7 +2041,7 @@ def updates_entries():
     Dates are publication dates only; redesigns and deploys are not publications (loop round 31)."""
     rows = [(p["date"], 0, "Article", f'/blog/{p["slug"]}/', p["title"]) for p in listed()]
     rows += [(z["date"], 1, "Zine issue", zine_path(z), f'Issue {z["no"]}: {z["title"]}') for z in zine_issues()]
-    rows += [(w["date"], 2, "Weekly reading", weekly_path(w), post(w["slug"])["title"]) for w in weekly_released()]
+    rows += [(w["date"], 2, "Weekly reading", weekly_path(w), weekly_head(w)) for w in weekly_released()]
     return sorted(rows, key=lambda r: (r[0], r[1], r[3]), reverse=True)
 
 
@@ -2510,8 +2527,8 @@ def build():
         write("weekly-reading/index.html", page("/weekly-reading/", "Weekly reading",
               "One article from the hoto.lol archive and two of the sources it cites. Twelve selections, released on Thursdays.", weekly_index()))
     for w in weekly_released():
-        write(f"weekly-reading/{w['date']}/index.html", page(weekly_path(w), f"Weekly reading: {post(w['slug'])['title']}",
-              f"Weekly reading, selection {w['n']}: one article and two of the sources it cites.", weekly_page(w)))
+        write(f"weekly-reading/{w['date']}/index.html", page(weekly_path(w), f"Weekly reading: {weekly_head(w)}",
+              (html.unescape(note_parts(w)[1]) if note_parts(w) else f"Weekly reading, selection {w['n']}: one article and two of the sources it cites."), weekly_page(w)))
     write("sources/index.html", page("/sources/", "Sources",
           "The sources hoto.lol articles cite, listed by subject and article. Papers, books, reporting and historical records.",
           simple("Reference", "Sources", "The research, books and records the articles cite, in one place, so you can go to the originals.",
@@ -2718,8 +2735,14 @@ def write_feed():
         desc = f'Weekly reading: {p["title"]}, with two of the sources it cites.'
         inner = (f'<p><a href="{SITE_URL}/blog/{w["slug"]}/">{html.escape(p["title"])}</a></p><ol>'
                  + "".join(f"<li>{x}</li>" for x in w["sources"]) + "</ol>")
+        n = note_parts(w)
+        if n:
+            desc = html.unescape(n[1])
+            body = re.sub(r'href="/', f'href="{SITE_URL}/', re.sub(r"<h3>", "<h4>", n[2]).replace("</h3>", "</h4>"))
+            inner = (f"<h3>{html.escape(n[0])}</h3><p><em>{SOURCE_NOTE_LABEL}</em></p>{body}"
+                     f"<p>This week&rsquo;s reading from the archive:</p>" + inner)
         rows.append((w["date"], 2, weekly_path(w),
-            f"<item><title>{html.escape('Weekly reading: ' + p['title'])}</title>"
+            f"<item><title>{html.escape('Weekly reading: ' + (n[0] if n else p['title']))}</title>"
             f"<link>{SITE_URL}{weekly_path(w)}</link><guid>{SITE_URL}{weekly_path(w)}</guid>"
             f"<pubDate>{rfc822(w['date'])}</pubDate><description>{html.escape(desc)}</description>"
             f"<content:encoded>{html.escape(inner)}</content:encoded></item>\n"))
