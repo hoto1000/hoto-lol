@@ -1410,34 +1410,37 @@ def front_page():
                     f'<a class="shelf-all" href="{subject_path(t)}">All {n}<span class="sr-only"> in {esc(t)}</span></a></div>'
                     f'{inner}</section>\n')
     vids = "".join(video_cover(p) for p in videos[:VIDEOS_ON_HOME])
+    # The release strip (loop round 52): the newest released zine issue or weekly reading, in two or
+    # three lines above the features. The features themselves never rotate.
     z = zine_issues()[-1]
     wr = weekly_released()
+    import datetime as _dt
+    def _stale(d):
+        return (_dt.date.fromisoformat(TODAY) - _dt.date.fromisoformat(d)).days >= 7
     if wr:
         w = wr[-1]
-        latest = (f'<section class="home-zine home-wr" aria-labelledby="hz-h"><div class="hz-text">'
-                  f'<p class="hz-no">Weekly reading · <time datetime="{w["date"]}">{nice(w["date"])}</time></p>'
-                  f'<h2 id="hz-h"><a href="{weekly_path(w)}">{esc(post(w["slug"])["title"])}</a></h2>'
-                  f'<p class="hz-line">One article from the archive and two of the sources it cites.</p>'
-                  f'<p class="hz-links"><a href="{weekly_path(w)}">Open this week\'s reading</a>'
-                  f'<a href="/weekly-reading/">Previous selections</a><a href="/zine/">Zine rack</a></p></div></section>')
+        head = w["q"] if w["slug"] in {p["slug"] for p in feats} else post(w["slug"])["title"]
+        kind = "Latest selection" if _stale(w["date"]) else "Weekly reading"
+        latest = (f'<section class="home-now" aria-labelledby="now-h">'
+                  f'<p class="now-k">{kind} · <time datetime="{w["date"]}">{nice(w["date"])}</time></p>'
+                  f'<h2 id="now-h"><a href="{weekly_path(w)}">{esc(head)}</a></h2>'
+                  f'<p class="now-l">Selected from the archive <a href="/weekly-reading/">Previous selections</a></p></section>')
     else:
-        latest = f'''<section class="home-zine" aria-labelledby="hz-h">
-<div class="hz-cover">{zine_cover(z, link=False)}</div>
-<div class="hz-text"><p class="hz-no">Zine, issue {z["no"]}</p>
-<h2 id="hz-h"><a href="{zine_path(z)}">{esc(z["title"])}</a></h2>
-<p class="hz-line">{esc(z["line"])}</p>
-<p class="hz-links"><a href="{zine_path(z)}">Read or print this issue</a><a href="/zine/">All issues</a></p>{zine_next_line()}</div>
-</section>'''
+        kind = "Latest issue" if _stale(z["date"]) else "Zine issue"
+        latest = (f'<section class="home-now" aria-labelledby="now-h">'
+                  f'<p class="now-k">{kind} {z["no"]} · <time datetime="{z["date"]}">{nice(z["date"])}</time></p>'
+                  f'<h2 id="now-h"><a href="{zine_path(z)}">{esc(z["title"])}</a></h2>'
+                  f'<p class="now-l"><a href="{zine_read_path(z)}">Read or print the full issue</a> <a href="/zine/">All issues</a></p></section>')
     return f"""<div class="frame home">
 <div class="home-hero">
 <h1 class="sr-only">hoto.lol</h1>
+{latest}
 <div class="ft-grid">{feature(feats[0], lead=True)}<div class="ft-side">{"".join(feature(p) for p in feats[1:])}</div></div>
 </div>
 <section class="recent" aria-labelledby="recent-h">
 <div class="shelf-head"><h2 id="recent-h">Recent writing</h2><a class="shelf-all" href="/blog/archive/">All {len(posts)} posts</a></div>
 <div class="cards">{"".join(card(p) for p in recent)}</div>
 </section>
-{latest}
 {shelves}
 <section class="videos" aria-labelledby="videos-h">
 <div class="shelf-head"><h2 id="videos-h">Videos</h2><a class="shelf-all" href="{TIKTOK_URL}" rel="noopener">Follow on TikTok</a></div>
