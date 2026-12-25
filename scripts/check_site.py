@@ -291,6 +291,7 @@ def main():
         err("feed.xml", "items are not newest first")
     up = (DOCS / "updates/index.html").read_text(encoding="utf-8")
     got = re.findall(r'<a class="up-title" href="([^"]+)">.*?</a><time datetime="([^"]+)">', up)
+    got = [(h.split('#')[0], d) for h, d in got]  # weekly entries with a source note link to its anchor
     if dict(got) != expect or len(got) != len(expect):
         err("updates/index.html", f"{len(got)} entries, expected {len(expect)} published items, each once with its own date")
     if [d for _, d in got] != sorted((d for _, d in got), reverse=True) or any(d > build.TODAY for _, d in got):

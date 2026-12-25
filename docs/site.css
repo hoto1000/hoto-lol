@@ -1621,3 +1621,14 @@ li.ax { display: grid; grid-template-columns: 1fr; gap: 2px var(--s4); padding: 
 .sn .prose h3 { font-family: var(--interface); font-size: 1rem; margin: 1.5rem 0 .5rem; }
 .sn .prose .sn-ref { font-family: var(--interface); font-size: 1rem; line-height: 1.5; color: var(--muted); margin-top: 1.75rem; padding-top: .75rem; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
 .wr-sn { display: inline-flex; align-items: center; min-height: 24px; }
+/* Source note pathways (loop round 56): jump link, and what to read after a note. */
+.wr-jump { font-family: var(--interface); font-size: var(--fs-meta); margin: 0 0 var(--s5); }
+.wr-jump a, .sn-next a { display: inline-flex; align-items: center; min-height: 24px; }
+.sn-next { margin-top: var(--s6, 3rem); padding-top: var(--s4); border-top: 2px solid var(--rule); }
+.sn-next h3 { font-family: var(--interface); font-size: var(--fs-meta); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 var(--s3); }
+.sn-next ul { list-style: none; margin: 0; padding: 0; }
+.sn-next li { padding: var(--s3) 0; border-top: 1px solid var(--border); }
+.sn-next li:first-child { border-top: 0; padding-top: 0; }
+.sn-next li a { font-family: var(--editorial); font-size: 1.25rem; line-height: 1.25; }
+.sn-next li:last-child a { font-family: var(--interface); font-size: var(--fs-meta); }
+.sn-next li span { display: block; font-family: var(--interface); font-size: var(--fs-meta); color: var(--muted); margin-top: .25rem; }
