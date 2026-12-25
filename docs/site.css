@@ -1657,3 +1657,12 @@ li.ax { display: grid; grid-template-columns: 1fr; gap: 2px var(--s4); padding: 
 .znc-toc li { padding: var(--s2) 0; }
 .zc-read a { margin-right: var(--s4); }
 @media print { .znc-latest .znc-cta, .zc-read { display: none; } }
+/* Large text (defect sweep, round 60): the wordmark never grows wider than a narrow screen. */
+.wordmark { font-size: min(clamp(2.25rem, 1.6rem + 3vw, 3.5rem), 14vw); }
+@media (max-width: 47.99rem) { .foot-groups { grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr)); } }
+.foot-group, .ft, .qs, .ax { min-width: 0; }
+h1, h2, h3, .ax-title, .ft-kicker, .qs-scale, .foot-group a { overflow-wrap: break-word; }
+.shelf-head { flex-wrap: wrap; }
+li.ax { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 62rem) { li.ax { grid-template-columns: 13rem 1fr auto; } }
+.ax-tab, .ax-meta { overflow-wrap: break-word; }
