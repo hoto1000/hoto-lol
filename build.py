@@ -2391,7 +2391,7 @@ def build():
     write("blog/archive/index.html", page("/blog/archive/", "Archive", f"The hoto.lol archive, newest first, grouped by year.", archive_page()))
     for t in THEMES:
         write(subject_path(t).lstrip("/") + "index.html",
-              page(subject_path(t), t, f"Every hoto.lol post about {t.lower()}, newest first.", subject_page(t)))
+              page(subject_path(t), t, f"Articles about {t.lower()}, newest first.", subject_page(t)))
 
     cards = "".join(episode_card(e, tape=i + 1) for i, e in enumerate(EPISODES))
     write("podcasts/index.html", page("/podcasts/", "Podcast", "Podcast episodes: thinking out loud about hard questions.", simple(
@@ -2415,7 +2415,7 @@ def build():
 <p>{UNOFFICIAL}</p>
 <p>{TEACHERS}</p>
 <p>I also make short videos about what I'm learning in therapy school. You can watch them on {TIKTOK_LINK}.</p>
-<p><a class="more" href="/blog/">← Back to all posts</a></p>""").replace('<div class="page">', '<div class="page ab">', 1)))
+<p><a class="more" href="/blog/archive/">← All writing</a></p>""").replace('<div class="page">', '<div class="page ab">', 1)))
 
     # Civic guide: a standalone page, deliberately NOT built with page(), so it never
     # loads the AdSense script. Its own CSP blocks all network requests. Political and
@@ -2520,7 +2520,7 @@ def build():
 <p>If you'd rather start by learning with friends, here's <a href="/reading-circle/">how to start a reading circle</a>.</p>
 <h2 id="hope">What I'm hoping for</h2>
 <p>I'll keep this list updated as I learn more, and fix anything that goes out of date. If you're in Philly, I hope one of these fits your week. Picking one is enough.</p>
-<p><a class="more" href="/blog/">← Back to the blog</a></p>"""))))
+<p><a class="more" href="/blog/">← Back to home</a></p>"""))))
 
     # Start a reading circle: a plain how-to for a small study group (no sign-up, no asks for money).
     write("reading-circle/index.html", page("/reading-circle/", "Start a reading circle", "A simple way to start a small reading group with friends: five steps, four questions for every meeting, and a six-week reading list.", clubhouse(simple(
@@ -2563,7 +2563,7 @@ def build():
 <p>When your circle is ready to act, the <a href="/philly/">Philly organizing list</a> has places to plug in, from block captains to tenant groups.</p>
 <p>There's a <a href="/handouts/reading-circle-packet.pdf">printable packet</a> with a one-page handout for each week. Change anything to fit your group.</p>
 <p class="actions"><a class="cta" href="/philly/">Philadelphia organizing guide</a></p>
-<p><a class="more" href="/blog/">← Back to the blog</a></p>"""))))
+<p><a class="more" href="/blog/">← Back to home</a></p>"""))))
 
     # Reading list: Nick's books, grouped, with what each argues and why it's on the path.
     # No buy or affiliate links; sources are plain links to publishers and reference pages.
@@ -2572,7 +2572,7 @@ def build():
           simple("Reading paths", "Down the rabbit hole", "Four reading paths through the site. Each is a few posts that talk to each other, picked by hand. Start anywhere.",
                  rabbit_holes_page()).replace('<div class="page">', '<div class="page rhp">', 1)))
     write("zine/index.html", page("/zine/", "The zine rack",
-          "Every issue of the free, printable hoto.lol zine. Four stories each, made for letter paper.", zine_catalog()))
+          "Four articles from the archive in each zine issue. Read the complete editions online or print a copy.", zine_catalog()))
     for z in zine_issues():
         NOINDEX_PATHS.add(zine_read_path(z))
         write(f"zine/issue-{z['no']}/read/index.html", page(zine_read_path(z), f"Zine issue {z['no']}, full text: {z['title']}",
@@ -2634,7 +2634,7 @@ def build():
 <h2 id="sources">Sources</h2>
 <ul class="sources"><li>Encyclopaedia Britannica, <a href="https://www.britannica.com/topic/The-Communist-Manifesto">The Communist Manifesto</a>.</li><li>Grove Atlantic, <a href="https://groveatlantic.com/book/toward-the-african-revolution/">Toward the African Revolution</a> (publisher's description).</li><li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Toward_the_African_Revolution">Toward the African Revolution</a> (French edition of 1964, and the 1956 speech).</li><li>Penguin Random House, <a href="https://www.penguinrandomhouse.com/books/552622/the-quiet-before-by-gal-beckerman/9781524759186">The Quiet Before</a> (publisher's description).</li><li>Verso, How Europe Underdeveloped Africa (publisher's description, via <a href="https://www.harvard.com/book/9781788731188">Harvard Book Store</a>).</li><li>UNC Press, <a href="https://uncpress.org/book/9781469653440/the-young-lords">The Young Lords: A Radical History</a> (publisher's description).</li><li>Basic Books, Intellectuals and Society, revised and expanded edition (publisher's description, via <a href="https://www.harvard.com/book/9780465025220">Harvard Book Store</a>).</li><li>Encyclopaedia Britannica, <a href="https://www.britannica.com/topic/Slaughterhouse-Five">Slaughterhouse-Five</a>.</li><li>Open Culture, <a href="https://openculture.com/2017/05/kurt-vonnegut-ponders-why-poor-americans-are-taught-to-hate-themselves.html">the Slaughterhouse-Five passage on poor Americans</a>.</li></ul>
 <p class="actions"><a class="cta" href="/reading-circle/">Start a reading circle</a></p>
-<p><a class="more" href="/blog/">← Back to the blog</a></p>"""))))
+<p><a class="more" href="/blog/">← Back to home</a></p>"""))))
 
     # Map your social location: a reflection page built on Hays' ADDRESSING framework, Crenshaw's
     # intersectionality and Bronfenbrenner's circles. Nothing is typed in or saved; no script, no form.
@@ -2673,11 +2673,11 @@ def build():
 <p>Some of these questions can bring up heavy things. It's okay to stop. If you're in crisis, you can call or text <a href="tel:988">988</a>.</p>
 <p>This page is for reflection. It isn't a test or a diagnosis, and it can't tell you who you are. Only you can do that, and your answers can change over time.</p>
 <p>If you want to keep going, these posts build on the same ideas:</p>
-<ul><li><a href="/blog/social-location-where-you-stand/">Social location: where you stand decides what you see</a></li><li><a href="/blog/privilege-is-everything-you-never-had-to-think-about/">Privilege is everything you never had to think about</a></li><li><a href="/blog/what-therapy-ethics-codes-miss-about-culture/">What therapy ethics codes miss about culture</a></li></ul>
+<ul><li><a href="/blog/social-location-where-you-stand/">Social location: where you stand decides what you see</a></li><li><a href="/blog/privilege-is-everything-you-never-had-to-think-about/">Privilege is everything you never had to think about</a></li><li><a href="/blog/what-therapy-ethics-codes-miss-about-culture/">What therapy ethics codes get right and miss about culture</a></li></ul>
 <h2 id="sources">Sources</h2>
 <ul class="sources"><li>Hays, P. A. (2016). <i>Addressing Cultural Complexities in Practice</i> (3rd ed.). American Psychological Association.</li><li>Crenshaw, K. (1989). Demarginalizing the intersection of race and sex. <i>University of Chicago Legal Forum</i>, 1989(1), 139–167.</li><li><i>DeGraffenreid v. General Motors</i>, 413 F. Supp. 142 (E.D. Mo. 1976).</li><li>McIntosh, P. (1989). White privilege: Unpacking the invisible knapsack. <i>Peace and Freedom</i>.</li><li>Dimock, M. (2019). Defining generations: Where Millennials end and Generation Z begins. Pew Research Center.</li><li>Office of Management and Budget (2024). Revisions to Statistical Policy Directive No. 15: Standards for maintaining, collecting, and presenting federal data on race and ethnicity.</li><li>Bronfenbrenner, U. (1979). <i>The Ecology of Human Development</i>. Harvard University Press.</li></ul>
 </div>
-<p><a class="more" href="/blog/">← Back to the blog</a></p>""").replace('<div class="page">', '<div class="page fn">', 1)))
+<p><a class="more" href="/blog/">← Back to home</a></p>""").replace('<div class="page">', '<div class="page fn">', 1)))
 
     # Start here: an introduction for readers (round 57).
     write("start-here/index.html", page("/start-here/", "Start here", "Where to begin: three pieces, the latest zine, and ways to browse the rest.", simple(
@@ -2685,9 +2685,9 @@ def build():
         "Essays and sourced features on mental health, culture and power. Start with any piece that interests you.",
         start_body() + """
 <p>If you think I've got something wrong, that's okay. Read the other side's best case and decide for yourself.</p>
-<p><a class="more" href="/blog/">← Back to the blog</a></p>""").replace('<div class="page">', '<div class="page sh st">', 1)))
+<p><a class="more" href="/blog/">← Back to home</a></p>""").replace('<div class="page">', '<div class="page sh st">', 1)))
     # Where do you stand?: thirty statements, no script, no form, no score. Nothing is typed, saved or sent.
-    write("where-do-you-stand/index.html", page("/where-do-you-stand/", "Where do you stand?", "Thirty questions about sharing, work, home, care, power and hope. No score, no label, and nothing is saved or sent.", simple(
+    write("where-do-you-stand/index.html", page("/where-do-you-stand/", "Where do you stand?", "Thirty statements about sharing, work, home, care, power and hope. No score, no label, and nothing is saved or sent.", simple(
         "Reflection", "Where do you stand?",
         "Thirty statements about sharing, work, home, care, power and hope. Pick \"That's me,\" \"Not sure\" or \"Not me\" for each, or skip it. The summary at the end shows the ideas linked to the statements you marked \"That's me.\"",
         """<div class="prose">
@@ -2719,7 +2719,7 @@ def build():
         None, "Sorry, I can't find that page.", None,
         '<p>It may have moved, or the link might be off. Here are some places to start.</p>'
         + not_found_links()
-        + '<p class="actions"><a class="cta" href="/blog/">Back to the blog</a></p>')))
+        + '<p class="actions"><a class="cta" href="/blog/">Back to home</a></p>')))
 
 
 SITEMAP_PAGES = ["/blog/", "/blog/archive/", "/start-here/", "/questions/", "/updates/", "/sources/", "/rabbit-holes/", "/zine/", "/culture/", "/where-do-you-stand/", "/social-location/", "/podcasts/", "/how-i-argue/", "/philly/", "/reading-circle/", "/reading-list/", "/privacy/"]
