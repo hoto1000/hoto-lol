@@ -1556,6 +1556,15 @@ def collection_of(slug):
 NO_PROMO = {"philly-protests-and-rallies-this-week"}
 
 
+def corrections_html(slug):
+    """An article's dated corrections, shown on its page and in any zine reading edition that carries it."""
+    c = frame(slug)["corrections"]
+    if not c:
+        return ""
+    items = "".join(f'<li><time datetime="{d}">{nice(d)}</time>: {esc(t)}</li>' for d, t in c)
+    return f'<div class="corrections"><p class="label">Corrections</p><ul>{items}</ul></div>'
+
+
 def keep_reading(slug):
     """Under each post: one prominent "Read next", then up to two related pieces (loop round 26).
     Read next is the next piece in the post's reading collection when there is one, otherwise the
@@ -1611,10 +1620,7 @@ def essay_page(p):
     if not question and p.get("summary"):
         question = f'<p class="essay-q essay-sum">{esc(p["summary"])}</p>'  # the post's own summary, unchanged
     voices = (f'<p class="voices">Ideas from <b>{esc(", ".join(f["voices"]))}</b></p>' if f["voices"] else "")
-    corrections = ""
-    if f["corrections"]:
-        items = "".join(f'<li><time datetime="{d}">{nice(d)}</time>: {esc(t)}</li>' for d, t in f["corrections"])
-        corrections = f'<div class="corrections"><p class="label">Corrections</p><ul>{items}</ul></div>'
+    corrections = corrections_html(slug)
     after = []
     if f["sit"]:
         after.append(f'<aside class="sit-with" aria-labelledby="sit-h"><p class="label sc" id="sit-h">Sit with this</p>'
@@ -1643,7 +1649,7 @@ def essay_page(p):
     src_jump = f' · <a class="src-jump" href="#{src_id.group(1)}">Sources</a>' if src_id else ""
     return f"""<article class="essay {THEME_CLASS[f['theme']]}">
 <header class="essay-head">
-<a class="back" href="/blog/">← All writing</a>
+<a class="back" href="/blog/archive/">← All writing</a>
 <p class="label essay-kind{sc(f["theme"])}"><a href="{subject_path(f["theme"])}">{esc(f["theme"])}</a>{kind_badge(f["kind"])}</p>
 <h1>{esc(p['title'])}</h1>
 {question}
@@ -1726,7 +1732,7 @@ def start_body():
             '<section class="st-sec" aria-labelledby="st-more"><h2 id="st-more">Explore the writing</h2><ul class="st-links">'
             + links([("/questions/", "Questions", "Three questions, each read through personal lives, relationships and institutions."),
                      ("/rabbit-holes/", "Reading collections", "Groups of related articles."),
-                     ("/blog/archive/", "Archive", "All published articles.")])
+                     ("/blog/archive/", "Archive", "Browse articles by year and subject.")])
             + '</ul></section><section class="st-sec" aria-labelledby="st-tools"><h2 id="st-tools">Read or reflect together</h2><ul class="st-links st-tools">'
             + links([("/reading-circle/", "Reading circle", ""), ("/reading-list/", "Reading list", ""),
                      ("/social-location/", "Map your social location", ""), ("/where-do-you-stand/", "Where do you stand?", ""),
@@ -2192,7 +2198,7 @@ def zine_read_page(z):
         arts += (f'<article class="zr-art" id="zr-{i + 1}" aria-labelledby="zr-h{i + 1}">'
                  f'<p class="zr-meta">{esc(t)} &middot; <time datetime="{p["date"]}">{nice(p["date"])}</time></p>'
                  f'<h2 id="zr-h{i + 1}">{esc(p["title"])}</h2>'
-                 f'<div class="prose">\n{_edition_body(p["slug"])}</div>'
+                 f'{corrections_html(p["slug"])}<div class="prose">\n{_edition_body(p["slug"])}</div>'
                  f'<p class="zr-url">First published at <a href="/blog/{p["slug"]}/">{esc(url.removeprefix("https://"))}</a></p>'
                  f'</article>\n')
     return f"""<div class="page zr">
