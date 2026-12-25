@@ -26,6 +26,8 @@ CRISIS = 'In crisis? Call or text <a href="tel:988">988</a> (U.S.) or call <a hr
 STANDALONE = "civic/index.html"  # copied from civic/quiz.html: own CSP, own styles, no site.css
 STANDALONES = {STANDALONE, "vote/index.html", "footnote/index.html"}  # vote/ is the voting demo and footnote/ the daily game: same pattern, static h1
 HIDDEN = {"404.html", "press-kit/index.html"}  # built by build.py but kept out of search and the sitemap
+# Full-text zine editions repeat article text, so they are noindex and out of the sitemap too.
+HIDDEN |= {f"zine/issue-{z['no']}/read/index.html" for z in build.ZINE_ISSUES}
 SCRIPTS_ALLOWED = {STANDALONE: 1, "vote/index.html": 1, "footnote/index.html": 1}  # script tags that already exist; anything else fails
 VOID = {"meta", "link", "br", "img", "hr", "input", "source", "area", "base", "col", "embed", "wbr", "track", "param"}
 
