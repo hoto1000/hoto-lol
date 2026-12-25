@@ -1550,3 +1550,25 @@ li.ax { display: grid; grid-template-columns: 1fr; gap: 2px var(--s4); padding: 
 .wr-t { font-weight: 600; font-size: 1.1rem; }
 .home-wr { grid-template-columns: 1fr !important; }
 .wrp h2.wr-h { font-size: .8rem; }
+/* Article reading pass (loop round 50): references, notes, quotations and print. Nothing decorative. */
+.essay .prose > p:first-child:has(> em:only-child),
+.essay .prose > p:last-child:has(> em:only-child) { font-family: var(--interface); font-size: 1rem; line-height: 1.5; }
+.essay .prose > p:first-child:has(> em:only-child) > em,
+.essay .prose > p:last-child:has(> em:only-child) > em { font-style: normal; }
+.essay .prose > p:first-child:has(> em:only-child) { margin-bottom: 1.5rem; }
+.essay .prose > p:last-child:has(> em:only-child) { color: var(--muted); margin-top: 1.75rem; padding-top: .75rem; border-top: 1px solid var(--border); }
+.essay .prose blockquote { font-style: normal; font-size: 1.0625em; line-height: 1.55; border-left-width: 2px; }
+.essay .prose blockquote > :last-child { margin-bottom: 0; }
+.essay .prose h2#check-it-yourself { margin-top: 2.75rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 1.25rem; }
+.essay .prose h2#check-it-yourself ~ h3 { font-family: var(--interface); font-size: 1rem; margin: 1.25rem 0 .5rem; }
+.essay .prose h2#check-it-yourself ~ ul { font-size: 1rem; padding-left: 1.15em; }
+.essay .prose h2#check-it-yourself ~ ul > li { line-height: 1.55; margin-bottom: .65em; overflow-wrap: anywhere; }
+@media print {
+  .essay .back, .essay .after, .essay audio, body:has(main > article.essay) footer { display: none !important; }
+  .essay .essay-body { display: block; }
+  .essay .prose { border-top: 0; padding-top: 0; }
+  .essay .prose :is(p, li) { orphans: 3; widows: 3; }
+  .essay .prose :is(h2, h3) { break-after: avoid-page; page-break-after: avoid; }
+  .essay .prose h2#check-it-yourself ~ ul > li { break-inside: avoid-page; }
+  .essay .prose h2#check-it-yourself ~ ul a[href^="http"]::after { content: attr(href); display: block; font-size: 9pt; overflow-wrap: anywhere; }
+}

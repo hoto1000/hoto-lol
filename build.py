@@ -2556,7 +2556,7 @@ def build():
 <p><a class="more" href="/start-here/">See all 7 steps</a></p>""")))
     # Privacy
     write("privacy/index.html", page("/privacy/", "Privacy", "How this site handles your data and ads.", simple(
-        None, "Privacy", None, """<p>I don't want your data. There are no accounts and no forms, and nothing you type here is sent to this site.</p>
+        None, "Privacy", None, """<p>I don't want your data. There are no accounts, and nothing you type here is sent to this site.</p>
 <h2>Ads</h2>
 <p>This site does not currently show ads. If that changes, this page will be updated before any ads appear.</p>
 <h2>Civic guide</h2>
