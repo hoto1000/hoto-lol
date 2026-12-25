@@ -1437,6 +1437,7 @@ def front_page():
     return f"""<div class="frame home">
 <div class="home-hero">
 <h1 class="sr-only">hoto.lol</h1>
+<p class="home-intro">Mental health, culture and power. <a href="/start-here/">Start here</a></p>
 {latest}
 <div class="ft-grid">{feature(feats[0], lead=True)}<div class="ft-side">{"".join(feature(p) for p in feats[1:])}</div></div>
 </div>
@@ -1694,35 +1695,45 @@ def simple(kicker, h1, lede, inner):
 """
 
 
-# Start here: one hand-picked story per subject, shown under the seven steps. Swap slugs to change them.
-# build.py stops if a slug is not a listed post or two picks share a subject.
-START_PICKS = ["the-rules-nobody-said-out-loud", "what-arendt-meant-by-the-banality-of-evil",
-               "a-school-should-be-a-harbor", "what-im-learning-about-third-parties"]
+# Start here (round 57): an introduction for readers. Three pieces, the latest zine, ways to browse, then the
+# tools. The seven-step path it replaced is in git history (before this change).
+START_PICKS = [("Personal essay", "the-rules-nobody-said-out-loud"),
+               ("Sourced feature", "the-town-that-opened-its-doors"),
+               ("Essay on institutions", "when-watching-students-becomes-the-lesson")]
 
 
-def start_extras():
+def start_body():
     shown = {p["slug"] for p in listed()}
-    bad = [x for x in START_PICKS if x not in shown]
-    themes = [frame(x)["theme"] for x in START_PICKS]
-    if bad or len(set(START_PICKS)) != len(START_PICKS) or len(set(themes)) != len(themes) or len(START_PICKS) > 4:
-        raise SystemExit(f"START_PICKS needs up to 4 listed posts, one per subject; problem: {bad or themes}")
-    ways = "".join(f'<li><a class="sh-way {THEME_CLASS[t]}" href="{subject_path(t)}"><span class="sh-way-name">{esc(t)}</span>'
-                   f'<span class="sh-way-n">{sum(frame(p["slug"])["theme"] == t for p in listed())} posts</span></a></li>' for t in FRONT_ORDER)
-    picks = "".join(f'<li class="kp {THEME_CLASS[frame(x)["theme"]]}"><p class="kp-kicker">{esc(frame(x)["theme"])}</p>'
-                    f'<a class="kp-title" href="/blog/{x}/">{esc(post(x)["title"])}</a>'
-                    f'<p class="kp-meta"><time datetime="{post(x)["date"]}">{nice(post(x)["date"])}</time> · {minutes(x)} min read</p></li>'
-                    for x in START_PICKS)
-    return (f'<section class="sh-sec" aria-labelledby="sh-ways"><h2 id="sh-ways" class="sh-h">Four ways in</h2>'
-            f'<ul class="sh-ways">{ways}</ul></section>'
-            f'<section class="sh-sec" aria-labelledby="sh-picks"><h2 id="sh-picks" class="sh-h">Editor\'s picks</h2>'
-            f'<ul class="keep-list sh-picks">{picks}</ul></section>')
+    bad = [s for _, s in START_PICKS if s not in shown]
+    if bad or len({s for _, s in START_PICKS}) != len(START_PICKS):
+        raise SystemExit(f"START_PICKS needs distinct listed posts; problem: {bad}")
+    picks = "".join(f'<li><p class="st-k">{esc(k)}</p><h3><a href="/blog/{s}/">{esc(post(s)["title"])}</a></h3>'
+                    f'<p class="st-s">{esc(post(s)["summary"])}</p><p class="st-m">{minutes(s)} min read</p></li>'
+                    for k, s in START_PICKS)
+    z = zine_issues()[-1]
+    def links(rows):
+        return "".join(f'<li><a href="{h}">{esc(n)}</a>' + (f'<span>{esc(d)}</span>' if d else "") + '</li>' for h, n, d in rows)
+    return (f'<section class="st-sec" aria-labelledby="st-picks"><h2 id="st-picks">Three pieces to begin with</h2><ul class="st-picks">{picks}</ul></section>'
+            f'<section class="st-sec" aria-labelledby="st-zine"><h2 id="st-zine">The latest zine</h2>'
+            f'<p class="st-k">Issue {z["no"]} · <time datetime="{z["date"]}">{nice(z["date"])}</time></p>'
+            f'<h3><a href="{zine_path(z)}">{esc(z["title"])}</a></h3><p class="st-s">{esc(z["line"])}</p>'
+            f'<p class="st-l"><a href="{zine_read_path(z)}">Read the full issue</a> <a href="/zine/">Browse all issues</a></p></section>'
+            '<section class="st-sec" aria-labelledby="st-more"><h2 id="st-more">Explore the writing</h2><ul class="st-links">'
+            + links([("/questions/", "Questions", "Three questions, each read through personal lives, relationships and institutions."),
+                     ("/rabbit-holes/", "Reading collections", "Groups of related articles."),
+                     ("/blog/archive/", "Archive", "All published articles.")])
+            + '</ul></section><section class="st-sec" aria-labelledby="st-tools"><h2 id="st-tools">Read or reflect together</h2><ul class="st-links st-tools">'
+            + links([("/reading-circle/", "Reading circle", ""), ("/reading-list/", "Reading list", ""),
+                     ("/social-location/", "Map your social location", ""), ("/where-do-you-stand/", "Where do you stand?", ""),
+                     ("/philly/", "Get organized in Philly", "")])
+            + '</ul></section>')
 
 
 # Homepage noticeboard: six hand-made flyers, each its own composition (build loop round 16).
 def noticeboard():
     """The Explore directory: six standing destinations as plain links (replaced the flyer wall)."""
     rows = [("/questions/", "Questions", "Three questions, each read at three scales."),
-            ("/start-here/", "Start here", "Seven steps through the site, smallest first."),
+            ("/start-here/", "Start here", "Three pieces to begin with."),
             ("/zine/", "Zine rack", "Every issue, free to read and print."),
             ("/podcasts/", "Podcast", "Two episodes on happiness."),
             ("/philly/", "Philadelphia", "Where to get organized in the city."),
@@ -2641,22 +2652,13 @@ def build():
 </div>
 <p><a class="more" href="/blog/">← Back to the blog</a></p>""").replace('<div class="page">', '<div class="page fn">', 1)))
 
-    # Start here: the seven-step path, smallest step first. Every step is a link the reader chooses.
-    write("start-here/index.html", page("/start-here/", "Start here", "Seven steps, smallest first: from what you already believe to doing one thing with your neighbors.", simple(
-        "Start here", "Seven steps, smallest first",
-        "A path through the site for a first visit: a set of questions, then essays and sourced features on mental health, culture and power. Take it at your own pace, skip anything, and argue with it on the way.",
-        """<ol class="path">
-<li><h2 id="step-1">Where do you stand?</h2><p>Thirty quick questions about sharing, work, home, care, power and hope. No score, nothing saved.</p><p class="actions"><a class="cta" href="/where-do-you-stand/">Answer the questions</a></p></li>
-<li><h2 id="step-2">Map your social location</h2><p>Where you stand shapes what you can see easily, and what's hard to see.</p><p><a href="/social-location/">Map your social location</a></p></li>
-<li><h2 id="step-3">How the system gets inside your head</h2><p>What therapy school is teaching me about how a society shapes the way we see ourselves.</p><p><a href="/blog/you-are-not-the-problem-but-the-label-might-be/">When a label becomes the problem: power/knowledge meets diagnosis</a> · <a href="/blog/the-watcher-in-your-pocket/">The watcher in your pocket: the panopticon meets social media</a></p></li>
-<li><h2 id="step-4">Who pays, who profits</h2><p>Who ends up with less, and why the system keeps working that way.</p><p><a href="/blog/one-roll-of-toilet-paper/">One roll of toilet paper</a> · <a href="/blog/we-didnt-all-start-at-the-same-line/">We didn't all start at the same line</a></p></li>
-<li><h2 id="step-5">What people built instead</h2><p>People have always fed, housed and cared for each other when the system wouldn't.</p><p><a href="/philly/#coops">Food co-ops in Philly</a> · <a href="/philly/#fridges">Community fridges</a></p></li>
-<li><h2 id="step-6">Read with friends</h2><p>A few people, one short reading a week, four questions. Week six is a writer who disagrees with most of this, on purpose.</p><p><a href="/reading-circle/">Start a reading circle</a></p></li>
-<li><h2 id="step-7">Do one thing</h2><p>Talk with a coworker. Knock on a neighbor's door. Stock a fridge. Picking one is enough.</p><p class="actions"><a class="cta" href="/philly/">Get organized in Philly</a></p></li>
-</ol>
-""" + start_extras() + """
+    # Start here: an introduction for readers (round 57).
+    write("start-here/index.html", page("/start-here/", "Start here", "Where to begin: three pieces, the latest zine, and ways to browse the rest.", simple(
+        "Start here", "Start here",
+        "Essays and sourced features on mental health, culture and power. Start with any piece that interests you.",
+        start_body() + """
 <p>If you think I've got something wrong, that's okay. Read the other side's best case and decide for yourself.</p>
-<p><a class="more" href="/blog/">← Back to the blog</a></p>""").replace('<div class="page">', '<div class="page sh">', 1)))
+<p><a class="more" href="/blog/">← Back to the blog</a></p>""").replace('<div class="page">', '<div class="page sh st">', 1)))
     # Where do you stand?: thirty statements, no script, no form, no score. Nothing is typed, saved or sent.
     write("where-do-you-stand/index.html", page("/where-do-you-stand/", "Where do you stand?", "Thirty questions about sharing, work, home, care, power and hope. No score, no label, and nothing is saved or sent.", simple(
         "Questions", "Where do you stand?",
@@ -2668,8 +2670,8 @@ def build():
 """ + WS.questionnaire_html() + """
 <h2 id="next">What now?</h2>
 <p>If you said "That's me" a lot, you already believe much of what this blog argues. If you didn't, I'd still like you to stick around and push back.</p>
-<p class="actions"><a class="cta" href="/start-here/#step-2">Next step: map your social location</a></p>
-<p><a class="more" href="/start-here/">See all 7 steps</a></p>""")))
+<p class="actions"><a class="cta" href="/social-location/">Map your social location</a></p>
+<p><a class="more" href="/start-here/">Start here</a></p>""")))
     # Privacy
     write("privacy/index.html", page("/privacy/", "Privacy", "How this site handles your data and ads.", simple(
         None, "Privacy", None, """<p>I don't want your data. There are no accounts, and nothing you type here is sent to this site.</p>

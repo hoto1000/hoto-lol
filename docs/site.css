@@ -1632,3 +1632,19 @@ li.ax { display: grid; grid-template-columns: 1fr; gap: 2px var(--s4); padding: 
 .sn-next li a { font-family: var(--editorial); font-size: 1.25rem; line-height: 1.25; }
 .sn-next li:last-child a { font-family: var(--interface); font-size: var(--fs-meta); }
 .sn-next li span { display: block; font-family: var(--interface); font-size: var(--fs-meta); color: var(--muted); margin-top: .25rem; }
+/* Start here for readers (loop round 57). */
+.home-intro { font-family: var(--interface); font-size: var(--fs-meta); color: var(--muted); margin: var(--s4) 0 0; }
+.home-intro a { display: inline-flex; align-items: center; min-height: 24px; }
+.st .st-sec { margin-top: var(--s6, 3rem); padding-top: var(--s4); border-top: 2px solid var(--rule); max-width: 40em; }
+.st .st-sec > h2 { font-family: var(--interface); font-size: var(--fs-meta); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 var(--s4); }
+.st ul { list-style: none; margin: 0; padding: 0; }
+.st .st-picks > li { padding: var(--s4) 0; border-top: 1px solid var(--border); }
+.st .st-picks > li:first-child { border-top: 0; padding-top: 0; }
+.st h3 { font-family: var(--editorial); font-size: clamp(1.375rem, 1.2rem + .8vw, 1.75rem); line-height: 1.2; margin: 0 0 var(--s2); text-wrap: balance; }
+.st .st-k, .st .st-m { font-family: var(--interface); font-size: var(--fs-meta); color: var(--muted); margin: 0 0 var(--s2); }
+.st .st-s { font-family: var(--editorial); margin: 0 0 var(--s2); }
+.st .st-l, .st .st-links { font-family: var(--interface); }
+.st .st-l a { display: inline-flex; align-items: center; min-height: 24px; margin-right: var(--s4); }
+.st .st-links > li { padding: var(--s2) 0; }
+.st .st-links a { display: inline-flex; align-items: center; min-height: 24px; font-weight: 600; }
+.st .st-links span { display: block; font-size: var(--fs-meta); color: var(--muted); }
