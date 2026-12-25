@@ -1648,3 +1648,12 @@ li.ax { display: grid; grid-template-columns: 1fr; gap: 2px var(--s4); padding: 
 .st .st-links > li { padding: var(--s2) 0; }
 .st .st-links a { display: inline-flex; align-items: center; min-height: 24px; font-weight: 600; }
 .st .st-links span { display: block; font-size: var(--fs-meta); color: var(--muted); }
+/* Zine rack as a reading destination (loop round 58). */
+.znc-latest { margin-bottom: var(--s7); }
+.znc-l { display: flex; flex-wrap: wrap; gap: var(--s5) var(--s6); align-items: flex-start; }
+.znc-lt { flex: 1 1 18rem; min-width: 0; }
+.znc-cta { margin: 0 0 var(--s4); }
+.znc-toc { margin: 0 0 var(--s4); padding-left: 1.5rem; font-family: var(--editorial); font-size: 1.25rem; line-height: 1.3; }
+.znc-toc li { padding: var(--s2) 0; }
+.zc-read a { margin-right: var(--s4); }
+@media print { .znc-latest .znc-cta, .zc-read { display: none; } }
