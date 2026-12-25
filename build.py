@@ -1590,7 +1590,10 @@ def keep_reading(slug):
     q_line = "".join(f'<p class="kn-col kn-q">One of three readings of the question '
                      f'<a href="/questions/#q-{slugify(q)}">{esc(q)}</a></p>' for q, sc in asked)
     follow = '<p class="kr-follow"><a href="/updates/">Follow new articles and zine issues</a></p>'
-    return f'<nav class="keep" aria-label="Read next">{lead}{q_line}{more}{note}{follow}</nav>'
+    sn = "".join(f'<p class="kn-col kn-sn">Source note on a document this article cites: '
+                 f'<a href="{weekly_path(w)}#source-note">{esc(note_parts(w)[0])}</a></p>'
+                 for w in weekly_released() if w["slug"] == slug and note_parts(w))
+    return f'<nav class="keep" aria-label="Read next">{lead}{q_line}{sn}{more}{note}{follow}</nav>'
 
 
 def essay_page(p):
@@ -2000,9 +2003,26 @@ def source_note(w):
     n = note_parts(w)
     if not n:
         return ""
-    return (f'<section class="sn" id="source-note" aria-labelledby="sn-h"><p class="sn-k">Source note</p>'
+    return (f'<section class="sn" id="source-note" aria-labelledby="sn-h"><p class="sn-k">Source note · '
+            f'<time datetime="{w["date"]}">{nice(w["date"])}</time></p>'
             f'<h2 id="sn-h">{esc(n[0])}</h2><p class="sn-label">{SOURCE_NOTE_LABEL}</p>'
-            f'<div class="prose">\n{n[2]}</div></section>')
+            f'<div class="prose">\n{n[2]}</div>{note_next(w)}</section>')
+
+
+# Which other note to offer under each note (round 56): an editorial pairing, shown only once released.
+NOTE_PAIRS = {"2027-01-28": "2027-02-11", "2027-02-11": "2027-01-28", "2027-02-25": "2027-03-04",
+              "2027-03-04": "2027-02-25", "2027-03-18": "2027-03-04", "2027-03-25": "2027-01-28"}
+
+
+def note_next(w):
+    """Under a source note: the article it accompanies, one other released note, the index."""
+    p = post(w["slug"])
+    out = [f'<li><a href="/blog/{w["slug"]}/">{esc(p["title"])}</a><span>The article this note accompanies.</span></li>']
+    o = next((x for x in weekly_released() if x["date"] == NOTE_PAIRS.get(w["date"]) and note_parts(x)), None)
+    if o:
+        out.append(f'<li><a href="{weekly_path(o)}#source-note">{esc(note_parts(o)[0])}</a><span>Another source note.</span></li>')
+    out.append('<li><a href="/weekly-reading/">All weekly reading</a></li>')
+    return f'<nav class="sn-next" aria-labelledby="sn-next-h"><h3 id="sn-next-h">Read next</h3><ul>{"".join(out)}</ul></nav>'
 
 
 def weekly_head(w):
@@ -2018,8 +2038,10 @@ def weekly_page(w):
         for o in prev) + "</ul>") if prev else ""
     return simple("Weekly reading", post(w["slug"])["title"],
                   f'Weekly reading, selection {w["n"]}. One article and two of the sources it cites.',
-                  f'<p class="wr-date"><time datetime="{w["date"]}">{nice(w["date"])}</time></p>' + weekly_block(w)
-                  + source_note(w) + older + '<p class="wr-all"><a href="/weekly-reading/">All weekly reading</a></p>').replace(
+                  f'<p class="wr-date"><time datetime="{w["date"]}">{nice(w["date"])}</time></p>'
+                  + (f'<p class="wr-jump"><a href="#source-note">Source note: {esc(note_parts(w)[0])}</a></p>' if note_parts(w) else "")
+                  + weekly_block(w)
+                  + (source_note(w) if note_parts(w) else older + '<p class="wr-all"><a href="/weekly-reading/">All weekly reading</a></p>')).replace(
                       '<div class="page">', '<div class="page wrp">', 1)
 
 
@@ -2041,7 +2063,7 @@ def updates_entries():
     Dates are publication dates only; redesigns and deploys are not publications (loop round 31)."""
     rows = [(p["date"], 0, "Article", f'/blog/{p["slug"]}/', p["title"]) for p in listed()]
     rows += [(z["date"], 1, "Zine issue", zine_path(z), f'Issue {z["no"]}: {z["title"]}') for z in zine_issues()]
-    rows += [(w["date"], 2, "Weekly reading", weekly_path(w), weekly_head(w)) for w in weekly_released()]
+    rows += [(w["date"], 2, "Weekly reading", weekly_path(w) + ("#source-note" if note_parts(w) else ""), weekly_head(w)) for w in weekly_released()]
     return sorted(rows, key=lambda r: (r[0], r[1], r[3]), reverse=True)
 
 
