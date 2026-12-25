@@ -25,3 +25,28 @@ Read in full at jamanetwork.com.
 - Six sessions; first about an hour, later 30 to 45 minutes: Intervention.
 - "If participants missed a session, the LHWs followed up with a phone call, a home visit, or both if there was no response."; up to six texts or calls; control group two or three: Intervention.
 - Median five sessions, 97 received all six (the paper prints 39.9 percent with no stated denominator; percentage not repeated); 187 of 274 (68.3 percent) attended at least one group meeting: Results.
+
+## Round 55 corrections to the first three (12-25, each rechecked)
+- Rosenhan: most common response was a brief reply "on the move" or no reply at all (paper does not say which was more frequent); part of the time outside the cage went to chores.
+- Chibanda: attendance recorded for 267 of 286 (93.4 percent); intervention group "also offered enhanced usual care"; peer group invitation after four sessions (not stated in the note).
+
+## 2027-02-11 Drescher (2015), Behavioral Sciences 5(4):565-575
+Read at mdpi.com/2076-328X/5/4/565, section 4.
+- Kertbeny, Hungarian journalist, coined both words in 1869 in a treatise against Prussia's Paragraph 143 (later Paragraph 175); inborn, unchangeable, normal variation.
+- Ulrichs: law, theology, history; tracts against the German laws; "urnings", third sex, woman's spirit in a man's body.
+- Krafft-Ebing, Psychopathia Sexualis, 1886: adopted the terms, non-procreative sexuality as psychopathology, "degenerative" disorder, congenital disease; influential in spreading term and pathology view.
+- Hirschfeld: openly homosexual physician, led the German homophile movement, third-sex theory as normal variation.
+
+## 2027-03-18 Hollederer (2026), Journal of Health Monitoring 11:24
+Read from the publisher PDF at edoc.rki.de, sections 3.6, 4.1 to 4.3, Table 2.
+- Ten reviews: seven on unemployment and health, three on health promotion: abstract.
+- Paul and Hollederer 2023, 34 studies, d = 0.22 after, 0.11 at follow-up, physical activity 0.30; voluntary participation "an important moderator", mandatory measures not effective, Ottawa Charter; no separate effect sizes: section 3.6.
+- Job-search training: only programs without it improved physical health (Paul and Hollederer); Hult et al. 2020, 15 studies, small significant re-employment gain without it, slighter with it; "not proved beneficial"; tentative: sections 3.6, 4.2.
+- Certainty for re-employment very low; effects small, limited sustainability: sections 3.6, 4.3.
+
+## 2027-03-25 Foucault, Discipline and Punish, "Panopticism"
+Read at foucault.info (the copy the article already cites).
+- Director can spy on employees (nurses, doctors, foremen, teachers, warders), judge them, alter behaviour, impose methods.
+- Inspector arriving unexpectedly can "judge at a glance"; the director himself can be observed.
+- Director enclosed in the mechanism; first victims of an epidemic or a revolt.
+- Any member of society may come and see; "democratically controlled"; laboratory, experiments.
