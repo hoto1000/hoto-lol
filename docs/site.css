@@ -1603,3 +1603,11 @@ li.ax { display: grid; grid-template-columns: 1fr; gap: 2px var(--s4); padding: 
 .zr-art .prose > p:first-child:has(> em:only-child), .zr-art .prose > p:last-child:has(> em:only-child) { font-family: var(--interface); font-size: 1rem; line-height: 1.5; }
 .zr-art .prose > p:first-child:has(> em:only-child) > em, .zr-art .prose > p:last-child:has(> em:only-child) > em { font-style: normal; }
 .zr-art .prose > p:last-child:has(> em:only-child) { color: var(--muted); margin-top: 1.75rem; padding-top: .75rem; border-top: 1px solid var(--border); }
+/* Front-page release strip (loop round 52): two or three lines, no cover, no button. */
+.home-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s4); margin: 0 0 var(--s5) !important; padding: 0 0 var(--s4) !important; border-bottom: 1px solid var(--border); }
+.home-now .now-k { margin: 0; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.home-now h2 { margin: 0; font-family: var(--editorial); font-size: 1.25rem; line-height: 1.25; font-weight: 600; }
+.home-now h2 a { text-decoration: none; display: inline-flex; align-items: center; min-height: 24px; }
+.home-now h2 a:hover { text-decoration: underline; }
+.home-now .now-l { margin: 0; font-family: var(--interface); font-size: var(--fs-meta); color: var(--muted); display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); align-items: baseline; }
+.home-now .now-l a { display: inline-flex; align-items: center; min-height: 24px; }
