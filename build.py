@@ -35,6 +35,12 @@ CSS_LINK = f'<link rel="stylesheet" href="/site.css?v={CSS_VERSION}">'
 
 POSTS = [
     {
+        "slug": "the-study-the-casino-interrupted",
+        "title": "The study the casino interrupted",
+        "date": "2026-12-25",
+        "summary": "Researchers were three years into tracking the mental health of 1,420 children in North Carolina when a tribe began paying casino profits to every member. What changed in the children, what did not, and what the study cannot show.",
+    },
+    {
         "slug": "the-grandmothers-on-the-bench",
         "title": "The grandmothers on the bench",
         "date": "2026-12-23",
@@ -402,6 +408,14 @@ EPISODES = [
 THEMES = ["Politics and civic life", "Schools", "Mind and how to live", "Mental health"]
 
 FRAMING = {
+    "the-study-the-casino-interrupted": {
+        "question": "What changes in a child when a family's income rises, and what does not?",
+        "theme": "Mental health",
+        "kind": "Sourced explainer",
+        "sit": "Which of a child's troubles would you expect money to reach, and which not?",
+        "related": "the-village-that-forgot-what-time-it-was",
+        "voices": [],
+    },
     "the-grandmothers-on-the-bench": {
         "question": "What if part of the answer to the therapist shortage is already sitting in the neighborhood?",
         "theme": "Mental health",
