@@ -1611,3 +1611,13 @@ li.ax { display: grid; grid-template-columns: 1fr; gap: 2px var(--s4); padding: 
 .home-now h2 a:hover { text-decoration: underline; }
 .home-now .now-l { margin: 0; font-family: var(--interface); font-size: var(--fs-meta); color: var(--muted); display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); align-items: baseline; }
 .home-now .now-l a { display: inline-flex; align-items: center; min-height: 24px; }
+/* Source notes (loop round 53): a short reading of one cited document on a weekly reading page. */
+.sn { max-width: 34em; margin-top: var(--s7, 4rem); padding-top: var(--s5); border-top: 2px solid var(--rule); scroll-margin-top: var(--s5); }
+.sn-k, .sn-label, .wr-sn { font-family: var(--interface); font-size: var(--fs-meta); color: var(--muted); }
+.sn-k { margin: 0 0 var(--s2); font-weight: 600; }
+.sn > h2 { font-family: var(--editorial); font-size: clamp(1.5rem, 1.3rem + 1vw, 2rem); line-height: 1.15; margin: 0 0 var(--s2); text-wrap: balance; }
+.sn-label { margin: 0 0 var(--s5); }
+.sn .prose { border-top: 0; padding-top: 0; max-width: none; }
+.sn .prose h3 { font-family: var(--interface); font-size: 1rem; margin: 1.5rem 0 .5rem; }
+.sn .prose .sn-ref { font-family: var(--interface); font-size: 1rem; line-height: 1.5; color: var(--muted); margin-top: 1.75rem; padding-top: .75rem; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.wr-sn { display: inline-flex; align-items: center; min-height: 24px; }

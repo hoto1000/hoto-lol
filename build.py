@@ -1908,6 +1908,14 @@ def sources_page():
             out.append(f'<h3><a href="{href}">{text}</a></h3><ul class="sx-list sx-by">'
                        + "".join(f'<li><a href="/blog/{p["slug"]}/">{esc(p["title"])}</a></li>' for p in seen) + "</ul>")
         out.append("</section>")
+    noted = [w for w in weekly_released() if source_note(w)]
+    if noted:
+        out.append('<section class="sx-sub" aria-labelledby="sx-notes"><h2 id="sx-notes">Source notes</h2>'
+                   '<p class="sx-count">Short editor&rsquo;s notes on one cited document each. They appear with the weekly reading.</p>'
+                   '<ul class="sx-list sx-by">'
+                   + "".join(f'<li><a href="{weekly_path(w)}#source-note">'
+                             f'{esc(re.search(r"<!-- title: (.+?) -->", (ROOT / "content" / "source-notes" / (w["date"] + ".html")).read_text(encoding="utf-8")).group(1))}</a></li>'
+                             for w in noted) + "</ul></section>")
     for t, rows in by_theme.items():
         out.append(f'<section class="sx-sub" aria-labelledby="sx-{slugify(t)}"><h2 id="sx-{slugify(t)}">{esc(t)}</h2>')
         for p, src in rows:
@@ -1968,6 +1976,24 @@ def weekly_block(w, h="h2"):
             '<p class="wr-note">Both entries are copied from the article\'s own source list.</p>')
 
 
+SOURCE_NOTE_LABEL = "Editor's note drafted with AI help."
+
+
+def source_note(w):
+    """A short reading of one cited document (loop round 53), shown on that week's reading page.
+    Notes live in content/source-notes/<date>.html and are written only from documents read in full."""
+    f = ROOT / "content" / "source-notes" / f'{w["date"]}.html'
+    if not f.exists():
+        return ""
+    text = f.read_text(encoding="utf-8")
+    m = re.match(r"<!-- title: (.+?) -->\n", text)
+    if not m or "Limits of the evidence" not in text:
+        raise SystemExit(f"source note {f.name}: needs a title comment and a 'Limits of the evidence' heading")
+    return (f'<section class="sn" id="source-note" aria-labelledby="sn-h"><p class="sn-k">Source note</p>'
+            f'<h2 id="sn-h">{esc(m.group(1))}</h2><p class="sn-label">{SOURCE_NOTE_LABEL}</p>'
+            f'<div class="prose">\n{text[m.end():]}</div></section>')
+
+
 def weekly_page(w):
     prev = [o for o in reversed(weekly_released()) if o["date"] < w["date"]]
     older = ("<h2 class=\"wr-h\">Previous selections</h2><ul class=\"wr-prev\">" + "".join(
@@ -1976,7 +2002,7 @@ def weekly_page(w):
     return simple("Weekly reading", post(w["slug"])["title"],
                   f'Weekly reading, selection {w["n"]}. One article and two of the sources it cites.',
                   f'<p class="wr-date"><time datetime="{w["date"]}">{nice(w["date"])}</time></p>' + weekly_block(w)
-                  + older + '<p class="wr-all"><a href="/weekly-reading/">All weekly reading</a></p>').replace(
+                  + source_note(w) + older + '<p class="wr-all"><a href="/weekly-reading/">All weekly reading</a></p>').replace(
                       '<div class="page">', '<div class="page wrp">', 1)
 
 
@@ -1985,7 +2011,9 @@ def weekly_index():
     rows = "".join(
         f'<li><time datetime="{w["date"]}">{nice(w["date"])}</time>'
         f'<a class="wr-t" href="{weekly_path(w)}">{esc(post(w["slug"])["title"])}</a>'
-        f'<span class="wr-qs">{esc(w["q"])}</span></li>' for w in rel)
+        f'<span class="wr-qs">{esc(w["q"])}</span>'
+        + (f'<a class="wr-sn" href="{weekly_path(w)}#source-note">Read the source note</a>' if source_note(w) else "")
+        + '</li>' for w in rel)
     return simple("Weekly reading", "Weekly reading",
                   "One article from the archive and two of the sources it cites. Twelve selections, released on Thursdays.",
                   f'<ul class="wr-index">{rows}</ul>').replace('<div class="page">', '<div class="page wrp">', 1)
