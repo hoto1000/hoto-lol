@@ -38,43 +38,43 @@ POSTS = [
         "slug": "the-grandmothers-on-the-bench",
         "title": "The grandmothers on the bench",
         "date": "2026-12-23",
-        "summary": "How a country with about fifteen psychiatrists trained grandmothers to do therapy on clinic benches, and beat standard care in a JAMA trial.",
+        "summary": "Zimbabwe had fewer than twenty psychiatrists. One of them trained grandmothers to deliver talk therapy on clinic benches, and a 2016 trial tested whether it worked.",
     },
     {
         "slug": "the-town-that-opened-its-doors",
         "title": "The town that opened its doors",
         "date": "2026-12-23",
-        "summary": "For about seven hundred years, families in Geel, Belgium, have taken people with mental illness into their homes. Here is how it works, and why it is fading.",
+        "summary": "For about seven hundred years, families in Geel, Belgium, have taken people with mental illness into their homes. How it works, what the evidence shows, and why fewer families do it now.",
     },
     {
         "slug": "sane-in-insane-places",
         "title": "Sane in insane places",
         "date": "2026-12-23",
-        "summary": "The most famous experiment in psychiatry shaped how we diagnose and where patients live. A journalist went looking for its evidence and found it may not have happened as told.",
+        "summary": "In 1973 David Rosenhan reported that healthy volunteers had been admitted to psychiatric hospitals. Decades later a journalist went through his files and found that the record did not match the paper.",
     },
     {
         "slug": "the-village-that-forgot-what-time-it-was",
         "title": "The village that forgot what time it was",
         "date": "2026-12-23",
-        "summary": "In 1931, researchers studied an Austrian village after its mill closed. What unemployment did to time, hope and children still describes us.",
+        "summary": "In 1931 researchers moved into an Austrian village where the mill had closed and most families were out of work. What they recorded about time, money and children's Christmas wishes.",
     },
     {
         "slug": "the-disease-of-wanting-to-be-free",
         "title": "The disease of wanting to be free",
         "date": "2026-12-23",
-        "summary": "In 1851, a respected doctor named a mental illness whose main symptom was an enslaved person's wish to escape. What drapetomania teaches anyone who diagnoses.",
+        "summary": "In 1851 a Southern physician told his colleagues that enslaved people who ran away were suffering from a disease. He named it and prescribed a treatment.",
     },
     {
         "slug": "the-blue-horse-of-trieste",
         "title": "The blue horse of Trieste",
         "date": "2026-12-23",
-        "summary": "How one Italian city emptied its asylum in the 1970s, built community centers and co-ops in its place, and why that model is now under pressure.",
+        "summary": "How Trieste closed its psychiatric hospital in the 1970s, what the city built in its place, and the cuts proposed in 2021.",
     },
     {
         "slug": "the-man-in-the-nixon-mask",
         "title": "The man in the Nixon mask",
         "date": "2026-12-23",
-        "summary": "In 1972, a gay psychiatrist hid behind a mask to tell his colleagues the truth. It helped get homosexuality out of the diagnostic manual.",
+        "summary": "In 1972 a psychiatrist in a mask told his profession's convention that he was gay. What the speech changed in the diagnostic manual, and what it did not.",
     },
     {
         "slug": "we-are-naturally-activists",
@@ -1984,7 +1984,7 @@ def weekly_index():
         f'<a class="wr-t" href="{weekly_path(w)}">{esc(post(w["slug"])["title"])}</a>'
         f'<span class="wr-qs">{esc(w["q"])}</span></li>' for w in rel)
     return simple("Weekly reading", "Weekly reading",
-                  "One article from the archive and two of the sources it cites, every Thursday.",
+                  "One article from the archive and two of the sources it cites. Twelve selections, released on Thursdays.",
                   f'<ul class="wr-index">{rows}</ul>').replace('<div class="page">', '<div class="page wrp">', 1)
 
 
@@ -2057,7 +2057,7 @@ def zine_catalog():
     return f"""<div class="page zn znc">
 <header class="znc-head"><p class="zn-issue">The printable zine &middot; free &middot; print it, fold it, pass it on</p>
 <h1>The zine rack</h1>
-<p class="zn-lede">Every issue of the hoto.lol zine. Each one is four stories from the archive, picked around one question, on letter paper. Pick one, print it, and hand it to somebody.</p>{zine_next_line()}</header>
+<p class="zn-lede">Every issue of the hoto.lol zine. Each one gathers four pieces from the archive around one question, with summaries and links to the full text. Free to print on letter paper.</p>{zine_next_line()}</header>
 <ul class="zc-rack">{covers}</ul>
 <p class="zn-back"><a class="more" href="/blog/archive/">See every post in the archive</a></p>
 </div>
@@ -2237,7 +2237,7 @@ def build():
         write(f"blog/{p['slug']}/index.html", page(f"/blog/{p['slug']}/", p["title"], p["summary"], essay_page(p), published=p["date"]))
     assert all(any(p["slug"] == x for p in POSTS) for x in SERIES["parts"]), "series lists an unknown post"
     write(SERIES_PATH.lstrip("/") + "index.html", page(SERIES_PATH, SERIES["title"], SERIES["lede"], series_page()))
-    write("blog/archive/index.html", page("/blog/archive/", "Archive", f"Every post on hoto.lol, newest first, grouped by year.", archive_page()))
+    write("blog/archive/index.html", page("/blog/archive/", "Archive", f"The hoto.lol archive, newest first, grouped by year.", archive_page()))
     for t in THEMES:
         write(subject_path(t).lstrip("/") + "index.html",
               page(subject_path(t), t, f"Every hoto.lol post about {t.lower()}, newest first.", subject_page(t)))
@@ -2252,7 +2252,7 @@ def build():
     ideals = "".join(f"<h3>{esc(a)}</h3><p>{esc(b)}</p>" for a, b in IDEALS)
     write("how-i-argue/index.html", page("/how-i-argue/", "About this blog", "What this blog is and a few things I try to do here.", simple(
         "About", "About this blog",
-        "This is my personal blog, where I share what I care about in social justice and what I've learned in school. Most of it is my opinion.",
+        "hoto.lol is an independent publication about mental health, culture and power. It mixes personal essays, which are opinion, with sourced features on psychology and its history.",
         f"""{BACKGROUND}
 <h2>A few things I try to do</h2>
 <div class="rules-page">{rules}</div>
@@ -2426,17 +2426,17 @@ def build():
         write(f"zine/issue-{z['no']}/index.html", page(zine_path(z), f"Zine issue {z['no']}: {z['title']}",
               f"Issue {z['no']} of the free, printable hoto.lol zine. {z['line']}", zine_page(z)))
     write("updates/index.html", page("/updates/", "Updates",
-          "Every article and zine issue hoto.lol has published, newest first, with an RSS feed to follow along.",
+          "Articles, zine issues and reading selections from hoto.lol, newest first, with an RSS feed.",
           simple("Updates", "Updates", "Keep up with new writing and editions from hoto.lol.",
                  updates_page()).replace('<div class="page">', '<div class="page upp">', 1)))
     if weekly_released():
         write("weekly-reading/index.html", page("/weekly-reading/", "Weekly reading",
-              "One article from the hoto.lol archive and two of the sources it cites, released every Thursday.", weekly_index()))
+              "One article from the hoto.lol archive and two of the sources it cites. Twelve selections, released on Thursdays.", weekly_index()))
     for w in weekly_released():
         write(f"weekly-reading/{w['date']}/index.html", page(weekly_path(w), f"Weekly reading: {post(w['slug'])['title']}",
               f"Weekly reading, selection {w['n']}: one article and two of the sources it cites.", weekly_page(w)))
     write("sources/index.html", page("/sources/", "Sources",
-          "Every source the articles on hoto.lol cite, listed by subject and article so you can check the originals.",
+          "The sources hoto.lol articles cite, listed by subject and article. Papers, books, reporting and historical records.",
           simple("Reference", "Sources", "The research, books and records the articles cite, in one place, so you can go to the originals.",
                  sources_page()).replace('<div class="page">', '<div class="page sxp">', 1)))
     write("questions/index.html", page("/questions/", "Questions",
@@ -2528,9 +2528,9 @@ def build():
     # Start here: the seven-step path, smallest step first. Every step is a link the reader chooses.
     write("start-here/index.html", page("/start-here/", "Start here", "Seven steps, smallest first: from what you already believe to doing one thing with your neighbors.", simple(
         "Start here", "Seven steps, smallest first",
-        "This blog takes a side. I think a few people own too much, decide too much, and leave everyone else to fight over what's left. Here's the path I'd walk a friend through. Take it at your own pace, skip anything, and argue with me on the way.",
+        "A path through the site for a first visit: a set of questions, then essays and sourced features on mental health, culture and power. Take it at your own pace, skip anything, and argue with it on the way.",
         """<ol class="path">
-<li><h2 id="step-1">Where do you stand?</h2><p>Thirty quick questions about sharing, work, home, care, power and hope. Most people believe in sharing more than they think. No score, nothing saved.</p><p class="actions"><a class="cta" href="/where-do-you-stand/">Answer the questions</a></p></li>
+<li><h2 id="step-1">Where do you stand?</h2><p>Thirty quick questions about sharing, work, home, care, power and hope. No score, nothing saved.</p><p class="actions"><a class="cta" href="/where-do-you-stand/">Answer the questions</a></p></li>
 <li><h2 id="step-2">Map your social location</h2><p>Where you stand shapes what you can see easily, and what's hard to see.</p><p><a href="/social-location/">Map your social location</a></p></li>
 <li><h2 id="step-3">How the system gets inside your head</h2><p>What therapy school is teaching me about how a society shapes the way we see ourselves.</p><p><a href="/blog/you-are-not-the-problem-but-the-label-might-be/">When a label becomes the problem: power/knowledge meets diagnosis</a> · <a href="/blog/the-watcher-in-your-pocket/">The watcher in your pocket: the panopticon meets social media</a></p></li>
 <li><h2 id="step-4">Who pays, who profits</h2><p>Who ends up with less, and why the system keeps working that way.</p><p><a href="/blog/one-roll-of-toilet-paper/">One roll of toilet paper</a> · <a href="/blog/we-didnt-all-start-at-the-same-line/">We didn't all start at the same line</a></p></li>
@@ -2546,7 +2546,7 @@ def build():
         "Questions", "Where do you stand?",
         "Thirty statements about sharing, work, home, care, power and hope. Pick \"That's me,\" \"Not sure\" or \"Not me\" for each, or skip it. At the end you'll see the ideas you already agree with.",
         """<div class="prose">
-<p>This blog takes a side, and these questions come from it. I think a lot of people already believe in sharing, fair work and care, and just haven't heard it said out loud.</p>
+<p>This site has a point of view, and these questions come from it. They are about sharing, fair work and care. Agree or disagree as you go.</p>
 <p>There's no score, no label, and no wrong answer.</p>
 </div>
 """ + WS.questionnaire_html() + """
