@@ -1401,7 +1401,7 @@ def front_page():
     rest = rest[6:]
     shelves = ""
     for t in FRONT_ORDER:
-        items = [p for p in rest if frame(p["slug"])["theme"] == t][:3]
+        items = [p for p in rest if frame(p["slug"])["theme"] == t and p["slug"] not in NO_PROMO][:3]
         sid = slugify(t)
         n = sum(frame(p["slug"])["theme"] == t for p in posts)
         inner = (f'<div class="cards">{"".join(card(p) for p in items)}</div>' if items else "")
@@ -1551,6 +1551,11 @@ def collection_of(slug):
     return None
 
 
+# Listed and in the archive, but not offered in homepage shelves or Read next (round 58): dated event
+# listings whose events have passed. This is not unlisting; listed() is unchanged.
+NO_PROMO = {"philly-protests-and-rallies-this-week"}
+
+
 def keep_reading(slug):
     """Under each post: one prominent "Read next", then up to two related pieces (loop round 26).
     Read next is the next piece in the post's reading collection when there is one, otherwise the
@@ -1564,7 +1569,7 @@ def keep_reading(slug):
     order = ([col[4]] if col and col[4] else []) + ([f["related"]] if f["related"] else []) + model + same
     picks, from_model = [], False
     for s in order:
-        if s != slug and s in shown and s not in picks:
+        if s != slug and s in shown and s not in picks and s not in NO_PROMO:
             picks.append(s)
             from_model = from_model or (s in model and s != f["related"] and not (col and s == col[4]))
         if len(picks) == 3:
@@ -2134,13 +2139,29 @@ def zine_cover(z, link=True):
 
 
 def zine_catalog():
-    covers = "".join(f'<li>{zine_cover(z)}<p class="zc-read"><a href="{zine_read_path(z)}">Read the full issue</a></p></li>'
-                     for z in reversed(zine_issues()))
+    """The rack (round 58): the newest issue with its contents, then earlier issues. Covers are not links;
+    the full reading edition is the first link, the short print guide the second."""
+    rel = list(reversed(zine_issues()))
+    z = rel[0]
+    def links(o):
+        return (f'<p class="zc-read"><a href="{zine_read_path(o)}">Read the full issue<span class="sr-only">: {esc(o["title"])}</span></a> '
+                f'<a href="{zine_path(o)}">Open the short print guide<span class="sr-only"> for {esc(o["title"])}</span></a></p>')
+    toc = "".join(f'<li><a href="{zine_read_path(z)}#zr-{i + 1}">{esc(post(s)["title"])}</a></li>' for i, s in enumerate(z["picks"]))
+    latest = (f'<section class="znc-latest" aria-labelledby="znc-latest-h"><h2 id="znc-latest-h" class="zn-in">Latest issue</h2>'
+              f'<div class="znc-l">{zine_cover(z, link=False)}<div class="znc-lt">'
+              f'<p class="znc-cta"><a class="cta" href="{zine_read_path(z)}">Read the full issue</a></p>'
+              f'<ol class="znc-toc">{toc}</ol>'
+              f'<p class="zc-read"><a href="{zine_path(z)}">Open the short print guide</a></p></div></div></section>')
+    earlier = ""
+    if rel[1:]:
+        earlier = ('<section aria-labelledby="znc-earlier-h"><h2 id="znc-earlier-h" class="zn-in">Earlier issues</h2><ul class="zc-rack">'
+                   + "".join(f'<li>{zine_cover(o, link=False)}{links(o)}</li>' for o in rel[1:]) + '</ul></section>')
     return f"""<div class="page zn znc">
-<header class="znc-head"><p class="zn-issue">The printable zine &middot; free</p>
+<header class="znc-head">
 <h1>The zine rack</h1>
-<p class="zn-lede">Every issue of the hoto.lol zine. Each one gathers four pieces from the archive around one question. Print the short guide, or read and print the full text of all four.</p>{zine_next_line()}</header>
-<ul class="zc-rack">{covers}</ul>
+<p class="zn-lede">Four articles from the archive in each issue. Read them together online or print a copy.</p>{zine_next_line()}</header>
+{latest}
+{earlier}
 <p class="zn-back"><a class="more" href="/blog/archive/">See every post in the archive</a></p>
 </div>
 """
@@ -2182,7 +2203,7 @@ def zine_read_page(z):
 <p class="zr-how">Use your browser's Print or Save as PDF option to keep an offline copy.</p>
 <nav aria-labelledby="zr-toc-h"><h2 id="zr-toc-h" class="zr-toc-h">Contents</h2><ol class="zr-toc">{contents}</ol></nav>
 </header>
-{arts}<p class="zr-back"><a class="more" href="{zine_path(z)}">Back to the issue guide</a> <a class="more" href="/zine/">The zine rack</a></p>
+{arts}<p class="zr-back"><a class="more" href="{zine_path(z)}">Short print guide</a> <a class="more" href="/zine/">All issues</a></p>
 </div>
 """
 
@@ -2208,11 +2229,11 @@ def zine_page(z):
 <section class="zn-cover" aria-labelledby="zn-title">
 <p class="zn-issue">Issue {z["no"]} &middot; <time datetime="{z["date"]}">{nice(z["date"])}</time> &middot; free</p>
 <h1 id="zn-title"><span class="zn-mast" aria-hidden="true">hoto<span>.lol</span></span> <span class="zn-kick">{esc(z["title"])}</span></h1>
-<p class="zn-lede">{esc(z["line"])} Print this page on letter paper, black and white is fine, and bring it to a friend or a reading circle.</p>
+<p class="zn-lede">{esc(z["line"])}</p>
+<p class="zn-full"><a class="cta" href="{zine_read_path(z)}">Read the full issue</a></p>
 <h2 class="zn-in">In this issue</h2>
 <ol class="zn-toc">{contents}</ol>
-<p class="zn-how">To print: use your browser's Print button, or save as PDF. The menu and buttons stay off the paper.</p>
-<p class="zn-full"><a class="cta" href="{zine_read_path(z)}">Read or print the full issue</a></p>
+<p class="zn-how">To print this short guide, use your browser's Print or Save as PDF option.</p>
 </section>
 {spreads}
 <nav class="zn-more" aria-labelledby="zn-more-h"><h2 id="zn-more-h" class="zn-in">More issues</h2><ul>{more}<li><a href="/zine/">The whole zine rack</a></li></ul></nav>
