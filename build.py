@@ -410,7 +410,7 @@ FRAMING = {
         "related": "the-town-that-opened-its-doors",
         "voices": [],
         "corrections": [
-            ("2026-12-25", "An earlier version merged two referral steps into one sentence. The trial had a psychiatrist assess patients who worsened or reported suicidal thoughts after the third session, and referred those not improving after six sessions to a supervisor. The paragraph now says so, and the six-month percentages are described as averages across clinics."),
+            ("2026-12-25", "An earlier version merged two referral steps into one sentence. After the third session, patients whose scores worsened or who reported suicidal thoughts were assessed by a psychiatrist. After six sessions, patients who had not improved or who reported suicidal thoughts were referred to a supervisor. The paragraph now says so, and the six-month percentages are described as averages across clinics."),
         ],
     },
     "the-town-that-opened-its-doors": {
@@ -2770,7 +2770,7 @@ def not_found_links():
 
 def feed_body(slug):
     """A post's full text for feed readers, with site links made absolute so they work outside hoto.lol."""
-    body = body_of(slug)
+    body = corrections_html(slug) + body_of(slug)
     return re.sub(r'(href|src)="/(?!/)', lambda m: f'{m.group(1)}="{SITE_URL}/', body)
 
 
