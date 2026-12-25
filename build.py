@@ -2053,13 +2053,55 @@ def zine_cover(z, link=True):
 
 
 def zine_catalog():
-    covers = "".join(f"<li>{zine_cover(z)}</li>" for z in reversed(zine_issues()))
+    covers = "".join(f'<li>{zine_cover(z)}<p class="zc-read"><a href="{zine_read_path(z)}">Read the full issue</a></p></li>'
+                     for z in reversed(zine_issues()))
     return f"""<div class="page zn znc">
-<header class="znc-head"><p class="zn-issue">The printable zine &middot; free &middot; print it, fold it, pass it on</p>
+<header class="znc-head"><p class="zn-issue">The printable zine &middot; free</p>
 <h1>The zine rack</h1>
-<p class="zn-lede">Every issue of the hoto.lol zine. Each one gathers four pieces from the archive around one question, with summaries and links to the full text. Free to print on letter paper.</p>{zine_next_line()}</header>
+<p class="zn-lede">Every issue of the hoto.lol zine. Each one gathers four pieces from the archive around one question. Print the short guide, or read and print the full text of all four.</p>{zine_next_line()}</header>
 <ul class="zc-rack">{covers}</ul>
 <p class="zn-back"><a class="more" href="/blog/archive/">See every post in the archive</a></p>
+</div>
+"""
+
+
+def zine_read_path(z):
+    return f"/zine/issue-{z['no']}/read/"
+
+
+def _edition_body(slug):
+    """An article body for the full-text edition: same words, headings one level down, no ids (four
+    articles share one page, so ids from the single-article pages would repeat)."""
+    b = body_of(slug)
+    b = re.sub(r'\s+id="[^"]*"', "", b)
+    b = re.sub(r"<(/?)h3\b", r"<\1h4", b)
+    b = re.sub(r"<(/?)h2\b", r"<\1h3", b)
+    return b
+
+
+def zine_read_page(z):
+    """Full-text reading edition (loop round 51): the issue's four articles, complete, on one page."""
+    picks = [post(x) for x in z["picks"]]
+    contents = "".join(f'<li><a href="#zr-{i + 1}">{esc(p["title"])}</a></li>' for i, p in enumerate(picks))
+    arts = ""
+    for i, p in enumerate(picks):
+        url = f"{SITE_URL}/blog/{p['slug']}/"
+        t = frame(p["slug"])["theme"]
+        arts += (f'<article class="zr-art" id="zr-{i + 1}" aria-labelledby="zr-h{i + 1}">'
+                 f'<p class="zr-meta">{esc(t)} &middot; <time datetime="{p["date"]}">{nice(p["date"])}</time></p>'
+                 f'<h2 id="zr-h{i + 1}">{esc(p["title"])}</h2>'
+                 f'<div class="prose">\n{_edition_body(p["slug"])}</div>'
+                 f'<p class="zr-url">First published at <a href="/blog/{p["slug"]}/">{esc(url.removeprefix("https://"))}</a></p>'
+                 f'</article>\n')
+    return f"""<div class="page zr">
+<header class="zr-head">
+<p class="zr-issue">hoto.lol &middot; Issue {z["no"]} &middot; <time datetime="{z["date"]}">{nice(z["date"])}</time></p>
+<h1>{esc(z["title"])}</h1>
+<p class="zr-lede">Four articles from the archive, collected in one reading edition.</p>
+<p class="zr-how">Use your browser's Print or Save as PDF option to keep an offline copy.</p>
+<nav aria-labelledby="zr-toc-h"><h2 id="zr-toc-h" class="zr-toc-h">Contents</h2><ol class="zr-toc">{contents}</ol></nav>
+</header>
+{arts}<p class="zr-back"><a class="more" href="{zine_path(z)}">Back to the issue guide</a> <a class="more" href="/zine/">The zine rack</a></p>
 </div>
 """
 
@@ -2083,12 +2125,13 @@ def zine_page(z):
     more = "".join(f'<li><a href="{zine_path(o)}">Issue {o["no"]}: {esc(o["title"])}</a></li>' for o in reversed(others))
     return f"""<div class="page zn {z["cover"]}-page">
 <section class="zn-cover" aria-labelledby="zn-title">
-<p class="zn-issue">Issue {z["no"]} &middot; <time datetime="{z["date"]}">{nice(z["date"])}</time> &middot; free &middot; print it, fold it, pass it on</p>
+<p class="zn-issue">Issue {z["no"]} &middot; <time datetime="{z["date"]}">{nice(z["date"])}</time> &middot; free</p>
 <h1 id="zn-title"><span class="zn-mast" aria-hidden="true">hoto<span>.lol</span></span> <span class="zn-kick">{esc(z["title"])}</span></h1>
 <p class="zn-lede">{esc(z["line"])} Print this page on letter paper, black and white is fine, and bring it to a friend or a reading circle.</p>
 <h2 class="zn-in">In this issue</h2>
 <ol class="zn-toc">{contents}</ol>
 <p class="zn-how">To print: use your browser's Print button, or save as PDF. The menu and buttons stay off the paper.</p>
+<p class="zn-full"><a class="cta" href="{zine_read_path(z)}">Read or print the full issue</a></p>
 </section>
 {spreads}
 <nav class="zn-more" aria-labelledby="zn-more-h"><h2 id="zn-more-h" class="zn-in">More issues</h2><ul>{more}<li><a href="/zine/">The whole zine rack</a></li></ul></nav>
@@ -2423,6 +2466,9 @@ def build():
     write("zine/index.html", page("/zine/", "The zine rack",
           "Every issue of the free, printable hoto.lol zine. Four stories each, made for letter paper.", zine_catalog()))
     for z in zine_issues():
+        NOINDEX_PATHS.add(zine_read_path(z))
+        write(f"zine/issue-{z['no']}/read/index.html", page(zine_read_path(z), f"Zine issue {z['no']}, full text: {z['title']}",
+              f"The four articles of hoto.lol zine issue {z['no']}, complete, on one page.", zine_read_page(z)))
         write(f"zine/issue-{z['no']}/index.html", page(zine_path(z), f"Zine issue {z['no']}: {z['title']}",
               f"Issue {z['no']} of the free, printable hoto.lol zine. {z['line']}", zine_page(z)))
     write("updates/index.html", page("/updates/", "Updates",
